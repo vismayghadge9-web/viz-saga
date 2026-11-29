@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Network | VIZ SAGA</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .network {max-width:1000px;margin:auto;padding:30px 20px}
+    .network-tabs {display:flex;gap:12px;margin:25px 0}
+    .network-tabs button {padding:12px 20px;border:0;border-radius:10px;background:#30264c;color:white}
+    .network-tabs button.active {background:#713cff}
+    .network-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+    .network-card {padding:20px;background:#17132b;border:1px solid #6945aa;border-radius:16px}
+    .network-card a {color:#a98aff;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main class="network">
+    <a href="index.html">← Dashboard</a>
+    <h1>MY GAMING NETWORK</h1>
+    <p>Manage your gaming connections.</p>
+
+    <div class="network-tabs">
+      <button id="followersTab" class="active">Followers</button>
+      <button id="followingTab">Following</button>
+    </div>
+
+    <p id="networkMessage">Loading network...</p>
+    <section id="networkGrid" class="network-grid"></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="network.js"></script>
+</body>
+</html>

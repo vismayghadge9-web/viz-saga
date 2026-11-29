@@ -62,6 +62,7 @@
     $("editionField").hidden=!game.edition;
     $("modeField").hidden=game.id==="valorant"||game.id==="minecraft"||game.id==="fortnite"||game.id==="rocket-league"||game.id==="fall-guys"||game.id==="helldivers-2"||game.id==="sea-of-thieves";
   }
+  window.VizSagaCrossplay = Object.freeze({ games, getStatus, labels });
   fillGameSelect();renderGameCards();syncFields();renderResult();
   $("checkCrossplay").addEventListener("click",renderResult);
   [gameSelect,one,two,mode,edition].forEach(control=>control.addEventListener("change",()=>{syncFields();renderResult();}));

@@ -21,3 +21,5 @@
 .community-feed-tabs button{border:1px solid #343b55;border-radius:8px;background:#111827;color:#9fa7bb;padding:8px 12px;font-size:10px;font-weight:800;cursor:pointer}
 .community-feed-tabs button.active{border-color:#7553b3;background:#2a2043;color:#e2d4ff}
 @media(max-width:650px){.community-directory{padding:14px}.community-directory-head{align-items:flex-start;flex-direction:column}.community-game-list{margin-right:-4px}.community-feed-tabs button{flex:1}}
+
+.community-feed-tabs button[data-feed-sort="for-you"]{border-color:#59417f;color:#d7c3ff}.community-feed-tabs button[data-feed-sort="for-you"].active{background:linear-gradient(110deg,#342451,#1b3154);border-color:#9a77e8;color:#fff}

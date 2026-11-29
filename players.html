@@ -7,31 +7,35 @@
   <title>Players | VIZ SAGA</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    .players-page { max-width:1100px; margin:auto; padding:35px 20px; }
-    .players-heading { margin-bottom:25px; }
-    .players-search { width:100%; padding:15px; margin:15px 0 25px; border-radius:12px; }
-    .players-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:20px; }
-    .player-card { padding:22px; border:1px solid #6545a8; border-radius:18px; background:rgba(35,25,65,.75); }
-    .player-avatar { width:65px; height:65px; display:grid; place-items:center; border-radius:50%; background:linear-gradient(135deg,#713cff,#168cff); font-size:28px; margin-bottom:15px; }
-    .player-card h3 { margin:5px 0; }
-    .player-card p { opacity:.8; margin:8px 0; }
-    .player-level { color:#a98aff; font-weight:bold; }
-    #playersMessage { margin:20px 0; }
+    .directory {max-width:1100px;margin:auto;padding:35px 20px}
+    .directory-header {margin:25px 0}
+    .directory-search {width:100%;padding:15px;border-radius:12px;margin:15px 0 25px}
+    .directory-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+    .gamer-card {background:#17132b;border:1px solid #6945aa;border-radius:18px;padding:22px}
+    .gamer-avatar {width:65px;height:65px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#793cff,#168cff);font-size:28px;margin-bottom:14px}
+    .gamer-card h3 {margin:5px 0}
+    .gamer-card p {margin:8px 0;opacity:.85;overflow-wrap:anywhere}
+    .gamer-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .gamer-actions a,.gamer-actions button {padding:10px 14px;border-radius:9px;text-decoration:none;cursor:pointer}
+    .view-player {background:#6738d5;color:white}
+    .follow-player {background:#168cff;color:white;border:0}
+    .follow-player:disabled {opacity:.6}
   </style>
 </head>
 <body>
-  <main class="players-page">
-    <a href="index.html">← Back to Dashboard</a>
-    <div class="players-heading">
-      <h1>PLAYER DIRECTORY</h1>
-      <p>Discover gamers in the VIZ SAGA universe.</p>
-    </div>
+  <main class="directory">
+    <a href="index.html">← Dashboard</a>
 
-    <input id="playerSearch" class="players-search"
-      type="search" placeholder="Search by gamer name or username...">
+    <header class="directory-header">
+      <h1>PLAYER DIRECTORY</h1>
+      <p>Find your next gaming teammate.</p>
+    </header>
+
+    <input id="playerSearch" class="directory-search"
+      type="search" placeholder="Search gamers by name or username...">
 
     <p id="playersMessage">Loading players...</p>
-    <div id="playersGrid" class="players-grid"></div>
+    <section id="playersGrid" class="directory-grid"></section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

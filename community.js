@@ -100,7 +100,7 @@
       const report=el("button","community-report","Report");report.type="button";report.disabled=!user;report.addEventListener("click",()=>reportPost(post.id));actions.append(report);card.append(actions);
       const commentBox=el("div","community-comments");
       const postComments=comments.filter(c=>c.post_id===post.id);
-      postComments.slice(-5).forEach(c=>{const p=commentProfiles.get(c.author_id)||{};const row=el("div","community-comment");row.append(el("strong","",p.display_name||"Player"),document.createTextNode(c.body),el("small","",dateLabel(c.created_at)));commentBox.append(row);});
+      postComments.slice(-5).forEach(c=>{const p=commentProfiles.get(c.author_id)||{};const row=el("div","community-comment");row.append(el("strong","",p.display_name||"Player"),document.createTextNode(c.body),el("small","",dateLabel(c.created_at)));if(user){const flag=el("button","community-report","Report comment");flag.type="button";flag.addEventListener("click",()=>reportComment(c.id));row.append(flag);}commentBox.append(row);});
       if(user){const form=el("form","community-comment-form"),input=el("input");input.maxLength=1200;input.placeholder="Add a comment...";input.required=true;const button=el("button","","POST");button.type="submit";form.append(input,button);form.addEventListener("submit",async e=>{e.preventDefault();button.disabled=true;const {error}=await db.from("community_comments").insert({post_id:post.id,author_id:user.id,body:input.value.trim(),status:"pending"});button.disabled=false;if(error){alert(error.message);return;}input.value="";alert("Comment submitted for moderation. It will appear after approval.");});commentBox.append(form);}
       else commentBox.append(el("small","","Log in to join the discussion."));
       card.append(commentBox);feed.append(card);
@@ -114,6 +114,16 @@
     const result=existing?await db.from("community_reactions").delete().eq("id",existing.id):await db.from("community_reactions").insert({post_id:postId,user_id:user.id,reaction});
     if(result.error)status(result.error.message);else await loadFeed();
     button.disabled=false;
+  }
+async function reportComment(commentId){
+    const choices=["spam","harassment","hate","sexual_content","violence","copyright","other"];
+    const reason=prompt("Why are you reporting this comment? Enter one: "+choices.join(", "));
+    if(!reason)return;
+    const normalized=reason.trim().toLowerCase();
+    if(!choices.includes(normalized)){alert("Please enter one of the listed report reasons.");return;}
+    const details=prompt("Optional details (max 1000 characters):")||"";
+    const {error}=await db.from("community_reports").insert({reporter_id:user.id,comment_id:commentId,reason:normalized,details:details.slice(0,1000)||null});
+    alert(error?"Report could not be submitted: "+error.message:"Thank you. Your comment report has been sent to the moderation team.");
   }
   async function reportPost(postId){
     const choices=["spam","harassment","hate","sexual_content","violence","copyright","other"];

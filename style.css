@@ -917,3 +917,34 @@ a {
 .edit-panel.open {
   display: block;
 }
+/* HOMEPAGE TOPBAR PROFILE ICON */
+
+.topbar {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.topbar > .primary-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.topbar > .avatar {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  flex: 0 0 46px;
+  border: 2px solid #a98aff;
+  border-radius: 50%;
+  font-size: 19px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 15px #9147ff44;
+  transition: 0.25s;
+}
+
+.topbar > .avatar:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 22px #9147ff88;
+}

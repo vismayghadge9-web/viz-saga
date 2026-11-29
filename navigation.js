@@ -1,0 +1,28 @@
+(() => {
+"use strict";
+const page=location.pathname.split("/").pop()||"index.html";
+const activeMap={"index.html":"index.html","games.html":"games.html","game.html":"games.html","studios.html":"studios.html","studio.html":"studios.html","news.html":"news.html","release-calendar.html":"release-calendar.html","players.html":"players.html","player.html":"players.html","network.html":"network.html","messages.html":"messages.html","community.html":"community.html","leaderboard.html":"leaderboard.html","profile.html":"profile.html","login.html":"login.html","reset-password.html":"login.html"};
+const active=activeMap[page]||"";
+const staff=page==="community-moderation.html"||page==="retention-analytics.html";
+const items=[["index.html","⌂","Dashboard"],["games.html","🎮","Explore Games"],["studios.html","🏢","Studios"],["news.html","📰","Gaming News"],["release-calendar.html","📅","Release Radar"],["players.html","👥","Player Directory"],["network.html","🔗","My Network"],["messages.html","✉","Messages · Coming Soon"],["community.html","◉","Community Hub"],["leaderboard.html","🏆","Leaderboard"]];
+const aside=document.querySelector(".sidebar")||document.createElement("aside");
+aside.className="sidebar";aside.id="viz-global-sidebar";aside.setAttribute("aria-label","Main navigation");
+function item(href,icon,label,current){return '<a href="'+href+'"'+(current?' class="active" aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></a>';}
+let html='<a class="logo" href="index.html" aria-label="VIZ SAGA home">VIZ<span>SAGA</span></a><p class="menu-label">YOUR GAMEVERSE</p>';
+items.forEach(x=>{html+=item(x[0],x[1],x[2],active===x[0]);});
+if(staff){html+='<p class="menu-label nav-staff-label">STAFF TOOLS</p>'+item("community-moderation.html","🛡","Community Moderation",page==="community-moderation.html")+item("retention-analytics.html","📊","Retention Analytics",page==="retention-analytics.html");}
+html+='<div class="sidebar-bottom">'+item("profile.html","👤","My Profile",active==="profile.html")+item("login.html","🔐","Login / Sign up",active==="login.html")+'<p>DISCOVER. PLAY. CONQUER.</p><span>VIZ SAGA © 2026</span></div>';
+aside.innerHTML=html;
+if(!aside.isConnected)document.body.insertBefore(aside,document.body.firstChild);
+let backdrop=document.querySelector(".nav-backdrop");
+if(!backdrop){backdrop=document.createElement("button");backdrop.type="button";backdrop.className="nav-backdrop";backdrop.setAttribute("aria-label","Close navigation");document.body.append(backdrop);}
+let toggle=document.querySelector(".mobile-nav-toggle");
+if(!toggle){toggle=document.createElement("button");toggle.type="button";toggle.className="mobile-nav-toggle";toggle.setAttribute("aria-label","Open navigation");toggle.setAttribute("aria-controls","viz-global-sidebar");toggle.setAttribute("aria-expanded","false");toggle.innerHTML="<span></span><span></span><span></span>";document.body.append(toggle);}
+function close(){document.body.classList.remove("nav-open");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open navigation");}
+function open(){document.body.classList.add("nav-open");toggle.setAttribute("aria-expanded","true");toggle.setAttribute("aria-label","Close navigation");}
+toggle.addEventListener("click",()=>document.body.classList.contains("nav-open")?close():open());
+backdrop.addEventListener("click",close);
+aside.querySelectorAll("a").forEach(a=>a.addEventListener("click",close));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+window.matchMedia("(min-width: 601px)").addEventListener?.("change",close);
+})();

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b16"><meta name="description" content="Private VIZ SAGA retention and engagement analytics."><title>Retention Analytics | VIZ SAGA</title><link rel="stylesheet" href="style.css"></head>
-<body><aside class="sidebar" aria-label="Main navigation"><a class="logo" href="index.html">VIZ<span>SAGA</span></a><p class="menu-label">YOUR GAMEVERSE</p><a href="index.html">⌂ <span>Dashboard</span></a><a href="games.html">🎮 <span>Explore Games</span></a><a href="community.html">◉ <span>Community Hub</span></a><a href="community-moderation.html">🛡 <span>Moderation</span></a><div class="sidebar-bottom"><a href="profile.html">👤 My Profile</a><p>VIZ SAGA © 2026</p></div></aside>
+<body><aside class="sidebar" aria-label="Main navigation"></aside>
 <main class="main"><header class="topbar"><div><span class="muted">PRIVATE ADMIN VIEW</span><h2>Retention Analytics</h2></div><a href="community-moderation.html" class="secondary-btn">Back to moderation</a></header>
 <section class="leaderboard-hero"><span class="tag">HEALTHY GROWTH, NOT VANITY METRICS</span><h1>RETENTION <span>OVERVIEW.</span></h1><p>Aggregate signed-in activity only. No message content, device fingerprints, IP addresses or location tracking.</p></section>
 <p id="analyticsStatus" class="analytics-note" aria-live="polite">Loading private analytics…</p>
@@ -31,4 +31,5 @@ async function load(){
 }
 load().catch(()=>{$("analyticsStatus").textContent="Could not load analytics right now.";});
 })();
-</script></body></html>
+</script>  <script src="navigation.js" defer></script>
+</body></html>

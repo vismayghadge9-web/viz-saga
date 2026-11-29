@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /reset-password.html
-Sitemap: https://viz-saga.vercel.app/sitemap.xml

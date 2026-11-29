@@ -35,27 +35,45 @@
 
   async function loadTournamentStandings(){
     const root=$("tournamentLeaderboard");if(!root)return;
+    const label=$("tournamentSeasonLabel");
+    const now=new Date(),quarter=Math.floor(now.getMonth()/3),seasonStart=new Date(now.getFullYear(),quarter*3,1);
+    const seasonName="Q"+(quarter+1)+" "+now.getFullYear();
+    if(label)label.textContent="Current season · "+seasonName;
     const q=await db.from("tournament_points").select("user_id,points,award_reason,created_at").order("created_at",{ascending:false}).limit(1000);
     if(q.error){root.innerHTML=empty("Tournament standings are temporarily unavailable.");return;}
-    const totals=new Map();
+    const all=new Map(),season=new Map();
     (q.data||[]).forEach(row=>{
-      const current=totals.get(row.user_id)||{points:0,wins:0,runnerUps:0};
-      current.points+=Number(row.points||0);
-      if(row.award_reason==="champion")current.wins+=1;
-      if(row.award_reason==="runner_up")current.runnerUps+=1;
-      totals.set(row.user_id,current);
+      const add=(map)=>{
+        const current=map.get(row.user_id)||{points:0,wins:0,runnerUps:0};
+        current.points+=Number(row.points||0);
+        if(row.award_reason==="champion")current.wins+=1;
+        if(row.award_reason==="runner_up")current.runnerUps+=1;
+        map.set(row.user_id,current);
+      };
+      add(all);
+      if(new Date(row.created_at)>=seasonStart)add(season);
     });
-    const leaders=[...totals.entries()].sort((a,b)=>b[1].points-a[1].points||b[1].wins-a[1].wins).slice(0,10);
-    if(!leaders.length){root.innerHTML=empty("No tournament champions yet. The first event will start the leaderboard.");return;}
-    const ids=leaders.map(([id])=>id);
-    const profiles=await db.from("profiles").select("id,username,display_name,avatar_url").in("id",ids);
+    const ids=[...new Set([...all.keys(),...season.keys()])];
+    const profiles=ids.length?await db.from("profiles").select("id,username,display_name").in("id",ids):{data:[],error:null};
     if(profiles.error){root.innerHTML=empty("Player standings could not be loaded.");return;}
     const byId=new Map((profiles.data||[]).map(p=>[p.id,p]));
-    root.innerHTML=leaders.map(([id,score],index)=>{
-      const p=byId.get(id);if(!p)return "";
-      const label=p.display_name||p.username||"VIZ SAGA player";
-      return '<article class="admin-row tournament-rank-row"><div class="tournament-rank-player"><span class="tournament-rank-number">#'+(index+1)+'</span><div><strong>'+esc(label)+'</strong><small>@'+esc(p.username||"player")+' · '+score.wins+' champion '+(score.wins===1?"finish":"finishes")+' · '+score.runnerUps+' runner-up</small></div></div><strong class="tournament-rank-points">'+score.points+' PTS</strong></article>';
-    }).join("")||empty("No ranked players yet.");
+    let scope="season";
+    const render=()=>{
+      const leaders=[...(scope==="season"?season:all).entries()].sort((a,b)=>b[1].points-a[1].points||b[1].wins-a[1].wins).slice(0,10);
+      if(!leaders.length){root.innerHTML=empty(scope==="season"?"No points awarded this season yet. Be part of the next VIZ SAGA event!":"No tournament champions yet. The first event will start the leaderboard.");return;}
+      root.innerHTML=leaders.map(([id,score],index)=>{
+        const p=byId.get(id);if(!p)return "";
+        const name=p.display_name||p.username||"VIZ SAGA player";
+        return '<article class="admin-row tournament-rank-row"><div class="tournament-rank-player"><span class="tournament-rank-number">#'+(index+1)+'</span><div><strong>'+esc(name)+'</strong><small>@'+esc(p.username||"player")+' · '+score.wins+' champion '+(score.wins===1?"finish":"finishes")+' · '+score.runnerUps+' runner-up</small></div></div><strong class="tournament-rank-points">'+score.points+' PTS</strong></article>';
+      }).join("")||empty("No ranked players yet.");
+    };
+    document.querySelectorAll("[data-standing-scope]").forEach(button=>button.addEventListener("click",()=>{
+      scope=button.dataset.standingScope;
+      document.querySelectorAll("[data-standing-scope]").forEach(item=>item.classList.toggle("active",item===button));
+      if(label)label.textContent=scope==="season"?"Current season · "+seasonName:"All-time tournament points";
+      render();
+    }));
+    render();
   }
 
   async function loadTeamInvitations(){

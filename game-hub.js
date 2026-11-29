@@ -126,7 +126,10 @@
     const officialLink=safeUrl(game.official_url);
     if(officialLink){const a=el("a","hub-official-link","Official game website ↗");a.href=officialLink;a.target="_blank";a.rel="noopener noreferrer";official.append(a);}
     else official.append(el("p","hub-muted-copy","An official website link has not been verified yet."));
-    official.append(el("p","hub-source-note","Release details and platform availability can vary by region, edition and storefront. Check the publisher's page before purchasing."));main.append(official);
+    official.append(el("p","hub-source-note","Release details and platform availability can vary by region, edition and storefront. Check the publisher's page before purchasing."));
+    const sourceLink=safeUrl(game.source_url);
+    if(sourceLink){const source=el("a","hub-official-link","Release date reference ↗");source.href=sourceLink;source.target="_blank";source.rel="noopener noreferrer";official.append(source);}
+    main.append(official);
     const ratingPanel=el("section","hub-panel hub-rating-panel");
     ratingPanel.append(el("span","muted","THE VIZ SAGA COMMUNITY"),el("h2","","Player reactions"),el("p","hub-muted-copy","Choose the emoji that best describes your experience. One reaction per account; you can change it later."));
     const summary=el("div","hub-rating-summary"),summaryLine=el("strong","hub-rating-total","No ratings yet");summary.append(summaryLine);

@@ -71,7 +71,7 @@ insert into public.games
 select
   seed.slug,seed.title,seed.short_description,seed.description,seed.genres,
   array['PC','PlayStation 5','Xbox Series X|S']::text[],
-  seed.release_date,seed.release_note,studio.id,seed.publisher,seed.official_url,
+  seed.release_date::date,seed.release_note,studio.id,seed.publisher,seed.official_url,
   jsonb_build_object('store',seed.store_url),nullif(seed.cover_url,''),seed.store_url,seed.featured
 from seed
 left join public.game_studios studio on studio.slug=seed.studio_slug

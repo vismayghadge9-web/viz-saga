@@ -121,3 +121,16 @@ with check (exists (select 1 from public.gaming_clans c where c.id = clan_id and
 drop policy if exists "Players leave clans or owners remove members" on public.gaming_clan_members;
 create policy "Players leave clans or owners remove members" on public.gaming_clan_members for delete to authenticated
 using (user_id = (select auth.uid()) or exists (select 1 from public.gaming_clans c where c.id = clan_id and c.owner_id = (select auth.uid())));
+
+-- Least-privilege column grants: clients can only change request/member status.
+revoke update on public.lfg_join_requests from authenticated;
+grant update(status) on public.lfg_join_requests to authenticated;
+revoke update on public.gaming_clan_members from authenticated;
+grant update(status) on public.gaming_clan_members to authenticated;
+
+drop policy if exists "Players leave clans or owners remove members" on public.gaming_clan_members;
+create policy "Players leave clans or owners remove members" on public.gaming_clan_members for delete to authenticated
+using (
+  (user_id = (select auth.uid()) and role <> 'owner')
+  or exists (select 1 from public.gaming_clans c where c.id = clan_id and c.owner_id = (select auth.uid()) and user_id <> (select auth.uid()))
+);

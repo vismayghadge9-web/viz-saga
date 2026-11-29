@@ -153,6 +153,35 @@
     const summary=el("div","hub-rating-summary"),summaryLine=el("strong","hub-rating-total","No ratings yet");summary.append(summaryLine);
     const reactionButtons=el("div","hub-reaction-grid");
     const {data:userData}=await db.auth.getUser();const currentUser=userData?.user||null;let myReaction=null;
+    const libraryPanel=el("section","hub-panel hub-game-library-panel");
+    libraryPanel.append(el("span","muted","YOUR VIZ ID"),el("h2","","Your game library"),el("p","hub-muted-copy","Save this title to your personal collection and track your progress."));
+    if(currentUser){
+      const {data:libraryEntry,error:libraryError}=await db.from("user_game_library").select("id,status").eq("game_id",game.id).eq("user_id",currentUser.id).maybeSingle();
+      if(libraryError)throw libraryError;
+      const statusSelect=el("select","hub-library-status");
+      [["wishlist","Wishlist"],["playing","Currently playing"],["completed","Completed"],["dropped","Dropped"]].forEach(([value,label])=>{const option=el("option","",label);option.value=value;statusSelect.append(option);});
+      statusSelect.value=libraryEntry?.status||"wishlist";
+      const saveLibrary=el("button","hub-library-save",libraryEntry?"UPDATE MY LIBRARY":"＋ ADD TO MY LIBRARY");saveLibrary.type="button";
+      const libraryMessage=el("p","hub-library-message");libraryMessage.setAttribute("aria-live","polite");
+      saveLibrary.addEventListener("click",async()=>{
+        saveLibrary.disabled=true;libraryMessage.textContent="Saving to your VIZ ID...";
+        const payload={user_id:currentUser.id,game_id:game.id,status:statusSelect.value,updated_at:new Date().toISOString()};
+        const result=libraryEntry
+          ?await db.from("user_game_library").update({status:payload.status,updated_at:payload.updated_at}).eq("id",libraryEntry.id).eq("user_id",currentUser.id)
+          :await db.from("user_game_library").insert(payload);
+        saveLibrary.disabled=false;
+        if(result.error){libraryMessage.textContent=result.error.code==="23505"?"This game is already in your library. Open your profile to update it.":"Could not save this game. Please try again.";return;}
+        saveLibrary.textContent="SAVED TO MY LIBRARY";
+        libraryMessage.textContent="Your game status has been saved.";
+        const profileLink=el("a","hub-official-link","View my VIZ ID library →");profileLink.href="profile.html";
+        if(!libraryPanel.querySelector("a"))libraryPanel.append(profileLink);
+      });
+      libraryPanel.append(statusSelect,saveLibrary,libraryMessage);
+      if(libraryEntry){const profileLink=el("a","hub-official-link","Manage in my VIZ ID →");profileLink.href="profile.html";libraryPanel.append(profileLink);}
+    }else{
+      const signIn=el("a","hub-official-link","Sign in to save this game →");signIn.href="login.html";libraryPanel.append(signIn);
+    }
+    side.append(libraryPanel);
     if(currentUser){const {data:mine}=await db.from("game_ratings").select("reaction").eq("game_id",game.id).eq("user_id",currentUser.id).maybeSingle();myReaction=mine?.reaction||null;}
     reactionSet.forEach(([emoji,label])=>{
       const button=el("button","hub-reaction",emoji+" "+label);button.type="button";button.dataset.reaction=emoji;

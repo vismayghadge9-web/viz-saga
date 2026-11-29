@@ -236,7 +236,7 @@ returns void
 language plpgsql
 security invoker
 set search_path = ''
-as $
+as $$
 declare
   v_report public.tournament_match_reports%rowtype;
   v_match public.tournament_matches%rowtype;

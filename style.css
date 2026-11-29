@@ -1391,3 +1391,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .hub-library-save{width:100%;padding:12px;border:0;border-radius:8px;background:linear-gradient(100deg,#7544d5,#326fd4);color:#fff;font-size:10px;font-weight:900;letter-spacing:.6px;cursor:pointer}
 .hub-library-save:disabled{opacity:.65;cursor:default}
 .hub-library-message{min-height:17px;margin-top:9px;color:#c3aaff;font-size:11px;line-height:1.5}
+
+/* Personalised homepage discovery */
+#homeRecommendations .game-card{min-width:0}#homeRecommendationsNote{max-width:760px;margin:-8px 0 18px;line-height:1.6}#homeRecommendationGames:empty{display:none}

@@ -39,6 +39,7 @@ with check (
 );
 
 drop policy if exists "Members accept or decline team invitations" on public.tournament_team_members;
+drop policy if exists "Members respond to their own invitations" on public.tournament_team_members;
 create policy "Members respond to their own invitations"
 on public.tournament_team_members
 for update to authenticated

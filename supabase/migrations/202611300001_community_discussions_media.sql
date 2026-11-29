@@ -179,3 +179,46 @@ for insert to authenticated with check (
   and exists (select 1 from public.community_posts p where p.id=post_id and p.author_id=(select auth.uid()) and p.status='pending')
   and (select count(*) from public.community_post_media existing where existing.post_id=community_post_media.post_id)<5
 );
+
+-- Replace the security-definer aggregate view with a public totals table.
+drop view if exists public.community_reaction_counts;
+create table if not exists public.community_reaction_totals (
+ post_id uuid not null references public.community_posts(id) on delete cascade,
+ reaction text not null check(reaction in ('like','gg','fire','laugh')),
+ total integer not null default 0 check(total>=0),
+ primary key(post_id,reaction)
+);
+alter table public.community_reaction_totals enable row level security;
+revoke all on public.community_reaction_totals from public,anon,authenticated;
+grant select on public.community_reaction_totals to anon,authenticated;
+drop policy if exists "Public can read community reaction totals" on public.community_reaction_totals;
+create policy "Public can read community reaction totals" on public.community_reaction_totals for select to anon,authenticated using(true);
+create or replace function private.bump_community_reaction_total()
+returns trigger language plpgsql security definer set search_path=''
+as $$
+begin
+ if TG_OP='INSERT' then
+  insert into public.community_reaction_totals(post_id,reaction,total) values(NEW.post_id,NEW.reaction,1)
+  on conflict(post_id,reaction) do update set total=public.community_reaction_totals.total+1;
+  return NEW;
+ elsif TG_OP='DELETE' then
+  update public.community_reaction_totals set total=total-1 where post_id=OLD.post_id and reaction=OLD.reaction;
+  delete from public.community_reaction_totals where post_id=OLD.post_id and reaction=OLD.reaction and total<=0;
+  return OLD;
+ end if;
+ return null;
+end;
+$$;
+revoke all on function private.bump_community_reaction_total() from public,anon,authenticated;
+drop trigger if exists community_reaction_totals_after_insert on public.community_reactions;
+drop trigger if exists community_reaction_totals_after_delete on public.community_reactions;
+create trigger community_reaction_totals_after_insert after insert on public.community_reactions for each row execute function private.bump_community_reaction_total();
+create trigger community_reaction_totals_after_delete after delete on public.community_reactions for each row execute function private.bump_community_reaction_total();
+create index if not exists community_comments_author_idx on public.community_comments(author_id);
+create index if not exists community_comments_parent_idx on public.community_comments(parent_comment_id);
+create index if not exists community_media_uploader_idx on public.community_post_media(uploader_id);
+create index if not exists community_posts_approved_by_idx on public.community_posts(approved_by);
+create index if not exists community_reactions_user_idx on public.community_reactions(user_id);
+create index if not exists community_reports_comment_idx on public.community_reports(comment_id);
+create index if not exists community_reports_post_idx on public.community_reports(post_id);
+create index if not exists community_reports_reporter_idx on public.community_reports(reporter_id);

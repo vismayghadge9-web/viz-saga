@@ -1386,3 +1386,8 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .achievement.is-unlocked .achievement-xp{color:#9ef0c4}
 @media(max-width:720px){.library-add-form{grid-template-columns:1fr 1fr}.library-add-form .save-profile-btn{grid-column:1/-1}.library-game-card{grid-template-columns:48px minmax(0,1fr)}.library-game-art{width:48px;height:58px}.library-game-controls{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr auto}.library-heading{flex-direction:column}}
 @media(max-width:420px){.library-add-form{grid-template-columns:1fr}.library-add-form .save-profile-btn{grid-column:auto}.library-game-controls{grid-template-columns:1fr 1fr auto}.library-status-select,.library-rating-select{font-size:9px;padding:8px 5px}}
+
+.hub-library-status{width:100%;margin:10px 0;padding:11px;border:1px solid #343b55;border-radius:8px;background:#10162a;color:#fff;font:inherit;font-size:12px}
+.hub-library-save{width:100%;padding:12px;border:0;border-radius:8px;background:linear-gradient(100deg,#7544d5,#326fd4);color:#fff;font-size:10px;font-weight:900;letter-spacing:.6px;cursor:pointer}
+.hub-library-save:disabled{opacity:.65;cursor:default}
+.hub-library-message{min-height:17px;margin-top:9px;color:#c3aaff;font-size:11px;line-height:1.5}

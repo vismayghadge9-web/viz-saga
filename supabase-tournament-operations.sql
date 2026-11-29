@@ -113,6 +113,8 @@ declare
   v_ids uuid[];
   v_labels text[];
   v_count integer;
+  v_byes integer;
+  v_offset integer;
   v_size integer := 2;
   v_rounds integer := 1;
   v_round integer;
@@ -158,6 +160,7 @@ begin
     v_size := v_size * 2;
     v_rounds := v_rounds + 1;
   end loop;
+  v_byes := v_size - v_count;
 
   delete from public.tournament_matches where tournament_id = p_tournament_id;
 
@@ -165,10 +168,20 @@ begin
     v_matches := v_size / (2 ^ v_round);
     for v_i in 1..v_matches loop
       if v_round = 1 then
-        v_a := v_ids[(v_i * 2) - 1];
-        v_b := v_ids[v_i * 2];
-        v_label_a := v_labels[(v_i * 2) - 1];
-        v_label_b := v_labels[v_i * 2];
+        -- Place byes first so every later-round match has two real paths.
+        if v_i <= v_byes then
+          v_offset := v_i;
+          v_a := v_ids[v_offset];
+          v_b := null;
+          v_label_a := v_labels[v_offset];
+          v_label_b := '';
+        else
+          v_offset := (v_i - v_byes - 1) * 2 + v_byes + 1;
+          v_a := v_ids[v_offset];
+          v_b := v_ids[v_offset + 1];
+          v_label_a := v_labels[v_offset];
+          v_label_b := v_labels[v_offset + 1];
+        end if;
         insert into public.tournament_matches(
           tournament_id, round_number, match_number,
           participant_a, participant_b, participant_a_label, participant_b_label,
@@ -178,7 +191,7 @@ begin
           v_a, v_b, coalesce(v_label_a,''), coalesce(v_label_b,''),
           case when v_a is not null and v_b is null then v_a else null end,
           case when v_a is not null and v_b is null then coalesce(v_label_a,'') else '' end,
-          case when v_a is null or v_b is null then 'bye' else 'scheduled' end
+          case when v_a is not null and v_b is null then 'bye' else 'scheduled' end
         );
       else
         insert into public.tournament_matches(
@@ -207,13 +220,6 @@ begin
           and match_number = ceil(v_matches::numeric / 2)::integer;
       end if;
     end loop;
-    update public.tournament_matches
-    set status = 'bye',
-        winner_registration_id = coalesce(participant_a, participant_b),
-        winner_label = case when participant_a is not null then participant_a_label else participant_b_label end
-    where tournament_id = p_tournament_id
-      and round_number = v_round + 1
-      and (participant_a is null or participant_b is null);
   end loop;
 
   select count(*) into v_matches

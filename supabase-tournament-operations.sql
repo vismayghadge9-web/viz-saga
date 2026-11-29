@@ -105,7 +105,7 @@ for each row execute function private.enforce_tournament_team_member();
 create or replace function public.generate_tournament_bracket(p_tournament_id uuid)
 returns integer
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
@@ -234,9 +234,9 @@ create or replace function public.review_tournament_match_report(
 )
 returns void
 language plpgsql
-security definer
+security invoker
 set search_path = ''
-as $$
+as $
 declare
   v_report public.tournament_match_reports%rowtype;
   v_match public.tournament_matches%rowtype;

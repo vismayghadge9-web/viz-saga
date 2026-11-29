@@ -12,6 +12,12 @@ where tr.id = tm.registration_id and tm.tournament_id is null;
 alter table public.tournament_team_members
   alter column tournament_id set not null;
 
+alter table public.tournaments
+  drop constraint if exists tournaments_registration_team_size_check;
+alter table public.tournaments
+  add constraint tournaments_registration_team_size_check
+  check ((registration_type = 'solo' and team_size = 1) or (registration_type = 'team' and team_size between 2 and 10));
+
 create index if not exists tournament_team_members_tournament_user_idx
   on public.tournament_team_members(tournament_id, user_id);
 

@@ -112,6 +112,7 @@
     });
     const message=el("p","hub-rating-message");message.id="ratingMessage";
     message.textContent=!currentUser?"Sign in to rate this game. Your reaction is linked to your VIZ ID.":(myReaction?"Your current reaction: "+myReaction+". You can change it anytime.":"Your reaction helps other gamers discover great games.");
+    if(!currentUser){const signIn=el("a","hub-official-link","Sign in to rate →");signIn.href="login.html";ratingPanel.append(signIn);}
     ratingPanel.append(summary,reactionButtons,message);side.append(ratingPanel);
     const studio=game.game_studios;
     if(studio){const panel=el("section","hub-panel");panel.append(el("span","muted","THE DEVELOPER"),el("h2","",studio.name),el("p","hub-muted-copy",studio.overview));const a=el("a","hub-official-link","Explore studio history →");a.href="studio.html?slug="+encodeURIComponent(studio.slug);panel.append(a);side.append(panel);}

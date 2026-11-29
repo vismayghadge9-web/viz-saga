@@ -1,0 +1,27 @@
+name: Game catalogue validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/pc-game-catalogue]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Game Hub JavaScript
+        run: node --check game-hub.js
+      - name: Check PC filter and cover-art wiring
+        run: |
+          grep -q 'data-filter="pc"' games.html
+          grep -q 'activeFilter==="pc"' game-hub.js
+          grep -q '.hub-game-cover' style.css
+      - name: Check catalogue seed
+        run: |
+          grep -q "insert into public.games" supabase-pc-game-catalogue-expansion.sql
+          grep -q "on conflict (slug)" supabase-pc-game-catalogue-expansion.sql

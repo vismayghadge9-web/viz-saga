@@ -75,6 +75,53 @@
       $("xpFill").parentElement.setAttribute("aria-valuenow", String(progress));
     }
 
+    async function loadTournamentHistory(userId) {
+      const root = $("tournamentHistoryList");
+      if (!root) return;
+      try {
+        const { data, error } = await db.from("tournament_points")
+          .select("tournament_id, points, award_reason, created_at")
+          .eq("user_id", userId).order("created_at", { ascending: false }).limit(20);
+        if (error) throw error;
+        if (!data?.length) {
+          root.textContent = "No tournament results yet. Your finishes and points will appear here.";
+          return;
+        }
+        const ids = [...new Set(data.map(row => row.tournament_id))];
+        const { data: events, error: eventError } = await db.from("tournaments")
+          .select("id, title, game_name, slug").in("id", ids);
+        if (eventError) throw eventError;
+        const byId = new Map((events || []).map(event => [event.id, event]));
+        root.replaceChildren();
+        data.forEach(row => {
+          const event = byId.get(row.tournament_id);
+          if (!event) return;
+          const item = document.createElement("div");
+          item.className = "achievement";
+          const icon = document.createElement("span");
+          icon.className = "achievement-icon";
+          icon.textContent = row.award_reason === "champion" ? "🏆" : "🥈";
+          const info = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = event.title;
+          const detail = document.createElement("p");
+          detail.textContent = (event.game_name || "Tournament") + " · " +
+            (row.award_reason === "champion" ? "Champion" : "Runner-up") + " · " +
+            Number(row.points) + " tournament points";
+          const link = document.createElement("a");
+          link.className = "tourney-link";
+          link.href = "tournament.html?slug=" + encodeURIComponent(event.slug);
+          link.textContent = "VIEW EVENT";
+          info.append(title, detail, link);
+          item.append(icon, info);
+          root.appendChild(item);
+        });
+        if (!root.children.length) root.textContent = "No tournament results yet.";
+      } catch (error) {
+        root.textContent = "Tournament history is temporarily unavailable.";
+      }
+    }
+
     function fillForm() {
       fields.name.value = profile.display_name || "";
       fields.username.value = profile.username || "";
@@ -113,6 +160,7 @@
       fillForm();
       selectedAvatar = profile.avatar_url || "";
       displayProfile(profile);
+      loadTournamentHistory(user.id);
       say("");
     } catch (error) {
       say("Could not load your profile: " + (error.message || "Please refresh and try again."));

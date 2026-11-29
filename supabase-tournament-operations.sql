@@ -20,6 +20,7 @@ create unique index if not exists tournament_team_members_active_user_unique
   where status in ('invited','accepted');
 
 drop policy if exists "Captains add team members" on public.tournament_team_members;
+drop policy if exists "Captains add matching team members" on public.tournament_team_members;
 create policy "Captains add matching team members"
 on public.tournament_team_members
 for insert to authenticated

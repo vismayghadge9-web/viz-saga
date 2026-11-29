@@ -3,6 +3,7 @@
 VIZ SAGA is a static gaming discovery and community website deployed on Vercel, with Supabase Auth, Postgres and Storage powering player accounts, game catalogue, studio profiles and community ratings.
 
 ## Current features
+- Gamer Setup Advisor: interactive platform-aware PC, console and mobile setup planning with budget-based recommendations
 - Responsive dashboard and dynamic game catalogue
 - Dedicated game profiles with release details, genres, platforms and official links
 - Game studio directory and studio histories with key people
@@ -18,6 +19,7 @@ VIZ SAGA is a static gaming discovery and community website deployed on Vercel, 
 - `style.css` contains shared design and responsive styles.
 - `script.js` contains shared navigation and existing site interactions.
 - `game-hub.js` powers game catalogue, game details, studio directory, studio profiles and emoji ratings.
+- `setup-advisor.js` powers the interactive Gamer Setup Advisor.
 - `auth.js` handles signup, login, profile bootstrap and password reset requests.
 - Supabase Edge Functions collect gaming news into `gaming_news`.
 

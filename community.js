@@ -7,7 +7,7 @@
   const MAX_FILES = 5, MAX_IMAGE = 8 * 1024 * 1024, MAX_VIDEO = 30 * 1024 * 1024;
   const MIME_EXT = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm"};
   const REACTIONS = [["like","👍"],["gg","🎮"],["fire","🔥"],["laugh","😂"]];
-  let user = null, selectedFiles = [];
+  let user = null, selectedFiles = [], gameCommunities = [], activeGameSlug = null, feedSort = 'latest';
   const el = (tag, cls, value) => { const n=document.createElement(tag); if(cls)n.className=cls; if(value!==undefined)n.textContent=value; return n; };
   const initials = value => String(value||"VS").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
   const safeUrl = value => { try { const u=new URL(value); return u.protocol==="https:"?u.href:""; } catch { return ""; } };
@@ -63,14 +63,48 @@
     if(error)throw error;
     return media.map((m,i)=>({...m,url:safeUrl(data?.[i]?.signedUrl||data?.[i]?.signedURL)})).filter(m=>m.url);
   }
+
+  function resolveGameSlug(value) {
+    const clean = String(value || "").trim().toLowerCase();
+    const found = gameCommunities.find(g => g.slug === clean || g.name.toLowerCase() === clean);
+    return found ? found.slug : null;
+  }
+  async function loadGameCommunities() {
+    const {data,error} = await db.from("community_games").select("slug,name,description,category,is_featured").order("is_featured",{ascending:false}).order("name");
+    if (error) { $("communityGameList").replaceChildren(el("p","community-empty","Game communities are temporarily unavailable.")); return; }
+    gameCommunities = data || [];
+    $("communityCount").textContent = gameCommunities.length + " communities";
+    const datalist = $("communityGameOptions"); datalist.replaceChildren();
+    gameCommunities.forEach(g => { const option=el("option"); option.value=g.name; datalist.append(option); });
+    const list=$("communityGameList"); list.replaceChildren();
+    const all=el("button","community-game-chip"+(!activeGameSlug?" active":""),"All games");
+    all.type="button"; all.addEventListener("click",()=>selectCommunity(null)); list.append(all);
+    gameCommunities.forEach(g => {
+      const button=el("button","community-game-chip"+(activeGameSlug===g.slug?" active":""),g.name);
+      button.type="button"; button.title=g.description; button.addEventListener("click",()=>selectCommunity(g.slug)); list.append(button);
+    });
+  }
+  async function selectCommunity(slug) {
+    activeGameSlug=slug;
+    await loadGameCommunities();
+    await loadFeed();
+  }
+  function bindFeedSort() {
+    document.querySelectorAll("[data-feed-sort]").forEach(button => button.addEventListener("click",async()=>{
+      feedSort=button.dataset.feedSort;
+      document.querySelectorAll("[data-feed-sort]").forEach(b=>b.classList.toggle("active",b===button));
+      await loadFeed();
+    }));
+  }
   async function loadFeed(){
     const feed=$("communityFeed");feed.replaceChildren(el("div","community-empty","Loading discussions..."));
     const {data:posts,error}=await db.from("community_posts")
       .select("id,author_id,body,game_tag,created_at,community_post_media(id,object_path,mime_type,media_kind)")
-      .eq("status","approved").order("created_at",{ascending:false}).limit(30);
+      .eq("status","approved").order("created_at",{ascending:false}).limit(60);
     if(error){feed.replaceChildren(el("div","community-empty","Could not load discussions: "+error.message));return;}
-    if(!posts?.length){feed.replaceChildren(el("div","community-empty","No public discussions yet. Be the first to start a conversation — your post will appear after moderation review."));return;}
-    const postIds=posts.map(p=>p.id), authorIds=posts.map(p=>p.author_id);
+    const scopedPosts=(posts||[]).filter(p=>!activeGameSlug||p.game_slug===activeGameSlug);
+    if(!scopedPosts.length){feed.replaceChildren(el("div","community-empty","No public discussions yet. Be the first to start a conversation — your post will appear after moderation review."));return;}
+    const postIds=scopedPosts.map(p=>p.id), authorIds=scopedPosts.map(p=>p.author_id);
     const [profiles,commentsResult,reactionsResult,ownResult]=await Promise.all([
       getProfiles(authorIds),
       db.from("community_comments").select("id,post_id,author_id,body,created_at").in("post_id",postIds).eq("status","approved").order("created_at",{ascending:true}),
@@ -79,15 +113,29 @@
     ]);
     if(commentsResult.error||reactionsResult.error||ownResult.error){feed.replaceChildren(el("div","community-empty","Some discussion details could not be loaded. Please refresh."));return;}
     const comments=commentsResult.data||[], commentProfiles=await getProfiles(comments.map(c=>c.author_id));
+    const reactionCounts=new Map();
+    (reactionsResult.data||[]).forEach(r=>reactionCounts.set(r.post_id,(reactionCounts.get(r.post_id)||0)+Number(r.total||0)));
+    const commentCounts=new Map(); comments.forEach(c=>commentCounts.set(c.post_id,(commentCounts.get(c.post_id)||0)+1));
+    let displayPosts=[...scopedPosts];
+    if(feedSort==="trending"){
+      const cutoff=Date.now()-7*24*60*60*1000;
+      displayPosts=displayPosts.filter(p=>new Date(p.created_at).getTime()>=cutoff);
+      displayPosts.sort((a,b)=>{
+        const score=p=>(reactionCounts.get(p.id)||0)+(commentCounts.get(p.id)||0)*2;
+        return score(b)-score(a)||new Date(b.created_at)-new Date(a.created_at);
+      });
+    } else displayPosts.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+
     const counts=new Map((reactionsResult.data||[]).map(r=>[r.post_id+":"+r.reaction,Number(r.total)]));
     const own=new Set((ownResult.data||[]).map(r=>r.post_id+":"+r.reaction));
     feed.replaceChildren();
-    for(const post of posts){
+    for(const post of displayPosts){
       const card=el("article","community-post"),head=el("div","community-post-head"),profile=profiles.get(post.author_id)||{};
       addAvatar(head,profile);
       const author=el("div","community-author");author.append(el("strong","",profile.display_name||"VIZ Gamer"),el("small","","@"+(profile.username||"player")+" · "+dateLabel(post.created_at)));
       head.append(author);
-      if(post.game_tag)head.append(el("span","community-game-tag",post.game_tag));
+      const game=gameCommunities.find(g=>g.slug===post.game_slug);
+      if(game||post.game_tag)head.append(el("span","community-game-tag",game?.name||post.game_tag));
       card.append(head);
       if(post.body)card.append(el("p","community-post-body",post.body));
       const media=await signedMedia(post.community_post_media||[]);
@@ -142,7 +190,7 @@ async function reportComment(commentId){
     const button=$("communityPostButton");button.disabled=true;button.textContent="SUBMITTING...";
     let postId=null;const uploaded=[];
     try{
-      const {data:post,error}=await db.from("community_posts").insert({author_id:user.id,body,game_tag:gameTag||null,status:"pending"}).select("id").single();
+      const {data:post,error}=await db.from("community_posts").insert({author_id:user.id,body,game_tag:gameTag||null,game_slug:resolveGameSlug(gameTag),status:"pending"}).select("id").single();
       if(error)throw error;postId=post.id;
       for(const file of selectedFiles){
         const ext=MIME_EXT[file.type],path=user.id+"/"+postId+"/"+crypto.randomUUID()+"."+ext;
@@ -160,5 +208,6 @@ async function reportComment(commentId){
     }finally{button.disabled=false;button.textContent="SUBMIT POST ↗";}
   });
   $("communityRefresh").addEventListener("click",loadFeed);
-  (async()=>{try{await loadIdentity();await loadFeed();}catch(error){status(error.message||"Community could not be initialised.");}})();
+  bindFeedSort();
+  (async()=>{try{await loadIdentity();await loadGameCommunities();await loadFeed();}catch(error){status(error.message||"Community could not be initialised.");}})();
 })();

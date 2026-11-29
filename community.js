@@ -98,8 +98,10 @@
   }
   async function loadFeed(){
     const feed=$("communityFeed");feed.replaceChildren(el("div","community-empty","Loading discussions..."));
+    const selected=gameCommunities.find(g=>g.slug===activeGameSlug);
+    $("communityFeedTitle").textContent=(selected?selected.name+" · ":"")+(feedSort==="trending"?"Trending discussions":"Latest discussions");
     const {data:posts,error}=await db.from("community_posts")
-      .select("id,author_id,body,game_tag,created_at,community_post_media(id,object_path,mime_type,media_kind)")
+      .select("id,author_id,body,game_tag,game_slug,created_at,community_post_media(id,object_path,mime_type,media_kind)")
       .eq("status","approved").order("created_at",{ascending:false}).limit(60);
     if(error){feed.replaceChildren(el("div","community-empty","Could not load discussions: "+error.message));return;}
     const scopedPosts=(posts||[]).filter(p=>!activeGameSlug||p.game_slug===activeGameSlug);

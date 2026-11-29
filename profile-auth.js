@@ -69,7 +69,7 @@
       const xp = Math.max(0, Number(p.xp) || 0);
       const level = Math.floor(xp / 100) + 1;
       const progress = xp % 100;
-      const rank = level >= 20 ? "Legend" : level >= 12 ? "Champion" : level >= 8 ? "Elite" : level >= 5 ? "Veteran" : level >= 3 ? "Explorer" : level >= 2 ? "Scout" : "Rookie";
+      const rank = level >= 20 ? "Legend" : level >= 15 ? "Champion" : level >= 10 ? "Elite" : level >= 7 ? "Veteran" : level >= 4 ? "Explorer" : level >= 2 ? "Scout" : "Rookie";
       safeText("xpRankTitle", rank);
       safeText("xpNumber", xp);
       safeText("levelNumber", level);
@@ -130,16 +130,24 @@
     function buildAchievements(entries) {
       const count=entries.length;
       const completed=entries.filter(item=>item.status==="completed").length;
-      const genres=new Set(entries.flatMap(item=>item.games?.genres||[]));
-      const rules=[
+      const genres=new Set(entries.flatMap(item=>item.games?.genres||[]).map(value=>String(value).toLowerCase()));
+      return [
         {slug:"first-entry",title:"First Steps",description:"Add your first game to your library.",icon:"🎮",xp:25,unlocked:count>=1},
         {slug:"collector",title:"Collector",description:"Build a collection of 3 games.",icon:"🗂️",xp:50,unlocked:count>=3},
         {slug:"game-curator",title:"Game Curator",description:"Grow your collection to 10 games.",icon:"📚",xp:100,unlocked:count>=10},
+        {slug:"library-architect",title:"Library Architect",description:"Build a collection of 25 games.",icon:"🏛️",xp:150,unlocked:count>=25},
+        {slug:"game-vault",title:"Game Vault",description:"Build a collection of 50 games.",icon:"🔐",xp:250,unlocked:count>=50},
+        {slug:"ultimate-collector",title:"Ultimate Collector",description:"Build a collection of 100 games.",icon:"💎",xp:400,unlocked:count>=100},
         {slug:"first-finish",title:"First Finish",description:"Mark your first game as completed.",icon:"🏁",xp:50,unlocked:completed>=1},
         {slug:"completionist",title:"Completionist",description:"Complete 5 games.",icon:"🏆",xp:100,unlocked:completed>=5},
-        {slug:"genre-explorer",title:"Genre Explorer",description:"Collect games across 3 different genres.",icon:"🧭",xp:75,unlocked:genres.size>=3}
+        {slug:"dedicated-player",title:"Dedicated Player",description:"Complete 10 games.",icon:"🎖️",xp:150,unlocked:completed>=10},
+        {slug:"master-finisher",title:"Master Finisher",description:"Complete 25 games.",icon:"🥇",xp:250,unlocked:completed>=25},
+        {slug:"legendary-finisher",title:"Legendary Finisher",description:"Complete 50 games.",icon:"👑",xp:400,unlocked:completed>=50},
+        {slug:"genre-explorer",title:"Genre Explorer",description:"Collect games across 3 different genres.",icon:"🧭",xp:75,unlocked:genres.size>=3},
+        {slug:"genre-specialist",title:"Genre Specialist",description:"Explore 6 different genres.",icon:"🗺️",xp:150,unlocked:genres.size>=6},
+        {slug:"genre-master",title:"Genre Master",description:"Explore 10 different genres.",icon:"🌌",xp:250,unlocked:genres.size>=10},
+        {slug:"genre-legend",title:"Genre Legend",description:"Explore 15 different genres.",icon:"✨",xp:400,unlocked:genres.size>=15}
       ];
-      return rules;
     }
     function renderAchievements(entries) {
       const rules=buildAchievements(entries),unlocked=rules.filter(item=>item.unlocked);

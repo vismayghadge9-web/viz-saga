@@ -25,7 +25,7 @@
     const map=new Map((ratings||[]).map(item=>[item.game_id,item]));
     return (data||[]).map(game=>({...game,rating:map.get(game.id)}));
   }
-  let allGames=[],activeFilter="all";
+  let allGames=[],activeFilter="all",activePublisher="all";
   function renderGames(games) {
     const grid=$("#gameGrid");if(!grid)return;grid.replaceChildren();
     games.forEach(game=>{
@@ -48,10 +48,11 @@
     const filtered=allGames.filter(game=>{
       const studio=game.game_studios?.name||"";
       const haystack=[game.title,game.short_description,studio,game.publisher,...(game.genres||[]),...(game.platforms||[])].join(" ").toLowerCase();
+      const publisherMatch=activePublisher==="all"||String(game.publisher||"").toLowerCase()===activePublisher.toLowerCase();
       const genreMatch=activeFilter==="all"||(game.genres||[]).some(g=>g.toLowerCase().includes(activeFilter))||
         (activeFilter==="mobile"&&(game.platforms||[]).some(p=>["android","ios"].includes(p.toLowerCase())))||
         (activeFilter==="shooter"&&(game.genres||[]).some(g=>g.toLowerCase().includes("shooter")));
-      return haystack.includes(term)&&genreMatch;
+      return haystack.includes(term)&&genreMatch&&publisherMatch;
     });
     renderGames(filtered);
   }
@@ -169,6 +170,11 @@
         $("#gameSearch")?.addEventListener("input",applyGameFilters);
         document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
           activeFilter=button.dataset.filter;document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b===button));applyGameFilters();
+        }));
+        document.querySelectorAll("[data-publisher]").forEach(button=>button.addEventListener("click",()=>{
+          activePublisher=button.dataset.publisher||"all";
+          document.querySelectorAll("[data-publisher]").forEach(b=>b.classList.toggle("active",b===button));
+          applyGameFilters();
         }));
       }else if(page==="game")await renderGameDetail();
       else if(page==="studios")await renderStudios();

@@ -1272,3 +1272,30 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .hub-game-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .hub-game-art:has(.hub-game-cover){font-size:0}
 .hub-game-tag{z-index:1}
+
+
+/* Upcoming release calendar and Indian/indie catalogue additions */
+.upcoming-section{margin:28px 0 34px;padding:22px;border:1px solid rgba(151,119,255,.24);border-radius:18px;background:linear-gradient(135deg,rgba(76,55,145,.17),rgba(22,29,57,.62))}
+.upcoming-heading{margin:0 0 16px;align-items:flex-start}
+.upcoming-heading h2{margin:5px 0 7px}
+.upcoming-heading .hub-muted-copy{max-width:690px;margin:0;line-height:1.65}
+.upcoming-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.upcoming-card{min-width:0;padding:16px;border:1px solid #34304f;border-radius:13px;background:rgba(12,14,29,.82);display:flex;flex-direction:column;gap:10px}
+.upcoming-card h3{font-size:14px;line-height:1.4;margin:0;color:#f3f0ff}
+.upcoming-card-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.upcoming-status,.upcoming-origin{font-size:9px;font-weight:800;letter-spacing:.08em;padding:5px 8px;border-radius:99px;background:#292442;color:#c9baff}
+.upcoming-status.dated{background:rgba(40,139,120,.17);color:#85e5c7}
+.upcoming-status.window{background:rgba(63,116,190,.2);color:#a9d2ff}
+.upcoming-status.announced{background:rgba(160,130,70,.18);color:#e8cf92}
+.upcoming-origin{background:rgba(191,96,160,.16);color:#f2b3dc}
+.upcoming-summary{font-size:11px;line-height:1.6;color:#b7b3c9;margin:0;min-height:52px}
+.upcoming-release{display:flex;flex-direction:column;gap:3px;padding:9px 10px;border-radius:9px;background:#19172d}
+.upcoming-release small{font-size:9px;color:#a7a0bd;text-transform:uppercase;letter-spacing:.07em}
+.upcoming-release strong{font-size:12px;color:#fff}
+.upcoming-meta{display:flex;flex-direction:column;gap:4px;color:#aaa5bb;font-size:10px;line-height:1.45}
+.upcoming-genres{display:flex;flex-wrap:wrap;gap:5px}
+.upcoming-genres span{font-size:9px;color:#c9c0e6;background:#24213b;padding:4px 7px;border-radius:6px}
+.upcoming-source{font-size:10px;color:#a99aff;text-decoration:none;margin-top:-4px}
+.upcoming-source:hover{text-decoration:underline}
+@media(max-width:1050px){.upcoming-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.upcoming-section{padding:15px;margin:22px 0}.upcoming-grid{grid-template-columns:1fr}.upcoming-summary{min-height:0}.upcoming-card{padding:14px}}

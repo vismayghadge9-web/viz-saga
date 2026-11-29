@@ -3,7 +3,8 @@
 VIZ SAGA is a static gaming discovery and community website deployed on Vercel, with Supabase Auth, Postgres and Storage powering player accounts, game catalogue, studio profiles and community ratings.
 
 ## Current features
-- Responsive dashboard and expanded game catalogue, including a dedicated PC-games filter and cover artwork
+- Responsive dashboard and expanded game catalogue, including PC, Indian-made and indie discovery filters
+- Upcoming release calendar with confirmed dates, release windows, announced titles and source links
 - Dedicated game profiles with release details, genres, platforms and official links
 - Game studio directory and studio histories with key people
 - Community emoji ratings (one rating per authenticated account per game)

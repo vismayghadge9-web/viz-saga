@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="Track upcoming video game launches and recently released titles in the VIZ SAGA Release Radar.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Release Radar | VIZ SAGA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="releases">
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="logo" href="index.html">VIZ<span>SAGA</span></a>
+    <p class="menu-label">YOUR GAMEVERSE</p>
+    <a href="index.html">⌂ <span>Dashboard</span></a>
+    <a href="games.html">🎮 <span>Explore Games</span></a>
+    <a href="studios.html">🏢 <span>Studios</span></a>
+    <a href="news.html">📰 <span>Gaming News</span></a>
+    <a href="release-calendar.html" class="active" aria-current="page">📅 <span>Release Radar</span></a>
+    <a href="players.html">👥 <span>Player Directory</span></a>
+    <a href="network.html">🔗 <span>My Network</span></a>
+    <a href="community.html">◉ <span>Community Hub</span></a>
+    <a href="leaderboard.html">🏆 <span>Leaderboard</span></a>
+    <div class="sidebar-bottom"><a href="profile.html">👤 My Profile</a><a href="login.html">🔐 Account</a><p>VIZ SAGA © 2026</p></div>
+  </aside>
+  <main class="main gamehub-main">
+    <header class="topbar"><div><span class="muted">PLAN YOUR NEXT ADVENTURE</span><h2>Release Radar</h2></div><a href="profile.html" class="avatar" aria-label="Open profile">V</a></header>
+    <section class="release-hero">
+      <div><span class="tag">KNOW WHAT'S COMING</span><h1>YOUR NEXT<br><span>OBSESSION.</span></h1><p>Upcoming launches and recently released games, gathered from the VIZ SAGA catalogue.</p><a class="primary-btn" href="games.html">EXPLORE THE CATALOGUE →</a></div>
+      <div class="release-hero-mark" aria-hidden="true">◷</div>
+    </section>
+    <section class="release-toolbar" aria-label="Release filters">
+      <div class="release-tabs" role="group" aria-label="Choose release period">
+        <button type="button" class="filter-btn active" data-period="upcoming" aria-pressed="true">Upcoming</button>
+        <button type="button" class="filter-btn" data-period="recent" aria-pressed="false">Recently released</button>
+        <button type="button" class="filter-btn" data-period="all" aria-pressed="false">All dated games</button>
+      </div>
+      <label class="release-search"><span class="sr-only">Search releases</span><input id="releaseSearch" type="search" placeholder="Search games, publishers or platforms…"></label>
+    </section>
+    <section class="release-summary" aria-live="polite"><div><span class="muted">THE RELEASE RADAR</span><h2 id="releaseHeading">Upcoming releases</h2></div><span id="releaseCount">Loading…</span></section>
+    <div id="releaseGroups" class="release-groups" aria-live="polite"><p class="hub-loading">Scanning the gameverse…</p></div>
+    <section id="releaseEmpty" class="release-empty" hidden><span aria-hidden="true">◷</span><h2 id="emptyTitle">No releases found</h2><p id="emptyCopy">There are no matching release dates in the catalogue yet. Check back as the VIZ SAGA catalogue grows.</p><a href="games.html" class="secondary-btn">BROWSE ALL GAMES</a></section>
+    <p class="release-disclaimer">Release dates are based on catalogue records and may vary by platform, edition and region. Dates marked as announced should be confirmed with the publisher before planning a purchase.</p>
+    <footer class="site-footer">© 2026 VIZ SAGA · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a></footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="release-calendar.js" defer></script>
+</body>
+</html>

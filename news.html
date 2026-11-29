@@ -3,12 +3,72 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIZ SAGA | Gaming News</title>
 <link rel="stylesheet" href="style.css">
+<style>
+.news-filters {
+  display:flex; gap:10px; overflow-x:auto;
+  padding:18px 0; flex-wrap:wrap;
+}
+.news-filter {
+  padding:11px 16px; border-radius:25px;
+  border:1px solid #39305d; background:#151526;
+  color:#aaa8c0; cursor:pointer; white-space:nowrap;
+}
+.news-filter.active {
+  background:linear-gradient(100deg,#9147ff,#327cff);
+  color:white; border-color:transparent;
+}
+.news-toolbar {
+  display:flex; justify-content:space-between;
+  align-items:center; gap:15px; flex-wrap:wrap;
+}
+.news-status { color:#9292aa; font-size:12px; margin-top:8px; }
+.news-search {
+  width:100%; padding:15px; margin:20px 0;
+  border-radius:10px; border:1px solid #39305d;
+  background:#111122; color:white; font-size:14px;
+}
+.news-refresh {
+  background:linear-gradient(100deg,#9147ff,#327cff);
+  border:0; padding:12px 18px; color:white;
+  border-radius:9px; cursor:pointer;
+}
+.news-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px; margin-top:20px;
+}
+.news-card {
+  padding:20px; background:#111122;
+  border:1px solid #292743; border-radius:15px;
+  display:flex; flex-direction:column; gap:13px;
+}
+.news-card:hover { border-color:#9147ff; }
+.news-card-top {
+  display:flex; justify-content:space-between;
+  gap:10px; flex-wrap:wrap;
+}
+.news-card-category { color:#b88aff; font-size:11px; }
+.news-card-date { color:#9292aa; font-size:10px; }
+.news-card h3 { font-size:16px; line-height:1.5; }
+.news-card p { color:#aaa8c0; font-size:13px; line-height:1.7; }
+.news-card-bottom {
+  display:flex; justify-content:space-between;
+  align-items:center; gap:10px; margin-top:auto;
+  padding-top:12px; border-top:1px solid #292743;
+}
+.news-card-bottom span { color:#9292aa; font-size:10px; }
+.news-card-bottom a { color:#b88aff; font-size:11px; font-weight:800; }
+.news-empty { margin-top:20px; }
+.news-footer small { display:block; margin-top:10px; }
+@media(max-width:650px) {
+  .news-grid { grid-template-columns:1fr; }
+  .news-card { padding:16px; }
+}
+</style>
 </head>
 <body>
-
 <aside class="sidebar">
   <h2 class="logo">VIZ<span>SAGA</span></h2>
   <p class="menu-label">MENU</p>
@@ -24,7 +84,6 @@
 </aside>
 
 <main class="main">
-
   <header class="topbar">
     <div>
       <span class="muted">THE LATEST FROM THE GAMEVERSE</span>
@@ -36,56 +95,170 @@
   <section class="news-hero">
     <span class="tag">VIZ SAGA NEWSROOM</span>
     <h1>THE WORLD OF<br><span>GAMING NEVER STOPS.</span></h1>
-    <p>Gaming updates, announcements, releases and stories — all in one place.</p>
+    <p>Gaming updates, announcements, releases and stories, automatically collected from gaming publishers.</p>
   </section>
 
-  <div class="viz-ad-space"
-       aria-label="Reserved advertising space, currently inactive">
+  <div class="viz-ad-space">
     <span>AD SPACE RESERVED</span>
     <p>Future gaming news sponsorships and advertisements.</p>
     <small>NOT ACTIVE • NO ADS LOADED</small>
   </div>
 
   <section class="news-section">
-    <div class="section-heading">
-      <div>
-        <span class="muted">EXPLORE THE LATEST</span>
-        <h2>News Categories</h2>
-      </div>
-    </div>
-
-    <div class="news-categories">
-      <div class="news-category">🎮 Game Updates</div>
-      <div class="news-category">🔥 Gaming Trends</div>
-      <div class="news-category">🏆 Esports</div>
-      <div class="news-category">📅 Upcoming Releases</div>
-      <div class="news-category">⚡ Industry News</div>
+    <span class="muted">EXPLORE THE LATEST</span>
+    <h2>News Categories</h2>
+    <div class="news-filters" id="newsFilters">
+      <button class="news-filter active" data-category="All">All News</button>
+      <button class="news-filter" data-category="PlayStation & Xbox">🎮 Console</button>
+      <button class="news-filter" data-category="PC Gaming">🖥️ PC</button>
+      <button class="news-filter" data-category="Mobile Gaming">📱 Mobile</button>
+      <button class="news-filter" data-category="Anime Gaming">⚡ Anime</button>
+      <button class="news-filter" data-category="GTA & Open World">🌍 Open World</button>
+      <button class="news-filter" data-category="Esports">🏆 Esports</button>
+      <button class="news-filter" data-category="Gaming Industry">🏢 Industry</button>
+      <button class="news-filter" data-category="Upcoming Releases">📅 Upcoming</button>
     </div>
   </section>
 
   <section class="news-section">
-    <div class="section-heading">
+    <div class="news-toolbar">
       <div>
-        <span class="muted">VIZ SAGA EDITORIAL</span>
+        <span class="muted">AUTOMATICALLY UPDATED</span>
         <h2>Latest Stories</h2>
+        <p id="newsStatus" class="news-status">Loading stories...</p>
       </div>
+      <button class="news-refresh" id="refreshNews">↻ Refresh</button>
     </div>
 
-    <div class="news-empty">
+    <input class="news-search" id="newsSearch"
+      type="search" placeholder="Search gaming news...">
+
+    <div class="news-grid" id="newsGrid"></div>
+
+    <div class="news-empty" id="newsEmpty" hidden>
       <div class="news-empty-icon">📰</div>
-      <h2>Our newsroom is getting ready.</h2>
-      <p>
-        Gaming stories, important updates and original articles
-        will appear here soon.
-      </p>
-      <span>COMING SOON</span>
+      <h2 id="emptyTitle">No stories found</h2>
+      <p id="emptyText">Try another search or category.</p>
     </div>
   </section>
 
   <footer class="news-footer">
     <p>VIZ SAGA © 2026 — DISCOVER. PLAY. CONQUER.</p>
+    <small>Headlines and short excerpts belong to their original publishers. Visit their websites for full articles.</small>
   </footer>
-
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const db = window.supabase.createClient(
+    "https://vndtflzenvqadfewszwc.supabase.co",
+    "sb_publishable_PbLLOewz_0N40IXYH70ANA_EPU4Ll0C"
+  );
+
+  const grid = document.getElementById("newsGrid");
+  const status = document.getElementById("newsStatus");
+  const empty = document.getElementById("newsEmpty");
+  const search = document.getElementById("newsSearch");
+  let stories = [];
+  let category = "All";
+
+  function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;",
+      '"':"&quot;", "'":"&#39;"
+    })[c]);
+  }
+
+  function dateText(value) {
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? "Recently" :
+      date.toLocaleDateString("en-IN", {
+        day:"numeric", month:"short", year:"numeric"
+      });
+  }
+
+  function render() {
+    const term = search.value.trim().toLowerCase();
+
+    const filtered = stories.filter(s => {
+      const categoryMatch = category === "All" || s.category === category;
+      const searchMatch = !term ||
+        [s.title,s.summary,s.source_name,s.category]
+        .join(" ").toLowerCase().includes(term);
+      return categoryMatch && searchMatch;
+    });
+
+    grid.innerHTML = filtered.map(s => `
+      <article class="news-card">
+        <div class="news-card-top">
+          <span class="news-card-category">${safe(s.category)}</span>
+          <span class="news-card-date">${safe(dateText(s.published_at))}</span>
+        </div>
+        <h3>${safe(s.title)}</h3>
+        <p>${safe(s.summary || "Read the original article for details.")}</p>
+        <div class="news-card-bottom">
+          <span>BY ${safe(s.source_name)}</span>
+          <a href="${safe(s.source_url)}"
+             target="_blank" rel="noopener noreferrer">
+             READ SOURCE ↗
+          </a>
+        </div>
+      </article>
+    `).join("");
+
+    empty.hidden = filtered.length > 0;
+    document.getElementById("emptyTitle").textContent =
+      stories.length ? "No matching stories" : "Newsroom is warming up";
+    document.getElementById("emptyText").textContent =
+      stories.length ? "Try another category or search." :
+      "Stories will appear here after the automatic collector runs.";
+  }
+
+  async function loadNews() {
+    const button = document.getElementById("refreshNews");
+    button.disabled = true;
+    status.textContent = "Checking latest gaming stories...";
+
+    try {
+      const {data,error} = await db.from("gaming_news")
+        .select("id,title,summary,source_name,source_url,category,published_at")
+        .eq("is_published",true)
+        .order("published_at",{ascending:false})
+        .limit(100);
+
+      if(error) throw error;
+      stories = data || [];
+      status.textContent = stories.length
+        ? stories.length + " stories available • Checked " +
+          new Date().toLocaleTimeString("en-IN")
+        : "No stories collected yet.";
+      render();
+    } catch(error) {
+      status.textContent = "Could not load news. Please refresh.";
+      document.getElementById("emptyTitle").textContent = "Unable to load stories";
+      document.getElementById("emptyText").textContent = error.message;
+      empty.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.getElementById("newsFilters").addEventListener("click",event => {
+    const button = event.target.closest("[data-category]");
+    if(!button) return;
+    category = button.dataset.category;
+    document.querySelectorAll(".news-filter").forEach(b =>
+      b.classList.toggle("active",b === button)
+    );
+    render();
+  });
+
+  search.addEventListener("input",render);
+  document.getElementById("refreshNews").addEventListener("click",loadNews);
+  loadNews();
+  setInterval(loadNews,600000);
+})();
+</script>
 </body>
 </html>

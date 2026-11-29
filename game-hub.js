@@ -31,6 +31,11 @@
     games.forEach(game=>{
       const card=el("article","hub-game-card");
       const art=el("div","hub-game-art",initials(game.title));
+      if(safeUrl(game.cover_image_url)){
+        const cover=el("img","hub-game-cover");cover.src=safeUrl(game.cover_image_url);
+        cover.alt=game.title+" cover artwork";cover.loading="lazy";cover.decoding="async";
+        cover.onerror=()=>cover.remove();art.append(cover);
+      }
       art.append(el("span","hub-game-tag",(game.genres||[]).slice(0,2).join(" · ")||"Game"));
       const body=el("div","hub-game-body");
       body.append(el("h3","",game.title),el("p","hub-game-desc",game.short_description));
@@ -49,6 +54,7 @@
       const studio=game.game_studios?.name||"";
       const haystack=[game.title,game.short_description,studio,game.publisher,...(game.genres||[]),...(game.platforms||[])].join(" ").toLowerCase();
       const genreMatch=activeFilter==="all"||(game.genres||[]).some(g=>g.toLowerCase().includes(activeFilter))||
+        (activeFilter==="pc"&&(game.platforms||[]).some(p=>p.toLowerCase()==="pc"))||
         (activeFilter==="mobile"&&(game.platforms||[]).some(p=>["android","ios"].includes(p.toLowerCase())))||
         (activeFilter==="shooter"&&(game.genres||[]).some(g=>g.toLowerCase().includes("shooter")));
       return haystack.includes(term)&&genreMatch;

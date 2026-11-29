@@ -3,7 +3,7 @@
 VIZ SAGA is a static gaming discovery and community website deployed on Vercel, with Supabase Auth, Postgres and Storage powering player accounts, game catalogue, studio profiles and community ratings.
 
 ## Current features
-- Responsive dashboard and dynamic game catalogue
+- Responsive dashboard and expanded game catalogue, including a dedicated PC-games filter and cover artwork
 - Dedicated game profiles with release details, genres, platforms and official links
 - Game studio directory and studio histories with key people
 - Community emoji ratings (one rating per authenticated account per game)
@@ -13,7 +13,7 @@ VIZ SAGA is a static gaming discovery and community website deployed on Vercel, 
 - XP leaderboard based on server-stored profile XP
 - Privacy, terms and copyright pages; password recovery page
 
-## Project structure
+## Game catalogue data\n- `supabase-pc-game-catalogue-expansion.sql` is an idempotent seed for 30 additional well-known PC games and their developer studios. Apply it only as part of an approved production release.\n- Game release dates and platform support are labelled separately; early-access dates are noted where relevant.\n\n## Project structure
 - Static HTML pages are served directly by Vercel.
 - `style.css` contains shared design and responsive styles.
 - `script.js` contains shared navigation and existing site interactions.

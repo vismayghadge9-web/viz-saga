@@ -4,6 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b16">
+<meta name="description" content="Discover gaming headlines and updates from gaming publishers, with links to original stories.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>VIZ SAGA | Gaming News</title>
 <link rel="stylesheet" href="style.css">
 <style>
@@ -170,6 +173,15 @@
     })[c]);
   }
 
+  function safeArticleUrl(value) {
+    try {
+      const url = new URL(String(value || ""));
+      return ["https:", "http:"].includes(url.protocol) ? url.href : "#";
+    } catch {
+      return "#";
+    }
+  }
+
   function dateText(value) {
     const date = new Date(value);
     return isNaN(date.getTime()) ? "Recently" :
@@ -198,7 +210,7 @@
         <h3>${safe(s.title)}</h3>
         <div class="news-card-bottom">
           <span>BY ${safe(s.source_name)}</span>
-          <a href="${safe(s.source_url)}"
+          <a href="${safe(safeArticleUrl(s.source_url))}"
              target="_blank" rel="noopener noreferrer">
              READ ORIGINAL ARTICLE ↗
           </a>
@@ -236,7 +248,8 @@
     } catch(error) {
       status.textContent = "Could not load news. Please refresh.";
       document.getElementById("emptyTitle").textContent = "Unable to load stories";
-      document.getElementById("emptyText").textContent = error.message;
+      document.getElementById("emptyText").textContent = "Please try again in a moment. If the issue continues, contact the site operator.";
+      console.error("VIZ SAGA news load failed:", error);
       empty.hidden = false;
     } finally {
       button.disabled = false;

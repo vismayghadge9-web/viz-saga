@@ -54,7 +54,24 @@
   }
 
 
-  async function loadGames() {
+  async function renderHomeFeatured() {
+    const grid=$("#homeFeaturedGames");if(!grid)return;
+    const {data,error}=await db.from("games").select("title,slug,short_description,genres,release_date,cover_image_url").eq("featured",true);
+    if(error)throw error;
+    const today=new Date();today.setHours(0,0,0,0);
+    const picks=(data||[]).filter(game=>{const date=game.release_date?new Date(game.release_date+"T00:00:00"):null;return !date||date<=today;})
+      .sort((a,b)=>(b.release_date||"").localeCompare(a.release_date||"")||a.title.localeCompare(b.title)).slice(0,3);
+    grid.replaceChildren();
+    picks.forEach(game=>{
+      const card=el("a","game-card"),art=el("div","game-art home-featured-art",initials(game.title));
+      const imageUrl=safeUrl(game.cover_image_url);
+      if(imageUrl){const image=el("img","",null);image.src=imageUrl;image.alt=game.title+" cover art";image.loading="lazy";image.decoding="async";image.addEventListener("error",()=>image.remove());art.append(image);}
+      const title=el("h3","",game.title),genres=el("p","",((game.genres||[]).slice(0,2).join(" · "))||"Explore game profile");
+      card.href="game.html?slug="+encodeURIComponent(game.slug);card.append(art,title,genres);grid.append(card);
+    });
+    if(!picks.length)grid.append(el("p","hub-muted-copy","Featured games are being curated. Explore the full catalogue in the meantime."));
+  }
+\n  async function loadGames() {
     const {data,error}=await db.from("games").select("*,game_studios(name,slug)").order("featured",{ascending:false}).order("title");
     if(error)throw error;
     const {data:ratings}=await db.from("game_rating_summary").select("*");

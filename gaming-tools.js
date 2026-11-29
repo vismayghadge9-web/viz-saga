@@ -14,7 +14,7 @@
   function calculateBudget(){
     const target=readNumber("targetCost"), saved=readNumber("savedAmount"), monthly=readNumber("monthlySave"), pct=readNumber("reservePercent");
     if(!Number.isFinite(target)||!Number.isFinite(saved)||!Number.isFinite(monthly)||target<=0||saved<0||monthly<0)return;
-    const reserveAmount=target*pct/100, usableTarget=target-reserveAmount, remaining=Math.max(0,usableTarget-saved);
+    const reserveAmount=target*pct/100, usableTarget=target+reserveAmount, remaining=Math.max(0,usableTarget-saved);
     const months=remaining===0?0:monthly>0?Math.ceil(remaining/monthly):null;
     $("remainingValue").textContent=money(remaining);$("monthsValue").textContent=months===null?"Not set":months===0?"Ready":months+" month"+(months===1?"":"s");
     $("reserveAmount").textContent=money(reserveAmount);$("usableTarget").textContent=money(usableTarget);

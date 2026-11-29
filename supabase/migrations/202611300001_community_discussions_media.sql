@@ -222,3 +222,15 @@ create index if not exists community_reactions_user_idx on public.community_reac
 create index if not exists community_reports_comment_idx on public.community_reports(comment_id);
 create index if not exists community_reports_post_idx on public.community_reports(post_id);
 create index if not exists community_reports_reporter_idx on public.community_reports(reporter_id);
+
+-- Explicitly remove any default grants inherited by anon/public, then grant only required actions.
+revoke all on table public.community_posts,public.community_post_media,public.community_comments,
+ public.community_reactions,public.community_reports,public.community_reaction_totals
+from public,anon,authenticated;
+grant select on public.community_posts,public.community_post_media,public.community_comments to anon,authenticated;
+grant insert,update,delete on public.community_posts to authenticated;
+grant insert,delete on public.community_post_media to authenticated;
+grant insert,update,delete on public.community_comments to authenticated;
+grant select,insert,delete on public.community_reactions to authenticated;
+grant select,insert,update on public.community_reports to authenticated;
+grant select on public.community_reaction_totals to anon,authenticated;

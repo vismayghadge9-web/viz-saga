@@ -25,13 +25,24 @@ async function loadPublicProfile() {
 
   const { data: profile, error } = await publicDB
     .from("profiles")
-    .select("id, username, display_name, bio, favorite_game, platform, gaming_style, xp")
+    .select("id, username, display_name, bio, favorite_game, platform, gaming_style, xp, avatar_url")
     .eq("id", profileId)
     .maybeSingle();
 
   if (error || !profile) {
     profileMessage.textContent = "Gamer profile could not be found.";
     return;
+  }
+
+  const publicAvatar = document.getElementById("publicAvatar");
+  if (profile.avatar_url && /^https:\/\//i.test(profile.avatar_url)) {
+    const img = document.createElement("img");
+    img.src = profile.avatar_url;
+    img.alt = "Gamer avatar";
+    publicAvatar.replaceChildren(img);
+  } else {
+    publicAvatar.textContent = profile.avatar_url && profile.avatar_url.startsWith("preset:")
+      ? profile.avatar_url.slice(7) : "🎮";
   }
 
   const xp = Number(profile.xp || 0);

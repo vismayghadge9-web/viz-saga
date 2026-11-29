@@ -31,7 +31,7 @@
         const card=el("article","release-card"),date=el("div","release-date"),day=el("strong","",String(parseDate(game.release_date).getDate()).padStart(2,"0")),month=el("span","",parseDate(game.release_date).toLocaleDateString(undefined,{month:"short"}).toUpperCase());
         date.append(day,month);
         const info=el("div","release-info"),title=el("h3","",game.title),meta=el("p","release-meta",[game.publisher, (game.platforms||[]).slice(0,3).join(", ")].filter(Boolean).join(" · ")||"Platforms to be confirmed");
-        info.append(title,meta);if(game.short_description)info.append(el("p","release-description",game.short_description));
+        info.append(title,meta);if(game.short_description)info.append(el("p","release-description",game.short_description));if(game.release_note)info.append(el("p","release-note",game.release_note));
         const sourceUrl=safeUrl(game.source_url);if(sourceUrl){const source=el("a","release-source","DATE REFERENCE ↗");source.href=sourceUrl;source.target="_blank";source.rel="noopener noreferrer";info.append(source);}
         const link=el("a","release-open","GAME PROFILE →");link.href="game.html?slug="+encodeURIComponent(game.slug);
         const status=el("span","release-status",parseDate(game.release_date)>=today()?"UPCOMING":"RELEASED");
@@ -45,7 +45,7 @@
     if(!items.length){$("#emptyTitle").textContent=period==="upcoming"?"No upcoming dates listed yet":period==="recent"?"No recent releases found":"No matching release dates";$("#emptyCopy").textContent=period==="upcoming"?"The catalogue currently has no confirmed dates within the next 12 months. Browse the catalogue and check back as new announcements are added.":"Try another search or switch to a different release period.";}
   }
   async function init(){
-    const {data,error}=await db.from("games").select("title,slug,release_date,release_note,short_description,publisher,platforms,genres").not("release_date","is",null).order("release_date");
+    const {data,error}=await db.from("games").select("title,slug,release_date,release_note,source_url,short_description,publisher,platforms,genres").not("release_date","is",null).order("release_date");
     if(error)throw error;records=data||[];render();
     document.querySelectorAll("[data-period]").forEach(button=>button.addEventListener("click",()=>{period=button.dataset.period;document.querySelectorAll("[data-period]").forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active));});render();}));
     $("#releaseSearch").addEventListener("input",render);

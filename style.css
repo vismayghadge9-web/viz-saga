@@ -590,3 +590,20 @@ a {
     font-size: 10px;
   }
 }
+.catalogue-card[hidden] {
+  display: none !important;
+}
+
+#noGames[hidden] {
+  display: none !important;
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, #9147ff, #327cff);
+  color: white;
+  border-color: transparent;
+}
+
+.game-modal.show {
+  display: flex;
+}

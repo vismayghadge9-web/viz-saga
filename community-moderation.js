@@ -10,13 +10,13 @@ async function load(){
  if(!user){$("modStatus").textContent="Please log in with a moderator account."; $("pendingPosts").textContent="Access restricted.";$("pendingComments").textContent="Access restricted.";return;}
  const {data:isModerator,error:moderatorError}=await db.rpc("is_community_moderator");
  if(moderatorError||isModerator!==true){$("modStatus").textContent="Moderator access required. This queue is restricted to authorised VIZ SAGA moderators.";$("pendingPosts").textContent="Access restricted.";$("pendingComments").textContent="Access restricted.";return;}
- const [p,c]=await Promise.all([
+ const [p,c,r]=await Promise.all([
   db.from("community_posts").select("id,author_id,body,game_tag,created_at,community_post_media(id,object_path,mime_type,media_kind)").eq("status","pending").neq("author_id",user.id).order("created_at").limit(100),
   db.from("community_comments").select("id,post_id,author_id,body,created_at").eq("status","pending").neq("author_id",user.id).order("created_at").limit(100)
  ]);
- if(p.error||c.error){$("modStatus").textContent="No moderator access or queue could not load. Only authorised moderators can review submissions.";$("pendingPosts").textContent="Access restricted.";$("pendingComments").textContent="Access restricted.";return;}
- const [postProfiles,commentProfiles]=await Promise.all([profiles((p.data||[]).map(x=>x.author_id)),profiles((c.data||[]).map(x=>x.author_id))]);
- $("modStatus").textContent="Queue loaded. "+p.data.length+" posts and "+c.data.length+" comments awaiting review.";
+ if(p.error||c.error||r.error){$("modStatus").textContent="No moderator access or queue could not load. Only authorised moderators can review submissions.";$("pendingPosts").textContent="Access restricted.";$("pendingComments").textContent="Access restricted.";return;}
+ const [postProfiles,commentProfiles,reportProfiles]=await Promise.all([profiles((p.data||[]).map(x=>x.author_id)),profiles((c.data||[]).map(x=>x.author_id)),profiles((r.data||[]).map(x=>x.reporter_id))]);
+ $("modStatus").textContent="Queue loaded. "+p.data.length+" posts, "+c.data.length+" comments and "+r.data.length+" reports awaiting review.";
  const posts=$("pendingPosts");posts.replaceChildren();
  if(!p.data.length)posts.append(el("p","community-empty","No pending posts to review."));
  for(const item of p.data){
@@ -49,7 +49,7 @@ async function load(){
  }
 }
 async function moderate(table,id,values){
- const target=table==="community_posts"?"pendingPosts":"pendingComments";
+ const target=table==="community_posts"?"pendingPosts":table==="community_comments"?"pendingComments":"communityReports";
  const {error}=await db.from(table).update(values).eq("id",id).eq("status","pending");
  if(error){$("modStatus").textContent="Action failed: "+error.message;return;}
  $("modStatus").textContent="Review action saved.";await load();

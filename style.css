@@ -1266,3 +1266,23 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .hub-studio-game{padding:10px 12px;background:#1a1930;border:1px solid #373252;border-radius:9px;color:#d7cbff;font-size:11px}
 @media(max-width:950px){.hub-detail-layout{grid-template-columns:1fr}.studio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.hub-studio-promo{align-items:flex-start;flex-direction:column;padding:22px}.hub-game-art{height:125px;font-size:32px}.hub-game-body{padding:12px}.hub-game-body h3{font-size:13px}.hub-game-desc{font-size:10px}.studio-grid{grid-template-columns:1fr}.hub-detail-hero{padding:23px}.hub-panel{padding:17px}.hub-facts{grid-template-columns:1fr 1fr}.hub-reaction-grid{grid-template-columns:1fr 1fr}}
+
+
+/* Publisher and developer brand marks */
+.hub-company-identity{display:inline-flex;align-items:center;gap:9px;min-width:0;max-width:100%}
+.hub-company-logo{width:34px;height:34px;object-fit:contain;flex:0 0 34px;padding:5px;border-radius:9px;background:#f4f5fa;filter:none}
+.hub-company-name{font-size:12px;font-weight:750;color:#e9e6f5;overflow-wrap:anywhere}
+.hub-company-fallback{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(135deg,#6245a5,#253b69);color:white;font-size:11px;font-weight:900}
+.hub-game-company{margin:0;gap:7px}
+.hub-game-company .hub-company-logo,.hub-game-company .hub-company-fallback{width:25px;height:25px;flex-basis:25px;padding:4px;border-radius:7px}
+.hub-game-company .hub-company-name{font-size:10px;color:#c7b5ff}
+.hub-studio-mark{height:112px;padding:14px}
+.hub-studio-brand{justify-content:center;flex-direction:column;gap:6px}
+.hub-studio-brand .hub-company-logo{width:58px;height:58px;flex-basis:58px;padding:8px;border-radius:13px}
+.hub-studio-brand .hub-company-fallback{width:58px;height:58px;flex-basis:58px;font-size:17px;border-radius:13px}
+.hub-studio-brand .hub-company-name{font-size:11px;text-align:center}
+.hub-fact-company .hub-company-logo,.hub-fact-company .hub-company-fallback{width:27px;height:27px;flex-basis:27px;padding:4px}
+.hub-fact-company .hub-company-name{font-size:11px}
+.hub-profile-company{margin:8px 0 12px}
+.hub-profile-company .hub-company-logo,.hub-profile-company .hub-company-fallback{width:54px;height:54px;flex-basis:54px;padding:8px}
+.hub-profile-company .hub-company-name{font-size:15px}

@@ -17,7 +17,7 @@
     visible.forEach(p=>{
       const card=node("article","social-card"),top=node("div","social-card-top"),tag=node("span","social-pill",p.game_title),styleTag=node("span","social-tag",p.play_style);
       top.append(tag,styleTag);const h=node("h3","",p.title),owner=node("p","social-byline","by "+(p.display_name||p.username||"VIZ Gamer")+" · @"+(p.username||"gamer"));
-      const meta=node("div","social-meta");[p.platform,p.region,p.language,p.skill_level+" skill",p.team_size+" players"].forEach(x=>meta.append(node("span","",x)));
+      const meta=node("div","social-meta");[p.platform,p.region,p.language,p.preferred_role+" role",p.skill_level+" skill",p.team_size+" players"].forEach(x=>meta.append(node("span","",x)));
       const desc=node("p","social-description",p.description||"No extra details provided.");card.append(top,h,owner,meta,desc);
       if(p.contact_link){const a=node("a","social-contact","Community invite ↗");a.href=p.contact_link;a.target="_blank";a.rel="noopener noreferrer";card.append(a);}
       if(user&&user.id!==p.user_id&&p.status==="open"){const b=node("button","social-action","Request to join");b.addEventListener("click",async()=>{b.disabled=true;const {error}=await db.from("lfg_join_requests").insert({post_id:p.id,requester_id:user.id,message:"I'd like to join your team."});if(error)b.textContent=error.code==="23505"?"Request already sent":"Try again";else b.textContent="Request sent";});card.append(b);}
@@ -53,7 +53,7 @@
     const game=$("lfgGame").value;if(!game){msg("Choose a game first.");return;}
     const contact=$("lfgContact").value.trim();if(contact&&!/^https:\/\//i.test(contact)){msg("Invite links must begin with https://");return;}
     $("lfgSubmit").disabled=true;msg("Publishing your request…");
-    const {error}=await db.from("lfg_posts").insert({user_id:user.id,game_slug:game,title:$("lfgTitle").value.trim(),platform:$("lfgPlatform").value,play_style:$("lfgStyle").value,skill_level:$("lfgSkill").value,language:$("lfgLanguage").value.trim(),region:$("lfgRegion").value.trim(),team_size:Number($("lfgSize").value),description:$("lfgDescription").value.trim(),contact_link:contact||null});
+    const {error}=await db.from("lfg_posts").insert({user_id:user.id,game_slug:game,title:$("lfgTitle").value.trim(),platform:$("lfgPlatform").value,play_style:$("lfgStyle").value,preferred_role:$("lfgRole").value.trim()||"Any",skill_level:$("lfgSkill").value,language:$("lfgLanguage").value.trim(),region:$("lfgRegion").value.trim(),team_size:Number($("lfgSize").value),description:$("lfgDescription").value.trim(),contact_link:contact||null});
     $("lfgSubmit").disabled=false;if(error){msg(error.message);return;}msg("Your teammate request is live for 7 days.");$("lfgForm").reset();$("lfgLanguage").value="English";$("lfgRegion").value="India";await loadPosts();
   });
   ["lfgSearch","lfgGameFilter","lfgStyleFilter"].forEach(id=>$(id).addEventListener(id==="lfgSearch"?"input":"change",renderPosts));

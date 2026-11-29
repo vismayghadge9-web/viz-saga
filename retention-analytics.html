@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b16"><meta name="description" content="Private VIZ SAGA retention and engagement analytics."><title>Retention Analytics | VIZ SAGA</title><link rel="stylesheet" href="style.css"></head>
+<body><aside class="sidebar" aria-label="Main navigation"><a class="logo" href="index.html">VIZ<span>SAGA</span></a><p class="menu-label">YOUR GAMEVERSE</p><a href="index.html">⌂ <span>Dashboard</span></a><a href="games.html">🎮 <span>Explore Games</span></a><a href="community.html">◉ <span>Community Hub</span></a><a href="community-moderation.html">🛡 <span>Moderation</span></a><div class="sidebar-bottom"><a href="profile.html">👤 My Profile</a><p>VIZ SAGA © 2026</p></div></aside>
+<main class="main"><header class="topbar"><div><span class="muted">PRIVATE ADMIN VIEW</span><h2>Retention Analytics</h2></div><a href="community-moderation.html" class="secondary-btn">Back to moderation</a></header>
+<section class="leaderboard-hero"><span class="tag">HEALTHY GROWTH, NOT VANITY METRICS</span><h1>RETENTION <span>OVERVIEW.</span></h1><p>Aggregate signed-in activity only. No message content, device fingerprints, IP addresses or location tracking.</p></section>
+<p id="analyticsStatus" class="analytics-note" aria-live="polite">Loading private analytics…</p>
+<div class="analytics-kpis"><article class="analytics-kpi"><span>Active players · 7 days</span><strong id="active7">—</strong></article><article class="analytics-kpi"><span>Active players · 30 days</span><strong id="active30">—</strong></article><article class="analytics-kpi"><span>Page views · 7 days</span><strong id="views7">—</strong></article><article class="analytics-kpi"><span>Returning players · 30 days</span><strong id="returning30">—</strong></article></div>
+<section class="profile-panel"><span class="muted">DAILY ACTIVITY</span><h2>Last 30 days</h2><div style="overflow-x:auto"><table class="analytics-table"><thead><tr><th>Date</th><th>Active players</th><th>Returning</th><th>Page views</th></tr></thead><tbody id="dailyRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></section>
+<section class="profile-panel" style="margin-top:18px"><span class="muted">WEEKLY COHORTS</span><h2>Player retention</h2><p class="analytics-note">Each cohort is grouped by the week a player first became active. Week 0 is the first active week; later weeks show the share who returned.</p><div style="overflow-x:auto"><table class="analytics-table"><thead><tr><th>Joined week</th><th>Active week</th><th>Week #</th><th>Players retained</th><th>Retention</th></tr></thead><tbody id="cohortRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></section>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+(() => {
+const db=window.supabase.createClient("https://vndtflzenvqadfewszwc.supabase.co","sb_publishable_PbLLOewz_0N40IXYH70ANA_EPU4Ll0C");
+const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString();
+const row=cells=>{const tr=document.createElement("tr");cells.forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.append(td);});return tr;};
+async function load(){
+ const {data:auth}=await db.auth.getUser();if(!auth?.user){location.replace("login.html");return;}
+ const [dailyResult,cohortResult,periodResult]=await Promise.all([
+  db.from("retention_daily_metrics").select("activity_date,page_views,active_users,returning_users").order("activity_date",{ascending:false}).limit(30),
+  db.from("retention_cohort_metrics").select("cohort_week,activity_week,week_number,cohort_users,retained_users,retention_percent").order("cohort_week",{ascending:false}).order("week_number",{ascending:true}).limit(100),
+  db.from("retention_period_metrics").select("period,active_users,page_views,returning_users")
+ ]);
+ if(dailyResult.error||cohortResult.error||periodResult.error){$("analyticsStatus").textContent="Analytics are restricted to authorised moderators. If you believe you should have access, check the admin role.";return;}
+ const daily=dailyResult.data||[],cohorts=cohortResult.data||[],periods=new Map((periodResult.data||[]).map(p=>[p.period,p]));
+ const p7=periods.get("7d")||{},p30=periods.get("30d")||{};
+ $("active7").textContent=fmt(p7.active_users);$("active30").textContent=fmt(p30.active_users);
+ $("views7").textContent=fmt(p7.page_views);$("returning30").textContent=fmt(p30.returning_users);
+ $("dailyRows").replaceChildren(...(daily.length?daily.map(d=>row([d.activity_date,fmt(d.active_users),fmt(d.returning_users),fmt(d.page_views)])):[row(["No activity recorded yet","—","—","—"])]));
+ $("cohortRows").replaceChildren(...(cohorts.length?cohorts.map(c=>row([c.cohort_week,c.activity_week,"Week "+c.week_number,fmt(c.retained_users)+" / "+fmt(c.cohort_users),c.retention_percent+"%"])):[row(["No cohorts yet","—","—","—","—"])]));
+ $("analyticsStatus").textContent="Showing aggregate activity for "+daily.length+" recorded days. Metrics are based on signed-in usage and will become more useful as the community grows.";
+}
+load().catch(()=>{$("analyticsStatus").textContent="Could not load analytics right now.";});
+})();
+</script></body></html>

@@ -211,11 +211,47 @@
   }
 
   async function adminList(){
-    const root=$("adminTournamentList");if(!root)return;const r=await db.from("tournaments").select("*").order("created_at",{ascending:false});
+    const root=$("adminTournamentList");if(!root)return;
+    const r=await db.from("tournaments").select("*").order("created_at",{ascending:false});
     if(r.error){root.innerHTML=empty(r.error.message);return;}
-    root.innerHTML=(r.data||[]).length?r.data.map(t=>'<article class="admin-row"><div><strong>'+esc(t.title)+'</strong><small>'+esc(t.game_name)+' · '+Number(t.registered_count)+' / '+Number(t.max_participants)+' · '+esc(t.slug)+'</small><small>'+esc(statusLabel(t.status))+'</small></div><div class="admin-row-actions"><a class="tourney-link" href="tournament.html?slug='+encodeURIComponent(t.slug)+'">OPEN</a><select data-status-select="'+esc(t.id)+'" aria-label="Tournament status">'+["draft","published","registration_closed","live","completed","cancelled"].map(s=>'<option value="'+s+'" '+(t.status===s?"selected":"")+'>'+statusLabel(s)+'</option>').join("")+'</select><button data-save-status="'+esc(t.id)+'">SAVE</button>'+(t.format==="single_elimination"?'<button data-generate="'+esc(t.id)+'">GENERATE BRACKET</button>':"")+'</div></article>').join(""):empty("No tournaments created yet.");
-    root.querySelectorAll("[data-save-status]").forEach(b=>b.addEventListener("click",async()=>{const id=b.dataset.saveStatus,status=root.querySelector('[data-status-select="'+id+'"]').value,r=await db.from("tournaments").update({status}).eq("id",id);if(r.error)alert(r.error.message);else await adminList();}));
+    const events=r.data||[];
+    if(!events.length){root.innerHTML=empty("No tournaments created yet.");return;}
+    const ids=events.map(t=>t.id);
+    const [reg,team,match]=await Promise.all([
+      db.from("tournament_registrations").select("id,tournament_id,in_game_name,in_game_id,team_name,status,created_at").in("tournament_id",ids).order("created_at"),
+      db.from("tournament_team_members").select("registration_id,in_game_name,in_game_id,status").in("tournament_id",ids),
+      db.from("tournament_matches").select("id,tournament_id,round_number,match_number,participant_a_label,participant_b_label,scheduled_at,status").in("tournament_id",ids).order("round_number").order("match_number")
+    ]);
+    if(reg.error||team.error||match.error){root.innerHTML=empty("Could not load the event operations data: "+(reg.error||team.error||match.error).message);return;}
+    const registrations=reg.data||[],members=team.data||[],matches=match.data||[];
+    const byEvent=(rows,key)=>{const map=new Map();rows.forEach(row=>{const id=row[key];if(!map.has(id))map.set(id,[]);map.get(id).push(row);});return map;};
+    const regsBy=byEvent(registrations,"tournament_id"),matchesBy=byEvent(matches,"tournament_id");
+    const toLocal=v=>{if(!v)return "";const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);};
+    root.innerHTML=events.map(t=>{
+      const entries=regsBy.get(t.id)||[],eventMatches=matchesBy.get(t.id)||[];
+      const roster=entries.length?entries.map(entry=>{
+        const squad=members.filter(m=>m.registration_id===entry.id);
+        const names=[entry.in_game_name,...squad.map(m=>m.in_game_name+" ("+m.status+")")].filter(Boolean).join(" · ");
+        return '<div class="admin-participant"><div><strong>'+esc(entry.team_name||entry.in_game_name)+'</strong><small>'+esc(names)+'</small><small>'+esc(entry.in_game_id||"No player ID supplied")+'</small></div><span>'+esc(entry.status)+'</span></div>';
+      }).join(""):empty("No participants registered yet.");
+      const schedule=eventMatches.length?eventMatches.map(m=>{
+        const locked=["completed","bye"].includes(m.status);
+        return '<div class="admin-match-schedule"><div><strong>R'+m.round_number+' · Match '+m.match_number+'</strong><small>'+esc(m.participant_a_label||"TBD")+' vs '+esc(m.participant_b_label||"TBD")+'</small></div>'+(locked?'<span class="tourney-muted">'+esc(m.status)+'</span>':'<label><span class="sr-only">Match date and time</span><input type="datetime-local" data-match-time="'+esc(m.id)+'" value="'+toLocal(m.scheduled_at)+'"></label><select data-match-status="'+esc(m.id)+'" aria-label="Match status"><option value="scheduled" '+(m.status==="scheduled"?"selected":"")+'>Scheduled</option><option value="live" '+(m.status==="live"?"selected":"")+'>Live</option><option value="disputed" '+(m.status==="disputed"?"selected":"")+'>Disputed</option></select><button data-save-match="'+esc(m.id)+'">SAVE</button>')+'</div>';
+      }).join(""):empty("Generate the bracket to schedule matches.");
+      return '<section class="admin-event-card"><article class="admin-row"><div><strong>'+esc(t.title)+'</strong><small>'+esc(t.game_name)+' · '+Number(t.registered_count)+' / '+Number(t.max_participants)+' · '+esc(t.slug)+'</small><small>'+esc(statusLabel(t.status))+'</small></div><div class="admin-row-actions"><a class="tourney-link" href="tournament.html?slug='+encodeURIComponent(t.slug)+'">OPEN</a><select data-status-select="'+esc(t.id)+'" aria-label="Tournament status">'+["draft","published","registration_closed","live","completed","cancelled"].map(s=>'<option value="'+s+'" '+(t.status===s?"selected":"")+'>'+statusLabel(s)+'</option>').join("")+'</select><button data-save-status="'+esc(t.id)+'">SAVE</button>'+(t.format==="single_elimination"?'<button data-generate="'+esc(t.id)+'">GENERATE BRACKET</button>':"")+'</div></article><section class="admin-event-subpanel"><h4>PARTICIPANTS · '+entries.length+'</h4><div class="admin-participant-list">'+roster+'</div></section><section class="admin-event-subpanel"><h4>MATCH SCHEDULE · '+eventMatches.length+'</h4><div class="admin-match-list">'+schedule+'</div></section></section>';
+    }).join("");
+    root.querySelectorAll("[data-save-status]").forEach(b=>b.addEventListener("click",async()=>{
+      const id=b.dataset.saveStatus,status=root.querySelector('[data-status-select="'+id+'"]').value;
+      const r=await db.from("tournaments").update({status}).eq("id",id);
+      if(r.error)alert(r.error.message);else await adminList();
+    }));
     root.querySelectorAll("[data-generate]").forEach(b=>b.addEventListener("click",()=>generateBracket(b.dataset.generate)));
+    root.querySelectorAll("[data-save-match]").forEach(b=>b.addEventListener("click",async()=>{
+      const id=b.dataset.saveMatch,time=root.querySelector('[data-match-time="'+id+'"]')?.value||"";
+      const status=root.querySelector('[data-match-status="'+id+'"]')?.value||"scheduled";
+      const r=await db.from("tournament_matches").update({scheduled_at:time?new Date(time).toISOString():null,status}).eq("id",id);
+      if(r.error)alert(r.error.message);else await adminList();
+    }));
   }
 
   async function generateBracket(tid){

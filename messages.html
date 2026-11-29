@@ -3,53 +3,50 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b16">
-  <meta name="description" content="Private player-to-player messaging on VIZ SAGA.">
-  <title>Messages | VIZ SAGA</title>
-  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="messages.css">
+  <meta name="description" content="VIZ SAGA direct messaging is under development while privacy, encryption and safety protections are reviewed.">
+  <title>Messages Coming Soon | VIZ SAGA</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dm-coming-soon{max-width:820px;margin:clamp(35px,8vh,90px) auto;padding:clamp(24px,5vw,48px);text-align:center;background:linear-gradient(145deg,#15182a,#101522);border:1px solid #34304e;border-radius:22px;box-shadow:0 22px 70px #0004}
+    .dm-coming-icon{width:76px;height:76px;margin:0 auto 22px;display:grid;place-items:center;border-radius:23px;background:#2b2145;border:1px solid #5c4780;color:#d1b8ff;font-size:34px}
+    .dm-coming-soon h1{font-size:clamp(28px,5vw,44px);margin:14px 0}.dm-coming-soon h1 span{color:#b99aff}
+    .dm-coming-soon>p{max-width:610px;margin:0 auto;color:#adb3c7;line-height:1.8;font-size:14px}
+    .dm-status-pill{display:inline-flex;padding:8px 13px;border:1px solid #765d35;border-radius:99px;background:#2b2418;color:#f2d19a;font-size:10px;font-weight:900;letter-spacing:1px}
+    .dm-work-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin:30px 0;text-align:left}
+    .dm-work-item{padding:15px;border:1px solid #30364e;border-radius:12px;background:#0d1220;color:#e6e8f2;font-size:12px}.dm-work-item span{display:block;color:#a9afc3;font-size:10px;line-height:1.6;margin-top:6px}
+    .dm-coming-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:25px}
+    .dm-coming-note{margin-top:25px!important;font-size:11px!important;color:#828ba5!important}
+  </style>
 </head>
-<body data-page="messages">
+<body>
   <aside class="sidebar" aria-label="Main navigation">
     <a class="logo" href="index.html">VIZ<span>SAGA</span></a><p class="menu-label">YOUR GAMEVERSE</p>
     <a href="index.html">⌂ <span>Dashboard</span></a><a href="games.html">🎮 <span>Explore Games</span></a>
     <a href="release-calendar.html">📅 <span>Release Radar</span></a><a href="news.html">📰 <span>Gaming News</span></a>
     <a href="players.html">👥 <span>Player Directory</span></a><a href="network.html">🔗 <span>My Network</span></a>
-    <a href="community.html">◉ <span>Community Hub</span></a><a href="messages.html" class="active" aria-current="page">✉ <span>Messages</span></a>
+    <a href="community.html">◉ <span>Community Hub</span></a><a href="messages.html" class="active" aria-current="page">✉ <span>Messages · Coming Soon</span></a>
     <div class="sidebar-bottom"><a href="profile.html">👤 My Profile</a><a href="login.html">🔐 Account</a><p>VIZ SAGA © 2026</p></div>
   </aside>
-  <main class="main dm-main">
-    <header class="topbar"><div><span class="muted">YOUR PLAYER CONNECTIONS</span><h2>Messages</h2></div><a href="players.html" class="dm-ghost-link">FIND PLAYERS ↗</a></header>
-    <section class="dm-safety-banner"><span class="dm-shield">◈</span><div><strong>Private messaging is being prepared</strong><p>Requests and blocks are active. Message sending stays locked until the production encryption relay and device-key verification are configured. No plaintext messages are stored or sent.</p></div><span class="dm-lock">E2EE SETUP PENDING</span></section>
-    <section class="dm-layout">
-      <aside class="dm-left">
-        <div class="dm-panel">
-          <div class="dm-section-title"><div><span class="muted">CONNECT</span><h2>Find a player</h2></div></div>
-          <form id="dmSearchForm" class="dm-search-form"><input id="dmSearchInput" type="search" maxlength="30" placeholder="Search username or player name" autocomplete="off" required><button type="submit" aria-label="Search players">⌕</button></form>
-          <div id="dmSearchResults" class="dm-search-results"><p class="dm-muted">Search VIZ SAGA players to start a message request.</p></div>
-        </div>
-        <div class="dm-panel">
-          <div class="dm-section-title"><div><span class="muted">YOUR INBOX</span><h2>Message requests</h2></div><span class="dm-count" id="dmRequestCount">0</span></div>
-          <div id="dmIncomingRequests" class="dm-list"><p class="dm-muted">Loading requests…</p></div>
-          <div class="dm-divider"></div>
-          <div class="dm-section-title"><h3>Sent requests</h3><span class="dm-count" id="dmSentCount">0</span></div>
-          <div id="dmOutgoingRequests" class="dm-list"><p class="dm-muted">Loading…</p></div>
-        </div>
-        <div class="dm-panel">
-          <div class="dm-section-title"><div><span class="muted">ACCEPTED CONNECTIONS</span><h2>Conversations</h2></div><span class="dm-count" id="dmConversationCount">0</span></div>
-          <div id="dmConversations" class="dm-list"><p class="dm-muted">Loading conversations…</p></div>
-        </div>
-      </aside>
-      <section class="dm-thread dm-panel" aria-label="Conversation">
-        <div id="dmThreadEmpty" class="dm-thread-empty"><div class="dm-thread-icon">✉</div><span class="muted">VIZ SAGA DIRECT MESSAGES</span><h2>Your next squad connection starts here.</h2><p>Choose an accepted conversation or find a player to send a request. Once the production encryption relay is configured, this space will host verified end-to-end encrypted chats.</p></div>
-        <div id="dmThreadView" hidden>
-          <header class="dm-thread-head"><div><span class="muted">PRIVATE CONVERSATION</span><h2 id="dmThreadName">Player</h2><p id="dmThreadHandle"></p></div><span class="dm-lock">LOCKED UNTIL E2EE</span></header>
-          <div class="dm-thread-content" id="dmThreadContent"><div class="dm-encryption-placeholder"><span>◈</span><h3>Encryption setup required</h3><p>This conversation is accepted, but sending and reading messages are intentionally disabled until the Signal Protocol client is connected to a production relay and both devices have verified keys.</p></div></div>
-          <form class="dm-compose" id="dmComposeForm"><textarea id="dmComposeInput" rows="2" maxlength="4000" placeholder="Messaging will unlock after encryption setup…" disabled></textarea><button type="submit" disabled>➤</button></form>
-        </div>
-      </section>
+  <main class="main">
+    <header class="topbar"><div><span class="muted">YOUR PLAYER CONNECTIONS</span><h2>VIZ SAGA Messages</h2></div><span class="dm-status-pill">UNDER DEVELOPMENT</span></header>
+    <section class="dm-coming-soon">
+      <div class="dm-coming-icon" aria-hidden="true">◈</div>
+      <span class="dm-status-pill">DIRECT MESSAGING IS TEMPORARILY UNAVAILABLE</span>
+      <h1>Private conversations.<br><span>Built with care.</span></h1>
+      <p>We're developing a player-to-player messaging experience with privacy, security and user safety at its core. Direct messages, message requests and conversations are disabled while we complete the work.</p>
+      <div class="dm-work-list">
+        <div class="dm-work-item">◈ End-to-end encryption<span>Implement and independently review encryption and device-key verification.</span></div>
+        <div class="dm-work-item">🛡 Account and player safety<span>Build blocking, reporting, spam controls and abuse-prevention workflows.</span></div>
+        <div class="dm-work-item">🔒 Privacy protection<span>Review data minimisation, access controls, retention and deletion practices.</span></div>
+        <div class="dm-work-item">⚖ Legal and compliance review<span>Check applicable requirements and publish clear messaging-specific policies.</span></div>
+      </div>
+      <div class="dm-coming-actions">
+        <a href="players.html" class="secondary-btn">EXPLORE PLAYERS</a>
+        <a href="https://discord.gg/6FpXfx3cS" class="primary-btn" target="_blank" rel="noopener noreferrer">JOIN OUR DISCORD ↗</a>
+      </div>
+      <p class="dm-coming-note">No new message requests or private conversations can be started through VIZ SAGA while this feature is unavailable. We'll announce its return after testing is complete.</p>
     </section>
-    <p class="dm-page-status" id="dmStatus" role="status" aria-live="polite"></p>
     <footer class="site-footer"><a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="players.html">Player Directory</a></footer>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="messages.js" defer></script>
 </body>
 </html>

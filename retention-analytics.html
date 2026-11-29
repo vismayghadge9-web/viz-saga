@@ -20,6 +20,7 @@ async function load(){
   db.from("retention_period_metrics").select("period,active_users,page_views,returning_users")
  ]);
  if(dailyResult.error||cohortResult.error||periodResult.error){$("analyticsStatus").textContent="Analytics are restricted to authorised moderators. If you believe you should have access, check the admin role.";return;}
+ if(!(periodResult.data||[]).length){$("analyticsStatus").textContent="Access is limited to authorised VIZ SAGA moderators.";return;}
  const daily=dailyResult.data||[],cohorts=cohortResult.data||[],periods=new Map((periodResult.data||[]).map(p=>[p.period,p]));
  const p7=periods.get("7d")||{},p30=periods.get("30d")||{};
  $("active7").textContent=fmt(p7.active_users);$("active30").textContent=fmt(p30.active_users);

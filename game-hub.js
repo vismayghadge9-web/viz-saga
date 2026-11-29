@@ -65,7 +65,7 @@
     picks.forEach(game=>{
       const card=el("a","game-card"),art=el("div","game-art home-featured-art",initials(game.title));
       const imageUrl=safeUrl(game.cover_image_url);
-      if(imageUrl){const image=el("img","",null);image.src=imageUrl;image.alt=game.title+" cover art";image.loading="lazy";image.decoding="async";image.addEventListener("error",()=>image.remove());art.append(image);}
+      if(imageUrl){art.classList.add("has-cover");const image=el("img","",null);image.src=imageUrl;image.alt=game.title+" cover art";image.loading="lazy";image.decoding="async";image.addEventListener("error",()=>image.remove());art.append(image);}
       const title=el("h3","",game.title),genres=el("p","",((game.genres||[]).slice(0,2).join(" · "))||"Explore game profile");
       card.href="game.html?slug="+encodeURIComponent(game.slug);card.append(art,title,genres);grid.append(card);
     });

@@ -326,3 +326,267 @@ a {
   }
   }
 
+/* VIZ SAGA - GAME CATALOGUE */
+
+.games-intro {
+  margin: 45px 0 25px;
+}
+
+.games-intro h1 {
+  font-size: clamp(30px,5vw,48px);
+  font-weight: 900;
+}
+
+.games-intro h1 span {
+  background: linear-gradient(90deg,#a855f7,#328cff);
+  background-clip: text;
+  color: transparent;
+}
+
+.games-intro p {
+  color: var(--muted);
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+.game-search input {
+  width: 100%;
+  padding: 17px;
+  border: 1px solid #34304d;
+  background: #111122;
+  color: white;
+  border-radius: 12px;
+  outline: none;
+  font-size: 14px;
+}
+
+.game-search input:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 15px #9147ff33;
+}
+
+.filter-list {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 22px 0;
+}
+
+.filter-btn {
+  flex-shrink: 0;
+  padding: 10px 18px;
+  background: #151526;
+  border: 1px solid #302b48;
+  border-radius: 30px;
+  color: #aaa8c0;
+  cursor: pointer;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+  color: white;
+  background: linear-gradient(100deg,#7834cb,#2868c7);
+  border-color: transparent;
+}
+
+.catalogue-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0;
+}
+
+.catalogue-heading h2 {
+  margin-top: 8px;
+}
+
+#gameCount {
+  color: #a78bfa;
+  font-size: 13px;
+}
+
+.catalogue-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 18px;
+}
+
+.catalogue-card {
+  background: #111122;
+  border: 1px solid #29263f;
+  border-radius: 15px;
+  overflow: hidden;
+  transition: .3s;
+}
+
+.catalogue-card:hover {
+  transform: translateY(-6px);
+  border-color: #9147ff;
+  box-shadow: 0 10px 35px #5422a522;
+}
+
+.catalogue-art {
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.catalogue-art small {
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+.gta-art {
+  background: linear-gradient(135deg,#292044,#a84976);
+}
+
+.opbr-art {
+  background: linear-gradient(135deg,#112e66,#7735bc);
+}
+
+.pubg-art {
+  background: linear-gradient(135deg,#624023,#c58b3d);
+}
+
+.minecraft-art {
+  background: linear-gradient(135deg,#235b42,#78a64e);
+}
+
+.demon-art {
+  background: linear-gradient(135deg,#5d1e3b,#b14e74);
+}
+
+.elden-art {
+  background: linear-gradient(135deg,#41351e,#a78b40);
+}
+
+.catalogue-info {
+  padding: 17px;
+}
+
+.game-type {
+  font-size: 9px;
+  color: #ad83ff;
+  letter-spacing: 1px;
+}
+
+.catalogue-info h3 {
+  font-size: 15px;
+  margin: 10px 0;
+}
+
+.catalogue-info p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  min-height: 39px;
+}
+
+.details-btn {
+  margin-top: 15px;
+  width: 100%;
+  background: #20183a;
+  border: 1px solid #553a83;
+  border-radius: 8px;
+  padding: 12px;
+  color: #c7a6ff;
+  cursor: pointer;
+}
+
+.details-btn:hover {
+  background: #6535a5;
+  color: white;
+}
+
+.catalogue-card[hidden] {
+  display: none;
+}
+
+.no-games {
+  text-align: center;
+  color: var(--muted);
+  padding: 40px 10px;
+}
+
+.game-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #05050be8;
+  z-index: 100;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.game-modal.show {
+  display: flex;
+}
+
+.modal-content {
+  background: #17152a;
+  border: 1px solid #6541a0;
+  border-radius: 18px;
+  padding: 30px;
+  width: 100%;
+  max-width: 450px;
+  position: relative;
+  box-shadow: 0 0 50px #7436d044;
+}
+
+.modal-content h2 {
+  margin: 18px 0;
+}
+
+.modal-content p {
+  color: #b5b2c9;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.modal-close {
+  position: absolute;
+  right: 18px;
+  top: 15px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+@media(max-width:950px) {
+  .catalogue-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:600px) {
+  .catalogue-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+  }
+
+  .catalogue-art {
+    height: 125px;
+    font-size: 19px;
+  }
+
+  .catalogue-info {
+    padding: 11px;
+  }
+
+  .catalogue-info h3 {
+    font-size: 12px;
+  }
+
+  .catalogue-info p {
+    font-size: 10px;
+  }
+}

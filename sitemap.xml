@@ -2,6 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://viz-saga.vercel.app/</loc></url>
   <url><loc>https://viz-saga.vercel.app/games.html</loc></url>
+  <url><loc>https://viz-saga.vercel.app/studios.html</loc></url>
+  <url><loc>https://viz-saga.vercel.app/game.html?slug=grand-theft-auto-v</loc></url>
+  <url><loc>https://viz-saga.vercel.app/game.html?slug=red-dead-redemption-2</loc></url>
+  <url><loc>https://viz-saga.vercel.app/game.html?slug=elden-ring</loc></url>
+  <url><loc>https://viz-saga.vercel.app/game.html?slug=minecraft</loc></url>
+  <url><loc>https://viz-saga.vercel.app/game.html?slug=valorant</loc></url>
+  <url><loc>https://viz-saga.vercel.app/game.html?slug=fortnite</loc></url>
+  <url><loc>https://viz-saga.vercel.app/game.html?slug=pubg-battlegrounds</loc></url>
+  <url><loc>https://viz-saga.vercel.app/game.html?slug=bgmi</loc></url>
+  <url><loc>https://viz-saga.vercel.app/game.html?slug=genshin-impact</loc></url>
+  <url><loc>https://viz-saga.vercel.app/game.html?slug=one-piece-bounty-rush</loc></url>
+  <url><loc>https://viz-saga.vercel.app/game.html?slug=cyberpunk-2077</loc></url>
   <url><loc>https://viz-saga.vercel.app/news.html</loc></url>
   <url><loc>https://viz-saga.vercel.app/players.html</loc></url>
   <url><loc>https://viz-saga.vercel.app/community.html</loc></url>

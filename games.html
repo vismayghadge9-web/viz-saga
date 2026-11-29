@@ -1,2 +1,153 @@
-<title>VIZ SAGA | Community</title>
-<h1>COMMUNITY</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIZ SAGA | Explore Games</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <h2 class="logo">VIZ<span>SAGA</span></h2>
+  <p class="menu-label">MENU</p>
+  <a href="index.html">⌂ Dashboard</a>
+  <a class="active" href="games.html">🎮 Explore Games</a>
+  <a href="community.html">◉ Community</a>
+  <a href="leaderboard.html">🏆 Leaderboards</a>
+  <a href="profile.html">👤 My Profile</a>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <span class="muted">DISCOVER YOUR NEXT ADVENTURE</span>
+      <h2>Explore Games</h2>
+    </div>
+    <a href="profile.html" class="avatar">V</a>
+  </header>
+
+  <section class="games-intro">
+    <h1>FIND YOUR <span>NEXT GAME.</span></h1>
+    <p>Explore worlds, discover adventures and find your next obsession.</p>
+  </section>
+
+  <section class="game-search">
+    <input type="search" id="gameSearch"
+      placeholder="Search games, genres or platforms...">
+  </section>
+
+  <section class="filter-list">
+    <button class="filter-btn active" data-filter="all">All Games</button>
+    <button class="filter-btn" data-filter="action">Action</button>
+    <button class="filter-btn" data-filter="anime">Anime</button>
+    <button class="filter-btn" data-filter="adventure">Adventure</button>
+    <button class="filter-btn" data-filter="battle">Battle Royale</button>
+  </section>
+
+  <section class="catalogue-heading">
+    <div>
+      <span class="muted">THE GAMING COLLECTION</span>
+      <h2>Popular Games</h2>
+    </div>
+    <span id="gameCount">6 Games</span>
+  </section>
+
+  <section class="catalogue-grid" id="gameGrid">
+
+    <article class="catalogue-card" data-category="action adventure"
+      data-name="grand theft auto gta open world">
+      <div class="catalogue-art gta-art">
+        <span>GTA</span><small>OPEN WORLD</small>
+      </div>
+      <div class="catalogue-info">
+        <span class="game-type">ACTION • ADVENTURE</span>
+        <h3>Grand Theft Auto</h3>
+        <p>Explore an open world full of action and possibilities.</p>
+        <button class="details-btn" data-game="gta">View Details →</button>
+      </div>
+    </article>
+
+    <article class="catalogue-card" data-category="anime action"
+      data-name="one piece bounty rush opbr anime">
+      <div class="catalogue-art opbr-art">
+        <span>OPBR</span><small>ANIME BATTLE</small>
+      </div>
+      <div class="catalogue-info">
+        <span class="game-type">ANIME • ACTION</span>
+        <h3>One Piece Bounty Rush</h3>
+        <p>Build your team and battle for treasure.</p>
+        <button class="details-btn" data-game="opbr">View Details →</button>
+      </div>
+    </article>
+
+    <article class="catalogue-card" data-category="battle action"
+      data-name="pubg battlegrounds battle royale">
+      <div class="catalogue-art pubg-art">
+        <span>PUBG</span><small>BATTLE ROYALE</small>
+      </div>
+      <div class="catalogue-info">
+        <span class="game-type">BATTLE ROYALE</span>
+        <h3>PUBG Battlegrounds</h3>
+        <p>Survive, compete and become the last player standing.</p>
+        <button class="details-btn" data-game="pubg">View Details →</button>
+      </div>
+    </article>
+
+    <article class="catalogue-card" data-category="adventure action"
+      data-name="minecraft building adventure">
+      <div class="catalogue-art minecraft-art">
+        <span>MINECRAFT</span><small>BUILD YOUR WORLD</small>
+      </div>
+      <div class="catalogue-info">
+        <span class="game-type">ADVENTURE • SANDBOX</span>
+        <h3>Minecraft</h3>
+        <p>Create, explore and build your own world.</p>
+        <button class="details-btn" data-game="minecraft">View Details →</button>
+      </div>
+    </article>
+
+    <article class="catalogue-card" data-category="anime action"
+      data-name="demon slayer anime">
+      <div class="catalogue-art demon-art">
+        <span>DEMON SLAYER</span><small>ANIME ACTION</small>
+      </div>
+      <div class="catalogue-info">
+        <span class="game-type">ANIME • ACTION</span>
+        <h3>Demon Slayer</h3>
+        <p>Experience anime-inspired sword fighting adventures.</p>
+        <button class="details-btn" data-game="demon">View Details →</button>
+      </div>
+    </article>
+
+    <article class="catalogue-card" data-category="adventure action"
+      data-name="elden ring fantasy adventure">
+      <div class="catalogue-art elden-art">
+        <span>ELDEN RING</span><small>FANTASY WORLD</small>
+      </div>
+      <div class="catalogue-info">
+        <span class="game-type">ACTION • RPG</span>
+        <h3>Elden Ring</h3>
+        <p>Explore a mysterious world and face powerful enemies.</p>
+        <button class="details-btn" data-game="elden">View Details →</button>
+      </div>
+    </article>
+
+  </section>
+
+  <p id="noGames" class="no-games" hidden>No games found. Try another search.</p>
+</main>
+
+<div class="game-modal" id="gameModal">
+  <div class="modal-content">
+    <button class="modal-close" id="closeModal">✕</button>
+    <span class="muted">GAME INFORMATION</span>
+    <h2 id="modalTitle">Game title</h2>
+    <p id="modalDescription"></p>
+    <span id="modalGenre" class="game-type"></span>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -51,6 +51,8 @@
       const genres=el("div","upcoming-genres");
       (game.genres||[]).slice(0,3).forEach(g=>genres.append(el("span","",g)));
       if(genres.childElementCount)card.append(genres);
+      const trailer=safeUrl(game.trailer_url);
+      if(trailer){const watch=el("a","hub-card-link","Watch trailer ↗");watch.href=trailer;watch.target="_blank";watch.rel="noopener noreferrer";card.append(watch);}
       const target=safeUrl(game.store_url)||safeUrl(game.official_url);
       if(target){const link=el("a","hub-card-link",safeUrl(game.store_url)?"Store / wishlist ↗":"Official website ↗");link.href=target;link.target="_blank";link.rel="noopener noreferrer";card.append(link);}
       const source=safeUrl(game.source_url);

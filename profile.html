@@ -45,9 +45,14 @@
     </section>
 
     <section class="xp-panel">
-      <div class="xp-heading"><div><span class="muted">PLAYER PROGRESSION</span><h2>Level <span id="xpLevel">1</span></h2></div><strong id="xpProgressText">0 / 100 XP</strong></div>
+      <div class="xp-heading"><div><span class="muted">PLAYER PROGRESSION</span><h2>Level <span id="xpLevel">1</span></h2></div><strong id="xpProgressText">0 / 100 XP</strong><span class="xp-rank" id="xpRankTitle">Rookie</span></div>
       <div class="xp-track" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="xp-fill" id="xpFill"></div></div>
       <p id="xpMessage">Your progression will appear here.</p>
+    </section>
+
+    <section class="profile-panel viz-notifications-panel" id="notificationsPanel">
+      <div class="library-heading"><div><span class="muted">YOUR VIZ ID ACTIVITY</span><h2>Notifications <span class="notification-count" id="notificationCount">0 unread</span></h2></div><button type="button" class="cancel-profile-btn" id="markAllNotificationsRead">MARK ALL READ</button></div>
+      <div id="notificationList" class="notification-list" aria-live="polite"><p class="library-empty">Loading your notifications…</p></div>
     </section>
 
     <section class="profile-panel viz-library-panel" id="gameLibraryPanel">

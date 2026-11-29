@@ -1,0 +1,53 @@
+name: VIZ SAGA validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/tournaments-platform]
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax
+        run: |
+          set -e
+          for file in *.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - name: Validate sitemap XML
+        run: python -c "import xml.etree.ElementTree as ET; ET.parse('sitemap.xml'); print('sitemap.xml is valid')"
+      - name: Validate tournament page assets
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          class Assets(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.refs = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  for key in ('src', 'href'):
+                      value = a.get(key, '')
+                      if value and not value.startswith(('http://', 'https://', 'mailto:', 'tel:', '#', 'data:')):
+                          self.refs.append(value.split('#', 1)[0].split('?', 1)[0])
+          for page in ('tournaments.html', 'tournament.html', 'tournament-admin.html'):
+              parser = Assets()
+              parser.feed(Path(page).read_text(encoding='utf-8'))
+              missing = [ref for ref in parser.refs if ref and not Path(ref).exists()]
+              if missing:
+                  raise SystemExit(f'{page}: missing local assets: {missing}')
+              print(f'{page}: local assets OK')
+          PY

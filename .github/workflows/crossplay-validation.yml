@@ -1,0 +1,63 @@
+name: Crossplay checker validation
+
+on:
+  pull_request:
+    paths:
+      - "crossplay.html"
+      - "crossplay.js"
+      - "crossplay.css"
+      - "index.html"
+      - "games.html"
+      - "sitemap.xml"
+      - ".github/workflows/crossplay-validation.yml"
+  push:
+    branches: [feature/crossplay-checker]
+    paths:
+      - "crossplay.html"
+      - "crossplay.js"
+      - "crossplay.css"
+      - "index.html"
+      - "games.html"
+      - "sitemap.xml"
+      - ".github/workflows/crossplay-validation.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check crossplay.js
+      - name: Validate page wiring and source records
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          page = Path("crossplay.html").read_text()
+          script = Path("crossplay.js").read_text()
+          home = Path("index.html").read_text()
+          games = Path("games.html").read_text()
+          assert 'id="crossplayGame"' in page
+          assert 'id="crossplayResult"' in page
+          assert 'href="crossplay.css"' in page
+          assert 'src="crossplay.js"' in page
+          assert 'href="crossplay.html"' in home
+          assert 'href="crossplay.html"' in games
+          assert len(re.findall(r'\{id:"[^"]+",name:"[^"]+"', script)) >= 10
+          assert script.count('source:"https://') >= 10
+          assert 'crossplayUpdated' in page
+          print("Crossplay page wiring and 10 publisher-source records passed.")
+          PY
+      - name: Validate sitemap XML
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("sitemap.xml").getroot()
+          ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          urls = [x.text for x in root.findall(".//s:loc", ns)]
+          assert "https://viz-saga.vercel.app/crossplay.html" in urls
+          print(f"Sitemap valid: {len(urls)} URLs.")
+          PY

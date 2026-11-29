@@ -21,6 +21,9 @@
     let selectedAvatar = "";
     let pendingAvatarFile = null;
     let previewUrl = "";
+    let libraryEntries = [];
+    let libraryGames = [];
+    let libraryFilter = "all";
 
     const say = value => { message.textContent = value; };
     const safeText = (id, value) => { const el = $(id); if (el) el.textContent = value; };
@@ -84,6 +87,123 @@
       fields.style.value = profile.gaming_style || "";
     }
 
+    const librarySay = value => { const target=$("libraryMessage"); if(target)target.textContent=value; };
+    const libraryStatusLabels = {wishlist:"Wishlist",playing:"Currently playing",completed:"Completed",dropped:"Dropped"};
+    const makeNode = (tag,className,text) => { const node=document.createElement(tag); if(className)node.className=className; if(text!==undefined)node.textContent=text; return node; };
+    const addOption = (select,value,label) => { const option=document.createElement("option");option.value=value;option.textContent=label;select.appendChild(option); };
+    function buildAchievements(entries) {
+      const count=entries.length;
+      const completed=entries.filter(item=>item.status==="completed").length;
+      const genres=new Set(entries.flatMap(item=>item.games?.genres||[]));
+      const rules=[
+        {slug:"first-entry",title:"First Steps",description:"Add your first game to your library.",icon:"🎮",xp:25,unlocked:count>=1},
+        {slug:"collector",title:"Collector",description:"Build a collection of 3 games.",icon:"🗂️",xp:50,unlocked:count>=3},
+        {slug:"game-curator",title:"Game Curator",description:"Grow your collection to 10 games.",icon:"📚",xp:100,unlocked:count>=10},
+        {slug:"first-finish",title:"First Finish",description:"Mark your first game as completed.",icon:"🏁",xp:50,unlocked:completed>=1},
+        {slug:"completionist",title:"Completionist",description:"Complete 5 games.",icon:"🏆",xp:100,unlocked:completed>=5},
+        {slug:"genre-explorer",title:"Genre Explorer",description:"Collect games across 3 different genres.",icon:"🧭",xp:75,unlocked:genres.size>=3}
+      ];
+      return rules;
+    }
+    function renderAchievements(entries) {
+      const rules=buildAchievements(entries),unlocked=rules.filter(item=>item.unlocked);
+      const xp=unlocked.reduce((sum,item)=>sum+item.xp,0);
+      safeText("achievementCount",unlocked.length);
+      const list=$("achievementList");
+      if(list){
+        list.replaceChildren();
+        rules.forEach(item=>{
+          const card=makeNode("div","achievement"+(item.unlocked?" is-unlocked":""));
+          const icon=makeNode("span","achievement-icon",item.icon);
+          const copy=makeNode("div","achievement-copy");
+          copy.append(makeNode("strong","",item.title),makeNode("p","",item.description));
+          const reward=makeNode("span","achievement-xp",item.unlocked?"+"+item.xp+" XP":"LOCKED");
+          card.append(icon,copy,reward);list.appendChild(card);
+        });
+      }
+      displayProfile({...profile,xp});
+      return xp;
+    }
+    function renderLibrary() {
+      const list=$("libraryList");if(!list)return;
+      const visible=libraryFilter==="all"?libraryEntries:libraryEntries.filter(item=>item.status===libraryFilter);
+      safeText("libraryTotal",libraryEntries.length+" "+(libraryEntries.length===1?"GAME":"GAMES"));
+      list.replaceChildren();
+      if(!visible.length){
+        list.appendChild(makeNode("p","library-empty",libraryEntries.length?"No games in this section yet.":"Your collection will appear here after you add a game."));
+        return;
+      }
+      visible.forEach(entry=>{
+        const game=entry.games||{},card=makeNode("article","library-game-card");
+        const art=makeNode("div","library-game-art",((game.title||"VG").split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()));
+        if(/^https:\\/\\//i.test(game.cover_image_url||"")){
+          const image=makeNode("img");image.src=game.cover_image_url;image.alt=(game.title||"Game")+" cover";image.loading="lazy";image.addEventListener("error",()=>image.remove());art.replaceChildren(image);
+        }
+        const info=makeNode("div","library-game-info");
+        info.append(makeNode("strong","",game.title||"Unknown game"),makeNode("p","",((game.genres||[]).slice(0,2).join(" · "))||"Game catalogue"));
+        const controls=makeNode("div","library-game-controls");
+        const status=document.createElement("select");status.className="library-status-select";status.setAttribute("aria-label","Status for "+(game.title||"game"));
+        Object.entries(libraryStatusLabels).forEach(([value,label])=>addOption(status,value,label));status.value=entry.status;
+        const rating=document.createElement("select");rating.className="library-rating-select";rating.setAttribute("aria-label","Your rating for "+(game.title||"game"));
+        addOption(rating,"","No rating");for(let n=10;n>=1;n--)addOption(rating,String(n),n+"/10");rating.value=entry.rating?String(entry.rating):"";
+        const remove=makeNode("button","library-remove","REMOVE");remove.type="button";remove.setAttribute("aria-label","Remove "+(game.title||"game")+" from your library");
+        status.addEventListener("change",()=>updateLibraryEntry(entry,{status:status.value},status));
+        rating.addEventListener("change",()=>updateLibraryEntry(entry,{rating:rating.value?Number(rating.value):null},rating));
+        remove.addEventListener("click",()=>removeLibraryEntry(entry,remove));
+        controls.append(status,rating,remove);
+        card.append(art,info,controls);list.appendChild(card);
+      });
+    }
+    async function loadLibrary() {
+      const [gamesResult,libraryResult]=await Promise.all([
+        db.from("games").select("id,title,slug,genres,platforms,cover_image_url").order("title"),
+        db.from("user_game_library").select("id,game_id,status,rating,personal_note,created_at,updated_at,games(id,title,slug,genres,platforms,cover_image_url)").eq("user_id",user.id).order("updated_at",{ascending:false})
+      ]);
+      if(gamesResult.error)throw gamesResult.error;
+      if(libraryResult.error)throw libraryResult.error;
+      libraryGames=gamesResult.data||[];libraryEntries=libraryResult.data||[];
+      const select=$("libraryGameSelect");
+      if(select){select.replaceChildren();addOption(select,"","Choose a game from the catalogue");libraryGames.forEach(game=>addOption(select,game.id,game.title));}
+      renderLibrary();renderAchievements(libraryEntries);
+    }
+    async function updateLibraryEntry(entry,updates,control) {
+      control.disabled=true;librarySay("Updating your collection...");
+      try{
+        const {error}=await db.from("user_game_library").update({...updates,updated_at:new Date().toISOString()}).eq("id",entry.id).eq("user_id",user.id);
+        if(error)throw error;
+        await loadLibrary();librarySay("Your game entry has been updated.");
+      }catch(error){librarySay(error.message||"Could not update this game.");renderLibrary();}
+      finally{control.disabled=false;}
+    }
+    async function removeLibraryEntry(entry,button) {
+      if(!window.confirm("Remove this game from your VIZ ID library?"))return;
+      button.disabled=true;librarySay("Removing game...");
+      try{
+        const {error}=await db.from("user_game_library").delete().eq("id",entry.id).eq("user_id",user.id);
+        if(error)throw error;
+        await loadLibrary();librarySay("Game removed from your collection.");
+      }catch(error){librarySay(error.message||"Could not remove this game.");}
+      finally{button.disabled=false;}
+    }
+    $("addLibraryForm")?.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const gameId=$("libraryGameSelect").value,status=$("libraryStatusSelect").value,button=$("addLibraryButton");
+      if(!gameId){librarySay("Choose a game before adding it.");return;}
+      button.disabled=true;button.textContent="ADDING...";
+      try{
+        const {error}=await db.from("user_game_library").insert({user_id:user.id,game_id:gameId,status});
+        if(error?.code==="23505")throw new Error("That game is already in your library. Change its status in your collection instead.");
+        if(error)throw error;
+        $("libraryGameSelect").value="";await loadLibrary();librarySay("Game added to your VIZ ID collection. Keep going to unlock achievements!");
+      }catch(error){librarySay(error.message||"Could not add this game. Please try again.");}
+      finally{button.disabled=false;button.textContent="＋ ADD GAME";}
+    });
+    document.querySelectorAll("[data-library-filter]").forEach(button=>button.addEventListener("click",()=>{
+      libraryFilter=button.dataset.libraryFilter;
+      document.querySelectorAll("[data-library-filter]").forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active));});
+      renderLibrary();
+    }));
+
     try {
       const { data, error } = await db.auth.getUser();
       if (error || !data.user) {
@@ -113,6 +233,7 @@
       fillForm();
       selectedAvatar = profile.avatar_url || "";
       displayProfile(profile);
+      await loadLibrary();
       say("");
     } catch (error) {
       say("Could not load your profile: " + (error.message || "Please refresh and try again."));

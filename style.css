@@ -1342,3 +1342,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .release-disclaimer{margin:25px 0;color:#85849c;font-size:11px;line-height:1.6}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:650px){.release-hero{padding:25px 20px}.release-hero-mark{width:85px;height:85px;font-size:55px}.release-toolbar{align-items:stretch}.release-search{max-width:none}.release-card{grid-template-columns:58px minmax(0,1fr);gap:12px;padding:12px}.release-date{height:58px}.release-date strong{font-size:21px}.release-card-action{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between}.release-info h3{font-size:14px}.release-description{font-size:11px}}
+
+.release-source{display:inline-block;margin-top:7px;color:#8e9bcb;font-size:9px;font-weight:800;letter-spacing:.8px}
+.release-source:hover{color:#c7a6ff}
+@media(max-width:600px){.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

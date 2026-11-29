@@ -9,6 +9,7 @@ create table if not exists public.lfg_posts (
   platform text not null check (char_length(platform) between 2 and 40),
   region text not null default 'India' check (char_length(region) between 2 and 60),
   language text not null default 'English' check (char_length(language) between 2 and 40),
+  preferred_role text not null default 'Any' check (char_length(preferred_role) <= 40),
   skill_level text not null default 'Any' check (skill_level in ('Any','Beginner','Casual','Intermediate','Advanced')),
   play_style text not null default 'Casual' check (play_style in ('Casual','Ranked','Competitive','Co-op')),
   team_size smallint not null default 2 check (team_size between 2 and 10),

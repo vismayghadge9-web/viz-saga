@@ -910,3 +910,10 @@ a {
     font-size: 12px;
   }
   }
+.edit-panel {
+  display: none;
+}
+
+.edit-panel.open {
+  display: block;
+}

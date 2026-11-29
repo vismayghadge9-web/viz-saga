@@ -81,3 +81,45 @@ on conflict (slug) do update set
   release_note=excluded.release_note,developer_studio_id=excluded.developer_studio_id,
   publisher=excluded.publisher,official_url=excluded.official_url,store_urls=excluded.store_urls,
   cover_image_url=excluded.cover_image_url,source_url=excluded.source_url,featured=excluded.featured;
+
+
+-- Keep platform metadata precise: PC-only and cross-platform releases are distinguished.
+update public.games set platforms = case slug
+when 'counter-strike-2' then array['PC']::text[]
+when 'dota-2' then array['PC']::text[]
+when 'league-of-legends' then array['PC','macOS']::text[]
+when 'apex-legends' then array['PC','PlayStation 4','PlayStation 5','Xbox One','Xbox Series X|S']::text[]
+when 'overwatch-2' then array['PC','PlayStation 4','PlayStation 5','Xbox One','Xbox Series X|S','Nintendo Switch']::text[]
+when 'marvel-rivals' then array['PC','PlayStation 5','Xbox Series X|S']::text[]
+when 'rainbow-six-siege' then array['PC','PlayStation 4','PlayStation 5','Xbox One','Xbox Series X|S']::text[]
+when 'the-witcher-3-wild-hunt' then array['PC','PlayStation 4','PlayStation 5','Xbox One','Xbox Series X|S','Nintendo Switch']::text[]
+when 'baldurs-gate-3' then array['PC','macOS','PlayStation 5','Xbox Series X|S']::text[]
+when 'terraria' then array['PC','PlayStation 4','Xbox One','Nintendo Switch','Android','iOS']::text[]
+when 'warframe' then array['PC','PlayStation 4','PlayStation 5','Xbox One','Xbox Series X|S','Nintendo Switch','Android','iOS']::text[]
+when 'helldivers-2' then array['PC','PlayStation 5','Xbox Series X|S']::text[]
+when 'monster-hunter-wilds' then array['PC','PlayStation 5','Xbox Series X|S']::text[]
+when 'resident-evil-4' then array['PC','PlayStation 4','PlayStation 5','Xbox Series X|S']::text[]
+when 'hogwarts-legacy' then array['PC','PlayStation 4','PlayStation 5','Xbox One','Xbox Series X|S','Nintendo Switch']::text[]
+when 'forza-horizon-5' then array['PC','Xbox One','Xbox Series X|S','PlayStation 5']::text[]
+when 'palworld' then array['PC','Xbox One','Xbox Series X|S','PlayStation 5']::text[]
+when 'hades-2' then array['PC','Nintendo Switch 2']::text[]
+when 'rust' then array['PC','PlayStation 4','Xbox One']::text[]
+when 'the-sims-4' then array['PC','macOS','PlayStation 4','Xbox One']::text[]
+when 'among-us' then array['PC','PlayStation 4','PlayStation 5','Xbox One','Xbox Series X|S','Nintendo Switch','Android','iOS']::text[]
+when 'the-finals' then array['PC','PlayStation 5','Xbox Series X|S']::text[]
+when 'black-myth-wukong' then array['PC','PlayStation 5','Xbox Series X|S']::text[]
+when 'sekiro-shadows-die-twice' then array['PC','PlayStation 4','Xbox One']::text[]
+when 'no-mans-sky' then array['PC','PlayStation 4','PlayStation 5','Xbox One','Xbox Series X|S','Nintendo Switch','macOS']::text[]
+when 'valheim' then array['PC','Xbox One','Xbox Series X|S']::text[]
+when 'dead-by-daylight' then array['PC','PlayStation 4','PlayStation 5','Xbox One','Xbox Series X|S','Nintendo Switch']::text[]
+when 'sea-of-thieves' then array['PC','PlayStation 5','Xbox Series X|S']::text[]
+when 'destiny-2' then array['PC','PlayStation 4','PlayStation 5','Xbox One','Xbox Series X|S']::text[]
+when 'lies-of-p' then array['PC','PlayStation 4','PlayStation 5','Xbox One','Xbox Series X|S']::text[]
+else platforms end
+where slug in (
+'counter-strike-2','dota-2','league-of-legends','apex-legends','overwatch-2','marvel-rivals',
+'rainbow-six-siege','the-witcher-3-wild-hunt','baldurs-gate-3','terraria','warframe','helldivers-2',
+'monster-hunter-wilds','resident-evil-4','hogwarts-legacy','forza-horizon-5','palworld','hades-2',
+'rust','the-sims-4','among-us','the-finals','black-myth-wukong','sekiro-shadows-die-twice',
+'no-mans-sky','valheim','dead-by-daylight','sea-of-thieves','destiny-2','lies-of-p'
+);

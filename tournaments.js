@@ -45,7 +45,7 @@
     const t=tq.data;const ur=await db.auth.getUser();const user=ur.data?.user||null;
     let own=null;
     if(user){const q=await db.from("tournament_registrations").select("*").eq("tournament_id",t.id).eq("user_id",user.id).maybeSingle();own=q.data;}
-    const br=await db.from("tournament_public_bracket").select("*").eq("tournament_id",t.id).order("round_number").order("match_number");
+    const br=await db.from("tournament_matches").select("*").eq("tournament_id",t.id).order("round_number").order("match_number");
     const invites=user?await db.from("tournament_team_members").select("id,in_game_name,registration_id").eq("user_id",user.id).eq("status","invited"): {data:[]};
     const matches=br.data||[];
     const canJoin=t.status==="published"&&(!t.registration_deadline||new Date(t.registration_deadline)>new Date())&&Number(t.registered_count)<Number(t.max_participants)&&!own;
@@ -64,7 +64,7 @@
     html+='</section><section class="tourney-panel"><span class="muted">EVENT SAFETY</span><h2>Fair play matters</h2><p class="tourney-muted">Community events are free to enter. Never send money to another participant. Report suspicious activity or disputed results to the organizer. Official updates on this page are authoritative.</p></section></aside></div>';
     root.innerHTML=html;
     const matchPicker=$("reportMatch"),winnerPicker=$("claimedWinner");
-    const syncWinnerOptions=()=>{const m=matches.find(x=>x.id===matchPicker?.value);const opts=[];if(m?.participant_a_registration_id)opts.push({id:m.participant_a_registration_id,label:m.participant_a_label||"Participant A"});if(m?.participant_b_registration_id)opts.push({id:m.participant_b_registration_id,label:m.participant_b_label||"Participant B"});if(winnerPicker)winnerPicker.innerHTML='<option value="">Choose the winner</option>'+opts.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.label)+'</option>').join("");};
+    const syncWinnerOptions=()=>{const m=matches.find(x=>x.id===matchPicker?.value);const opts=[];if(m?.participant_a)opts.push({id:m.participant_a,label:m.participant_a_label||"Participant A"});if(m?.participant_b)opts.push({id:m.participant_b,label:m.participant_b_label||"Participant B"});if(winnerPicker)winnerPicker.innerHTML='<option value="">Choose the winner</option>'+opts.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.label)+'</option>').join("");};
     matchPicker?.addEventListener("change",syncWinnerOptions);
     document.querySelectorAll("[data-team-invite]").forEach(b=>b.addEventListener("click",async()=>{const r=await db.from("tournament_team_members").update({status:b.dataset.teamInvite==="accept"?"accepted":"declined"}).eq("id",b.dataset.invite);if(r.error)alert(r.error.message);else location.reload();}));
     $("tournamentRegisterForm")?.addEventListener("submit",e=>register(e,t,user));
@@ -137,17 +137,17 @@
 
   async function generateBracket(tid){
     if(!confirm("Generate a single-elimination bracket from current registrations? Existing matches will be replaced."))return;
-    const q=await db.from("tournament_registrations").select("id,created_at,status").eq("tournament_id",tid).in("status",["registered","confirmed"]).order("created_at");
+    const q=await db.from("tournament_registrations").select("id,created_at,status,in_game_name,team_name").eq("tournament_id",tid).in("status",["registered","confirmed"]).order("created_at");
     if(q.error){alert(q.error.message);return;}const regs=q.data||[];if(regs.length<2){alert("At least two registered participants are required.");return;}
     const del=await db.from("tournament_matches").delete().eq("tournament_id",tid);if(del.error){alert(del.error.message);return;}
     const size=2**Math.ceil(Math.log2(regs.length)),rounds=Math.log2(size);
     for(let round=1;round<=rounds;round++){
       const count=size/(2**round),rows=[];
-      for(let i=0;i<count;i++){const a=round===1?(regs[i*2]?.id||null):null,b=round===1?(regs[i*2+1]?.id||null):null;rows.push({tournament_id:tid,round_number:round,match_number:i+1,participant_a:a,participant_b:b,status:round===1&&a&&!b?"bye":"scheduled",winner_registration_id:round===1&&a&&!b?a:null});}
+      for(let i=0;i<count;i++){const a=round===1?(regs[i*2]?.id||null):null,b=round===1?(regs[i*2+1]?.id||null):null;rows.push({tournament_id:tid,round_number:round,match_number:i+1,participant_a:a,participant_b:b,participant_a_label:round===1&&regs[i*2]?(regs[i*2].team_name||regs[i*2].in_game_name):"",participant_b_label:round===1&&regs[i*2+1]?(regs[i*2+1].team_name||regs[i*2+1].in_game_name):"",winner_label:round===1&&a&&!b?(regs[i*2].team_name||regs[i*2].in_game_name):"",status:round===1&&a&&!b?"bye":"scheduled",winner_registration_id:round===1&&a&&!b?a:null});}
       const ins=await db.from("tournament_matches").insert(rows);if(ins.error){alert("Bracket creation stopped: "+ins.error.message);return;}
     }
-    const byes=await db.from("tournament_matches").select("id,round_number,match_number,winner_registration_id").eq("tournament_id",tid).eq("round_number",1).eq("status","bye");
-    for(const m of byes.data||[]){const n=await db.from("tournament_matches").select("id,participant_a,participant_b").eq("tournament_id",tid).eq("round_number",2).eq("match_number",Math.ceil(m.match_number/2)).maybeSingle();if(n.data){const field=m.match_number%2?"participant_a":"participant_b";await db.from("tournament_matches").update({[field]:m.winner_registration_id}).eq("id",n.data.id);}}
+    const byes=await db.from("tournament_matches").select("id,round_number,match_number,winner_registration_id,participant_a_label").eq("tournament_id",tid).eq("round_number",1).eq("status","bye");
+    for(const m of byes.data||[]){const n=await db.from("tournament_matches").select("id,participant_a,participant_b").eq("tournament_id",tid).eq("round_number",2).eq("match_number",Math.ceil(m.match_number/2)).maybeSingle();if(n.data){const field=m.match_number%2?"participant_a":"participant_b";const labelField=m.match_number%2?"participant_a_label":"participant_b_label";await db.from("tournament_matches").update({[field]:m.winner_registration_id,[labelField]:m.participant_a_label}).eq("id",n.data.id);}}
     alert("Bracket generated. Review it on the public tournament page.");await adminList();
   }
 
@@ -172,9 +172,10 @@
   async function setWinner(matchId,winnerId){
     const q=await db.from("tournament_matches").select("*").eq("id",matchId).single();if(q.error)return q.error;const m=q.data;
     if(![m.participant_a,m.participant_b].includes(winnerId))return new Error("Winner must be one of the match participants.");
-    const u=await db.from("tournament_matches").update({winner_registration_id:winnerId,status:"completed"}).eq("id",matchId);if(u.error)return u.error;
+    const winnerLabel=winnerId===m.participant_a?m.participant_a_label:m.participant_b_label;
+    const u=await db.from("tournament_matches").update({winner_registration_id:winnerId,winner_label:winnerLabel,status:"completed"}).eq("id",matchId);if(u.error)return u.error;
     const n=await db.from("tournament_matches").select("id").eq("tournament_id",m.tournament_id).eq("round_number",m.round_number+1).eq("match_number",Math.ceil(m.match_number/2)).maybeSingle();
-    if(n.data){const field=m.match_number%2?"participant_a":"participant_b";const a=await db.from("tournament_matches").update({[field]:winnerId}).eq("id",n.data.id);if(a.error)return a.error;}
+    if(n.data){const field=m.match_number%2?"participant_a":"participant_b";const labelField=m.match_number%2?"participant_a_label":"participant_b_label";const a=await db.from("tournament_matches").update({[field]:winnerId,[labelField]:winnerLabel}).eq("id",n.data.id);if(a.error)return a.error;}
     else{await db.from("tournaments").update({status:"completed"}).eq("id",m.tournament_id);}
     return null;
   }

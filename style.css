@@ -1286,3 +1286,23 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .hub-profile-company{margin:8px 0 12px}
 .hub-profile-company .hub-company-logo,.hub-profile-company .hub-company-fallback{width:54px;height:54px;flex-basis:54px;padding:8px}
 .hub-profile-company .hub-company-name{font-size:15px}
+
+
+/* VIZ SAGA social community links */
+.topbar-actions>a.social-nav-link{color:#c5c8d8;font-size:13px;padding:8px 10px;border:1px solid #303653;border-radius:8px}
+.topbar-actions>a.social-nav-link:hover{color:#fff;border-color:#8761d5;background:#17182c}
+.social-community{margin-top:42px}
+.social-community-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.social-card{display:flex;align-items:flex-start;gap:18px;min-width:0;padding:24px;border:1px solid #35345a;border-radius:17px;background:linear-gradient(135deg,#17152b,#111a30)}
+.discord-card{background:radial-gradient(circle at 95% 5%,#5865f233,transparent 38%),linear-gradient(135deg,#17152b,#111a30)}
+.youtube-card{background:radial-gradient(circle at 95% 5%,#ff334422,transparent 38%),linear-gradient(135deg,#211522,#151629)}
+.social-card-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:13px;background:#5865f2;color:white;font-size:27px;font-weight:900}
+.youtube-card .social-card-icon{background:#f03;color:#fff}
+.social-card-copy{min-width:0}
+.social-kicker{color:#b99aff;font-size:9px;font-weight:850;letter-spacing:1.7px}
+.social-card h3{font-size:17px;margin:8px 0}
+.social-card p{color:#aeb3c6;font-size:12px;line-height:1.75;margin-bottom:18px}
+.social-cta{display:inline-flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;background:linear-gradient(100deg,#7544d5,#326fd4);color:#fff;font-size:10px;font-weight:850;letter-spacing:.8px}
+.youtube-card .social-cta{background:linear-gradient(100deg,#c82335,#8f2449)}
+.social-cta:hover{filter:brightness(1.13);transform:translateY(-1px)}
+@media(max-width:700px){.social-community-grid{grid-template-columns:1fr}.social-card{padding:19px;gap:13px}.social-card h3{font-size:15px}.topbar-actions>a.social-nav-link{font-size:11px;padding:7px 8px}}

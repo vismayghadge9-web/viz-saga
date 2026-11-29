@@ -171,7 +171,7 @@
           :await db.from("user_game_library").insert(payload);
         saveLibrary.disabled=false;
         if(result.error){libraryMessage.textContent=result.error.code==="23505"?"This game is already in your library. Open your profile to update it.":"Could not save this game. Please try again.";return;}
-        saveLibrary.textContent="SAVED TO MY LIBRARY";
+        saveLibrary.textContent="SAVED TO MY LIBRARY";saveLibrary.disabled=true;
         libraryMessage.textContent="Your game status has been saved.";
         const profileLink=el("a","hub-official-link","View my VIZ ID library →");profileLink.href="profile.html";
         if(!libraryPanel.querySelector("a"))libraryPanel.append(profileLink);

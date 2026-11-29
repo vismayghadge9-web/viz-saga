@@ -71,7 +71,8 @@
     });
     if(!picks.length)grid.append(el("p","hub-muted-copy","Featured games are being curated. Explore the full catalogue in the meantime."));
   }
-\n  async function loadGames() {
+
+  async function loadGames() {
     const {data,error}=await db.from("games").select("*,game_studios(name,slug)").order("featured",{ascending:false}).order("title");
     if(error)throw error;
     const {data:ratings}=await db.from("game_rating_summary").select("*");

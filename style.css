@@ -996,3 +996,115 @@ a {
     padding: 16px;
   }
 }
+/* VIZ SAGA GAMING NEWS PAGE */
+
+.news-hero {
+  margin-top: 25px;
+  padding: 42px 30px;
+  border: 1px solid #39305d;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 85% 15%, #493080 0, transparent 35%),
+    linear-gradient(120deg, #17142e, #101b36);
+}
+
+.news-hero h1 {
+  font-size: clamp(28px, 5vw, 46px);
+  line-height: 1.15;
+  margin: 18px 0;
+}
+
+.news-hero h1 span {
+  background: linear-gradient(90deg, #a76bff, #438cff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.news-hero p {
+  color: #aaa8c4;
+  line-height: 1.7;
+  max-width: 550px;
+}
+
+.news-section {
+  margin-top: 35px;
+}
+
+.news-categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.news-category {
+  padding: 20px 14px;
+  background: #111122;
+  border: 1px solid #292743;
+  border-radius: 12px;
+  color: #d6c7ff;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.news-category:hover {
+  border-color: #9147ff;
+  background: #1c1835;
+}
+
+.news-empty {
+  margin-top: 20px;
+  padding: 45px 20px;
+  text-align: center;
+  background: #111122;
+  border: 1px solid #292743;
+  border-radius: 16px;
+}
+
+.news-empty-icon {
+  font-size: 38px;
+}
+
+.news-empty h2 {
+  margin: 15px 0 10px;
+}
+
+.news-empty p {
+  color: #9292aa;
+  line-height: 1.7;
+  max-width: 450px;
+  margin: 0 auto 18px;
+}
+
+.news-empty span {
+  color: #a98aff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.news-footer {
+  margin-top: 40px;
+  padding: 20px 0;
+  border-top: 1px solid #292743;
+  color: #85839e;
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .news-hero {
+    padding: 28px 20px;
+  }
+
+  .news-categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .news-category {
+    padding: 16px 8px;
+    font-size: 11px;
+  }
+}

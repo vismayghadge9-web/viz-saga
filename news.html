@@ -144,7 +144,7 @@
 
   <footer class="news-footer">
     <p>VIZ SAGA © 2026 — DISCOVER. PLAY. CONQUER.</p>
-    <small>Headlines and short excerpts belong to their original publishers. Visit their websites for full articles.</small>
+    <small>News headlines are displayed for discovery. All article content belongs to its respective publisher. Follow the source link to read the original story.</small>
   </footer>
 </main>
 
@@ -196,12 +196,11 @@
           <span class="news-card-date">${safe(dateText(s.published_at))}</span>
         </div>
         <h3>${safe(s.title)}</h3>
-        <p>${safe(s.summary || "Read the original article for details.")}</p>
         <div class="news-card-bottom">
           <span>BY ${safe(s.source_name)}</span>
           <a href="${safe(s.source_url)}"
              target="_blank" rel="noopener noreferrer">
-             READ SOURCE ↗
+             READ ORIGINAL ARTICLE ↗
           </a>
         </div>
       </article>

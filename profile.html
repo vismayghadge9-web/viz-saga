@@ -15,6 +15,7 @@
     <p class="menu-label">YOUR GAMEVERSE</p>
     <a href="index.html">⌂ <span>Dashboard</span></a>
     <a href="games.html">🎮 <span>Explore Games</span></a>
+    <a href="release-calendar.html">📅 <span>Release Radar</span></a>
     <a href="news.html">📰 <span>Gaming News</span></a>
     <a href="players.html">👥 <span>Player Directory</span></a>
     <a href="network.html">🔗 <span>My Network</span></a>
@@ -38,7 +39,7 @@
     <section class="profile-stats">
       <div class="profile-stat"><span>LEVEL</span><strong id="levelNumber">1</strong></div>
       <div class="profile-stat"><span>TOTAL XP</span><strong id="xpNumber">0</strong></div>
-      <div class="profile-stat"><span>ACHIEVEMENTS</span><strong>3</strong></div>
+      <div class="profile-stat"><span>ACHIEVEMENTS</span><strong id="achievementCount">0</strong></div>
       <div class="profile-stat"><span>FAVOURITE GAME</span><strong id="statGame">Not set</strong></div>
     </section>
 
@@ -46,6 +47,24 @@
       <div class="xp-heading"><div><span class="muted">PLAYER PROGRESSION</span><h2>Level <span id="xpLevel">1</span></h2></div><strong id="xpProgressText">0 / 100 XP</strong></div>
       <div class="xp-track" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="xp-fill" id="xpFill"></div></div>
       <p id="xpMessage">Your progression will appear here.</p>
+    </section>
+
+    <section class="profile-panel viz-library-panel" id="gameLibraryPanel">
+      <div class="library-heading"><div><span class="muted">YOUR PERSONAL COLLECTION</span><h2>My Game Library</h2><p class="library-subtitle">Keep track of games you want to play, are playing, or have completed.</p></div><span class="library-total" id="libraryTotal">0 GAMES</span></div>
+      <form id="addLibraryForm" class="library-add-form">
+        <label class="library-field">Choose a game<select id="libraryGameSelect" required><option value="">Loading catalogue…</option></select></label>
+        <label class="library-field">Your status<select id="libraryStatusSelect"><option value="wishlist">Wishlist</option><option value="playing">Currently playing</option><option value="completed">Completed</option><option value="dropped">Dropped</option></select></label>
+        <button type="submit" class="save-profile-btn" id="addLibraryButton">＋ ADD GAME</button>
+      </form>
+      <div class="library-toolbar" role="group" aria-label="Filter your game library">
+        <button type="button" class="library-filter active" data-library-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="library-filter" data-library-filter="wishlist" aria-pressed="false">Wishlist</button>
+        <button type="button" class="library-filter" data-library-filter="playing" aria-pressed="false">Playing</button>
+        <button type="button" class="library-filter" data-library-filter="completed" aria-pressed="false">Completed</button>
+        <button type="button" class="library-filter" data-library-filter="dropped" aria-pressed="false">Dropped</button>
+      </div>
+      <div id="libraryList" class="library-list" aria-live="polite"><p class="library-empty">Your collection will appear here after you add a game.</p></div>
+      <p id="libraryMessage" class="library-message" role="status" aria-live="polite"></p>
     </section>
 
     <div class="profile-columns">
@@ -56,11 +75,8 @@
         <div class="info-row"><span>Gaming Style</span><strong id="infoStyle">Not set</strong></div>
       </section>
       <section class="profile-panel"><span class="muted">YOUR COLLECTION</span><h2>Achievements</h2>
-        <div class="achievement-list">
-          <div class="achievement"><span class="achievement-icon">🎮</span><div><strong>First Steps</strong><p>Joined the gaming universe</p></div></div>
-          <div class="achievement"><span class="achievement-icon">⚡</span><div><strong>Rising Gamer</strong><p>Started your journey</p></div></div>
-          <div class="achievement"><span class="achievement-icon">🏆</span><div><strong>Legacy Begins</strong><p>Created your player profile</p></div></div>
-        </div>
+        <p class="library-subtitle">Earn XP by building your library and recording your gaming milestones.</p>
+        <div class="achievement-list" id="achievementList"><p class="library-empty">Your achievements will unlock as you build your collection.</p></div>
       </section>
     </div>
 

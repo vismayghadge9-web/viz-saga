@@ -1351,4 +1351,4 @@ button:disabled{opacity:.6;cursor:not-allowed}
 
 .home-featured-art{position:relative;overflow:hidden;isolation:isolate}
 .home-featured-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
-.home-featured-art:has(img){color:transparent}
+.home-featured-art.has-cover{color:transparent}

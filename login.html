@@ -104,6 +104,11 @@
         <input id="signupPassword" type="password" minlength="8"
           required placeholder="At least 8 characters">
 
+        <div class="consent-row" style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;color:#c3c0d5;font-size:12px;line-height:1.6">
+          <input id="signupConsent" type="checkbox" required style="width:auto;margin-top:3px;accent-color:#9147ff">
+          <label for="signupConsent" style="display:inline;margin:0">I have read and agree to the <a href="policies.html#terms" target="_blank" rel="noopener" style="color:#b88aff;text-decoration:underline">Terms & Conditions</a> and acknowledge the <a href="policies.html#privacy" target="_blank" rel="noopener" style="color:#b88aff;text-decoration:underline">Privacy Policy</a>.</label>
+        </div>
+
         <button type="submit" id="signupButton">CREATE ACCOUNT</button>
         <p class="auth-message" id="signupMessage" aria-live="polite"></p>
       </form>
@@ -127,6 +132,7 @@
     </section>
 
   </div>
+  <footer style="text-align:center;color:#9292aa;font-size:12px;padding:20px">© 2026 VIZ SAGA · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="policies.html#copyright">Copyright</a></footer>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

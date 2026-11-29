@@ -17,7 +17,7 @@
   <title>VIZ SAGA | Your Gaming Universe</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-page="home">
   <aside class="sidebar" aria-label="Main navigation">
     <a class="logo" href="index.html" aria-label="VIZ SAGA home">VIZ<span>SAGA</span></a>
     <p class="menu-label">YOUR GAMEVERSE</p>
@@ -80,11 +80,7 @@
         <div><span class="muted">START EXPLORING</span><h2>Featured Games</h2></div>
         <a href="games.html">View all games →</a>
       </div>
-      <div class="game-grid">
-        <a class="game-card" href="games.html"><div class="game-art art-one">GTA</div><h3>Grand Theft Auto</h3><p>Action · Open World</p></a>
-        <a class="game-card" href="games.html"><div class="game-art art-two">OPBR</div><h3>One Piece Bounty Rush</h3><p>Anime · Multiplayer</p></a>
-        <a class="game-card" href="games.html"><div class="game-art art-three">PUBG</div><h3>PUBG Battlegrounds</h3><p>Battle Royale · Action</p></a>
-      </div>
+      <div class="game-grid" id="homeFeaturedGames" aria-live="polite"><p class="hub-loading">Loading featured games…</p></div>
     </section>
 
     <section class="section community-banner">
@@ -120,6 +116,8 @@
 
     <footer class="site-footer">© 2026 VIZ SAGA · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="policies.html#copyright">Copyright</a></footer>
   </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="game-hub.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>

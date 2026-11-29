@@ -18,12 +18,9 @@
     const q=await db.from("tournaments").select("*").neq("status","draft").order("starts_at",{ascending:true,nullsFirst:false});
     if(q.error){grid.innerHTML=empty("Tournaments are temporarily unavailable.");return;}
     const rows=q.data||[];
-    const [regCount,gameRows]=await Promise.all([
-      db.from("tournament_registrations").select("id",{count:"exact",head:true}),
-      db.from("tournaments").select("game_name")
-    ]);
+    const gameRows=rows;
     if($("statUpcoming"))$("statUpcoming").textContent=rows.filter(x=>["published","registration_closed"].includes(x.status)).length;
-    if($("statPlayers"))$("statPlayers").textContent=regCount.count??"—";
+    if($("statPlayers"))$("statPlayers").textContent=rows.reduce((sum,x)=>sum+Number(x.registered_count||0),0);
     if($("statGames"))$("statGames").textContent=new Set((gameRows.data||[]).map(x=>x.game_name)).size;
     let active="all";
     const render=()=>{
@@ -49,10 +46,12 @@
     let own=null;
     if(user){const q=await db.from("tournament_registrations").select("*").eq("tournament_id",t.id).eq("user_id",user.id).maybeSingle();own=q.data;}
     const br=await db.from("tournament_public_bracket").select("*").eq("tournament_id",t.id).order("round_number").order("match_number");
+    const invites=user?await db.from("tournament_team_members").select("id,in_game_name,registration_id").eq("user_id",user.id).eq("status","invited"): {data:[]};
     const matches=br.data||[];
     const canJoin=t.status==="published"&&(!t.registration_deadline||new Date(t.registration_deadline)>new Date())&&Number(t.registered_count)<Number(t.max_participants)&&!own;
     let html='<section class="tourney-detail-hero"><span class="tourney-kicker">'+esc(t.game_name)+' · VIZ SAGA ARENA</span>'+statusBadge(t.status)+'<h1>'+esc(t.title)+'</h1><p>'+esc(t.description||"A free-entry community competition.")+'</p><div class="tourney-facts"><div><small>Event start</small><b>'+esc(fmt(t.starts_at))+'</b></div><div><small>Registration deadline</small><b>'+esc(fmt(t.registration_deadline))+'</b></div><div><small>Participants</small><b>'+Number(t.registered_count)+' / '+Number(t.max_participants)+'</b></div><div><small>Format</small><b>'+esc(t.format==="single_elimination"?"Single elimination":"Round robin")+'</b></div><div><small>Platform / region</small><b>'+esc(t.platform)+' · '+esc(t.region)+'</b></div><div><small>Entry / recognition</small><b>FREE · '+esc(t.prize_description)+'</b></div></div></section>';
     html+='<div class="tourney-detail-layout"><div class="tourney-detail-main"><section class="tourney-panel"><span class="muted">EVENT RULEBOOK</span><h2>Rules & information</h2><p class="tourney-muted">'+esc(t.rules||"The organizer will publish detailed match rules before the event begins. Use your registered gamer name, play fairly and submit verifiable results.")+'</p></section><section class="tourney-panel"><span class="muted">COMPETITION TRACKER</span><h2>Matches & bracket</h2><div class="bracket-list">'+renderBracket(matches)+'</div></section>';
+    if(invites.data?.length)html+='<section class="tourney-panel"><span class="muted">TEAM INVITATIONS</span><h2>Invited to a squad</h2>'+invites.data.map(x=>'<div class="admin-row"><strong>'+esc(x.in_game_name)+' invited you to join this team</strong><div class="admin-row-actions"><button data-team-invite="accept" data-invite="'+esc(x.id)+'">ACCEPT</button><button data-team-invite="decline" data-invite="'+esc(x.id)+'">DECLINE</button></div></div>').join("")+'</section>';
     if(own)html+='<section class="tourney-panel"><span class="muted">YOUR ENTRY</span><h2>You are registered</h2><p class="tourney-alert tourney-success">Registration status: '+esc(own.status)+'. Keep an eye on this page for match updates.</p>'+(own.status==="registered"?'<button class="secondary-btn" id="cancelRegistration" type="button">CANCEL MY REGISTRATION</button>':"")+'</section>';
     if(user)html+='<section class="tourney-panel"><span class="muted">REPORT A MATCH</span><h2>Submit a result</h2><form id="matchReportForm" class="tourney-form"><label>Match<select name="match_id" id="reportMatch" required><option value="">Choose a match</option>'+matches.filter(m=>["scheduled","live","disputed"].includes(m.status)).map(m=>'<option value="'+esc(m.id)+'">Round '+m.round_number+' · Match '+m.match_number+'</option>').join("")+'</select></label><label>Claimed winner<select name="claimed_winner" id="claimedWinner" required><option value="">Choose the winner</option></select></label><label>Evidence URL (optional)<input name="evidence_url" type="url" maxlength="500" placeholder="Screenshot or match result link"></label><label>Notes<textarea name="notes" rows="2" maxlength="1000" placeholder="Score or match details"></textarea></label><button class="primary-btn" type="submit">SUBMIT RESULT FOR REVIEW</button><p id="reportMessage" class="tourney-message" role="status"></p></form></section>';
     html+='</div><aside class="tourney-detail-side"><section class="tourney-panel"><span class="muted">SECURE YOUR SLOT</span><h2>'+(own?"Registration confirmed":canJoin?"Join this event":"Registration unavailable")+'</h2>';
@@ -67,6 +66,7 @@
     const matchPicker=$("reportMatch"),winnerPicker=$("claimedWinner");
     const syncWinnerOptions=()=>{const m=matches.find(x=>x.id===matchPicker?.value);const opts=[];if(m?.participant_a_registration_id)opts.push({id:m.participant_a_registration_id,label:m.participant_a_label||"Participant A"});if(m?.participant_b_registration_id)opts.push({id:m.participant_b_registration_id,label:m.participant_b_label||"Participant B"});if(winnerPicker)winnerPicker.innerHTML='<option value="">Choose the winner</option>'+opts.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.label)+'</option>').join("");};
     matchPicker?.addEventListener("change",syncWinnerOptions);
+    document.querySelectorAll("[data-team-invite]").forEach(b=>b.addEventListener("click",async()=>{const r=await db.from("tournament_team_members").update({status:b.dataset.teamInvite==="accept"?"accepted":"declined"}).eq("id",b.dataset.invite);if(r.error)alert(r.error.message);else location.reload();}));
     $("tournamentRegisterForm")?.addEventListener("submit",e=>register(e,t,user));
     $("cancelRegistration")?.addEventListener("click",async()=>{if(!confirm("Cancel your registration?"))return;const r=await db.from("tournament_registrations").update({status:"cancelled"}).eq("id",own.id);if(r.error)alert(r.error.message);else location.reload();});
     $("matchReportForm")?.addEventListener("submit",reportResult);
@@ -84,7 +84,7 @@
         if(names.length!==Number(t.team_size)-1)throw new Error("Your captain entry is saved. Enter exactly "+(Number(t.team_size)-1)+" teammate usernames, then ask the organizer to complete the team roster.");
         const p=await db.from("profiles").select("id,username").in("username",names);
         if(p.error)throw p.error;if((p.data||[]).length!==names.length)throw new Error("One or more teammate usernames were not found. Your captain entry is saved; ask the organizer for help.");
-        const m=await db.from("tournament_team_members").insert(p.data.map(x=>({registration_id:r.data.id,user_id:x.id,in_game_name:x.username,in_game_id:""})));
+        const m=await db.from("tournament_team_members").insert(p.data.map(x=>({registration_id:r.data.id,user_id:x.id,in_game_name:x.username,in_game_id:"",status:"invited"})));
         if(m.error)throw m.error;
       }
       msg("registerMessage","Registration successful! Your entry is saved.","tourney-success");setTimeout(()=>location.reload(),1000);

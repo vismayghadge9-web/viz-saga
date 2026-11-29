@@ -23,6 +23,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     style: document.getElementById("playerStyle")
   };
 
+  const avatarInput = document.getElementById("avatarUpload");
+  const avatarOptions = document.getElementById("avatarOptions");
+  let selectedAvatar = "";
+  let pendingAvatarFile = null;
+
+  function paintAvatar(element, value, fallback = "🎮") {
+    if (!element) return;
+    element.replaceChildren();
+    if (value && /^https:\/\//i.test(value)) {
+      const img = document.createElement("img");
+      img.src = value;
+      img.alt = "Gamer avatar";
+      element.appendChild(img);
+    } else {
+      element.textContent = value && value.startsWith("preset:") ? value.slice(7) : fallback;
+    }
+  }
+
   function showMessage(text) {
     message.textContent = text;
   }
@@ -37,8 +55,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("displayBio").textContent =
       p.bio || "No bio added yet.";
 
-    document.getElementById("profileAvatar").textContent =
-      (p.display_name || "V")[0].toUpperCase();
+    paintAvatar(document.getElementById("profileAvatar"), p.avatar_url, (p.display_name || "V")[0].toUpperCase());
 
     document.getElementById("infoUsername").textContent =
       "@" + (p.username || "gamer");
@@ -85,7 +102,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const { data: profile, error: profileError } =
     await profileDB
       .from("profiles")
-      .select("username, display_name, bio, favorite_game, platform, gaming_style, xp")
+      .select("username, display_name, bio, favorite_game, platform, gaming_style, xp, avatar_url")
       .eq("id", user.id)
       .single();
 
@@ -105,7 +122,42 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   fillForm();
+  selectedAvatar = profile.avatar_url || "";
   displayProfile(profile);
+
+  if (avatarOptions) {
+    avatarOptions.querySelectorAll("[data-avatar]").forEach(button => {
+      button.classList.toggle("selected", selectedAvatar === "preset:" + button.dataset.avatar);
+      button.addEventListener("click", () => {
+        selectedAvatar = "preset:" + button.dataset.avatar;
+        pendingAvatarFile = null;
+        if (avatarInput) avatarInput.value = "";
+        avatarOptions.querySelectorAll("[data-avatar]").forEach(option =>
+          option.classList.toggle("selected", option === button)
+        );
+        paintAvatar(document.getElementById("profileAvatar"), selectedAvatar);
+        showMessage("Avatar selected. Save your profile to apply it.");
+      });
+    });
+  }
+
+  if (avatarInput) {
+    avatarInput.addEventListener("change", () => {
+      const file = avatarInput.files && avatarInput.files[0];
+      if (!file) return;
+      const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+      if (!allowed.includes(file.type) || file.size > 2 * 1024 * 1024) {
+        avatarInput.value = "";
+        showMessage("Choose a PNG, JPG, WEBP or GIF image smaller than 2 MB.");
+        return;
+      }
+      pendingAvatarFile = file;
+      selectedAvatar = "";
+      avatarOptions?.querySelectorAll("[data-avatar]").forEach(option => option.classList.remove("selected"));
+      paintAvatar(document.getElementById("profileAvatar"), URL.createObjectURL(file));
+      showMessage("Picture ready. Save your profile to upload it.");
+    });
+  }
   showMessage("");
 
   form.addEventListener("submit", async (event) => {
@@ -124,6 +176,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveButton.disabled = true;
     saveButton.textContent = "SAVING...";
 
+    let avatarUrl = selectedAvatar || profile.avatar_url || "";
+    if (pendingAvatarFile) {
+      const extension = pendingAvatarFile.type === "image/jpeg" ? "jpg" : pendingAvatarFile.type.split("/")[1];
+      const filePath = user.id + "/avatar." + extension;
+      const { error: uploadError } = await profileDB.storage.from("avatars").upload(filePath, pendingAvatarFile, {
+        cacheControl: "3600", contentType: pendingAvatarFile.type, upsert: true
+      });
+      if (uploadError) {
+        showMessage("Avatar upload failed: " + uploadError.message);
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Profile";
+        return;
+      }
+      const { data: publicUrl } = profileDB.storage.from("avatars").getPublicUrl(filePath);
+      avatarUrl = publicUrl.publicUrl + "?v=" + Date.now();
+    }
+
     const updates = {
       display_name: fields.name.value.trim(),
       username: username,
@@ -131,6 +200,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       favorite_game: fields.game.value,
       platform: fields.platform.value,
       gaming_style: fields.style.value,
+      avatar_url: avatarUrl,
       updated_at: new Date().toISOString()
     };
 
@@ -138,7 +208,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       .from("profiles")
       .update(updates)
       .eq("id", user.id)
-      .select("username, display_name, bio, favorite_game, platform, gaming_style, xp")
+      .select("username, display_name, bio, favorite_game, platform, gaming_style, xp, avatar_url")
       .single();
 
     if (error) {

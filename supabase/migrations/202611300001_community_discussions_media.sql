@@ -144,3 +144,38 @@ drop policy if exists "Community media owners and approved posts can read media"
 create policy "Community media owners and approved posts can read media" on storage.objects for select to public using(bucket_id='community-media' and ((storage.foldername(name))[1]=(select auth.uid())::text or exists(select 1 from public.community_post_media m join public.community_posts p on p.id=m.post_id where m.object_path=name and p.status='approved') or (select private.is_tournament_admin())));
 drop policy if exists "Users delete own pending community media" on storage.objects;
 create policy "Users delete own pending community media" on storage.objects for delete to authenticated using(bucket_id='community-media' and (storage.foldername(name))[1]=(select auth.uid())::text and not exists(select 1 from public.community_post_media m where m.object_path=name and exists(select 1 from public.community_posts p where p.id=m.post_id and p.status='approved')));
+
+-- Tighten media ownership, per-kind file sizes, and attachment count.
+alter table public.community_post_media
+  drop constraint if exists community_post_media_size_by_kind;
+alter table public.community_post_media
+  add constraint community_post_media_size_by_kind check (
+    (media_kind='image' and file_size<=8388608) or
+    (media_kind='video' and file_size<=31457280)
+  );
+drop policy if exists "Users upload media to own community folder" on storage.objects;
+create policy "Users upload media to own community folder" on storage.objects
+for insert to authenticated with check (
+  bucket_id='community-media'
+  and (storage.foldername(name))[1]=(select auth.uid())::text
+  and exists (
+    select 1 from public.community_posts p
+    where p.id::text=(storage.foldername(name))[2]
+      and p.author_id=(select auth.uid())
+      and p.status='pending'
+  )
+  and storage.extension(name) in ('jpg','jpeg','png','webp','gif','mp4','webm')
+  and (metadata->>'size') ~ '^[0-9]+$'
+  and (
+    ((metadata->>'mimetype') in ('image/jpeg','image/png','image/webp','image/gif') and (metadata->>'size')::bigint<=8388608)
+    or
+    ((metadata->>'mimetype') in ('video/mp4','video/webm') and (metadata->>'size')::bigint<=31457280)
+  )
+);
+drop policy if exists "Authors attach media to own pending posts" on public.community_post_media;
+create policy "Authors attach media to own pending posts" on public.community_post_media
+for insert to authenticated with check (
+  uploader_id=(select auth.uid())
+  and exists (select 1 from public.community_posts p where p.id=post_id and p.author_id=(select auth.uid()) and p.status='pending')
+  and (select count(*) from public.community_post_media existing where existing.post_id=community_post_media.post_id)<5
+);

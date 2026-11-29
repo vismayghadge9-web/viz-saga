@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://viz-saga.vercel.app/</loc></url>
   <url><loc>https://viz-saga.vercel.app/games.html</loc></url>
+  <url><loc>https://viz-saga.vercel.app/crossplay.html</loc></url>
   <url><loc>https://viz-saga.vercel.app/studios.html</loc></url>
   <url><loc>https://viz-saga.vercel.app/game.html?slug=grand-theft-auto-v</loc></url>
   <url><loc>https://viz-saga.vercel.app/game.html?slug=red-dead-redemption-2</loc></url>

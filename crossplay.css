@@ -1,0 +1,31 @@
+.crossplay-page{display:block;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#28204b66,transparent 45%),#090b16;color:#f5f3ff}
+.crossplay-topbar{max-width:1240px;margin:auto;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid #293149}
+.crossplay-topbar .logo{font-size:24px;font-weight:900;letter-spacing:2px;color:#fff;text-decoration:none}.crossplay-topbar .logo span{color:#a982ff}
+.crossplay-topbar nav{display:flex;gap:22px;flex-wrap:wrap}.crossplay-topbar nav a{color:#c4c1d5;text-decoration:none;font-size:13px}.crossplay-topbar nav a:hover{color:#fff}
+.crossplay-main{max-width:1120px;margin:auto;padding:35px 24px 48px}
+.crossplay-hero{padding:48px 38px 34px;border:1px solid #38345e;border-radius:24px;background:radial-gradient(circle at 85% 18%,#7545b444,transparent 30%),linear-gradient(125deg,#17142b,#111b35);overflow:hidden}
+.crossplay-eyebrow{color:#b99aff;font-size:10px;letter-spacing:2px;font-weight:900}
+.crossplay-hero h1{font-size:clamp(42px,8vw,76px);line-height:.98;letter-spacing:-2px;margin:16px 0}.crossplay-hero h1 span{color:#a98aff}
+.crossplay-hero>p{max-width:670px;color:#c1bfd0;line-height:1.8;font-size:15px}
+.crossplay-platform-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}.crossplay-platform-strip span,.crossplay-platform-chips span{padding:7px 10px;border:1px solid #ffffff24;border-radius:30px;background:#ffffff09;color:#d7d1e8;font-size:9px;font-weight:800;letter-spacing:.7px}
+.crossplay-tool,.crossplay-method{margin-top:22px;padding:27px;border:1px solid #2e304a;border-radius:18px;background:#111522}
+.crossplay-section-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}.crossplay-section-heading h2,.crossplay-method h2{font-size:24px;margin:6px 0 0}
+.crossplay-live-label{font-size:9px;letter-spacing:1px;color:#9fa9bd;font-weight:800;white-space:nowrap}.crossplay-live-label i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#58d6a0;margin-right:7px}
+.crossplay-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.crossplay-field{display:grid;gap:8px;color:#c9c6d8;font-size:12px;font-weight:700}.crossplay-field select{width:100%;min-width:0;padding:13px 12px;border-radius:10px;border:1px solid #3a3d58;background:#0b1020;color:#f5f3ff}
+.crossplay-game-field{grid-column:span 3}
+.crossplay-check-btn{width:100%;margin-top:18px;padding:15px 18px;border:0;border-radius:10px;background:linear-gradient(100deg,#7746d5,#3d70d9);color:white;font-size:11px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.crossplay-check-btn:hover{filter:brightness(1.12)}
+.crossplay-result{display:flex;align-items:flex-start;gap:15px;margin-top:18px;padding:18px;border:1px solid #3d4660;border-radius:13px;background:#171d30}
+.crossplay-result-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:50%;background:#33314c;color:#fff;font-size:20px;font-weight:900}
+.crossplay-result.is-yes{border-color:#286c5a;background:#10261f}.crossplay-result.is-yes .crossplay-result-icon{background:#1e765c}
+.crossplay-result.is-no{border-color:#7a3d4a;background:#2b151d}.crossplay-result.is-no .crossplay-result-icon{background:#a43e55}
+.crossplay-result-copy{min-width:0}.crossplay-result-copy strong{font-size:14px}.crossplay-result-copy p{margin:7px 0 10px;color:#c4c5d2;font-size:12px;line-height:1.75}
+.crossplay-source{display:inline-block;color:#bba4ff;font-size:11px;font-weight:800;text-decoration:none}.crossplay-source:hover{text-decoration:underline}
+.crossplay-disclaimer{margin:14px 0 0;color:#9299ae;font-size:10px;line-height:1.7}
+.crossplay-library{margin-top:40px}.crossplay-game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.crossplay-game-card{padding:18px;border:1px solid #2c3049;border-radius:14px;background:linear-gradient(145deg,#151a2b,#101522);min-width:0}
+.crossplay-card-kicker{font-size:8px;letter-spacing:1.5px;color:#9c85d6;font-weight:900}.crossplay-game-card h3{font-size:16px;margin:8px 0}.crossplay-game-card p{min-height:42px;color:#aeb4c7;font-size:11px;line-height:1.7}
+.crossplay-platform-chips{display:flex;gap:6px;flex-wrap:wrap;margin:13px 0}.crossplay-platform-chips span{font-size:8px;padding:5px 7px}
+.crossplay-method p{color:#b5bbcd;font-size:12px;line-height:1.8;margin:12px 0}.crossplay-method #crossplayUpdated{color:#8e97ae;font-size:10px}
+@media(max-width:680px){.crossplay-topbar{padding:15px 16px;align-items:flex-start;flex-direction:column}.crossplay-topbar nav{gap:15px}.crossplay-main{padding:18px 13px 32px}.crossplay-hero{padding:30px 21px 24px;border-radius:17px}.crossplay-hero h1{font-size:clamp(40px,12vw,58px)}.crossplay-tool,.crossplay-method{padding:18px}.crossplay-form-grid{grid-template-columns:1fr 1fr}.crossplay-game-field{grid-column:span 2}.crossplay-game-grid{grid-template-columns:1fr}.crossplay-section-heading{align-items:flex-start;flex-direction:column}.crossplay-game-card p{min-height:0}}

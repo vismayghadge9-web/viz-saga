@@ -105,13 +105,17 @@
   async function loadFeed(){
     const feed=$("communityFeed");feed.replaceChildren(el("div","community-empty","Loading discussions..."));
     const selected=gameCommunities.find(g=>g.slug===activeGameSlug);
-    $("communityFeedTitle").textContent=(selected?selected.name+" · ":"")+(feedSort==="trending"?"Trending discussions":feedSort==="for-you"?"Picked for you":"Latest discussions");
-    const {data:posts,error}=await db.from("community_posts")
+    $("communityFeedTitle").textContent=(selected?selected.name+" · ":"")+(feedSort==="trending"?"Trending discussions":feedSort==="for-you"?"Picked for you":feedSort==="following"?"Following":"Latest discussions");
+    if(feedSort==="following" && !user){feed.replaceChildren(el("div","community-empty","Sign in with your VIZ ID to see posts from creators you follow."));return;}
+    if(feedSort==="following" && !followedAuthorIds.size){feed.replaceChildren(el("div","community-empty","You are not following any creators yet. Visit the Player Directory, find gamers you enjoy, and follow them to build this feed."));return;}
+    let postsQuery=db.from("community_posts")
       .select("id,author_id,body,game_tag,game_slug,created_at,community_post_media(id,object_path,mime_type,media_kind)")
-      .eq("status","approved").order("created_at",{ascending:false}).limit(60);
+      .eq("status","approved");
+    if(feedSort==="following") postsQuery=postsQuery.in("author_id",[...followedAuthorIds]);
+    const {data:posts,error}=await postsQuery.order("created_at",{ascending:false}).limit(60);
     if(error){feed.replaceChildren(el("div","community-empty","Could not load discussions: "+error.message));return;}
     const scopedPosts=(posts||[]).filter(p=>!activeGameSlug||p.game_slug===activeGameSlug);
-    if(!scopedPosts.length){feed.replaceChildren(el("div","community-empty","No public discussions yet. Be the first to start a conversation — your post will appear after moderation review."));return;}
+    if(!scopedPosts.length){const emptyMessage=feedSort==="following"?"No approved posts from the creators you follow"+(selected?" in "+selected.name:"")+" yet. Check back after they share something.":"No public discussions yet. Be the first to start a conversation — your post will appear after moderation review.";feed.replaceChildren(el("div","community-empty",emptyMessage));return;}
     const postIds=scopedPosts.map(p=>p.id), authorIds=scopedPosts.map(p=>p.author_id);
     const [profiles,commentsResult,reactionsResult,ownResult]=await Promise.all([
       getProfiles(authorIds),
@@ -240,6 +244,8 @@ async function reportComment(commentId){
   });
   const forYouTab=document.querySelector('[data-feed-sort="for-you"]');
   if(forYouTab && !user){forYouTab.title="Sign in to personalise your feed";}
+  const followingTab=document.querySelector('[data-feed-sort="following"]');
+  if(followingTab && !user){followingTab.title="Sign in to see creators you follow";}
   $("communityRefresh").addEventListener("click",loadFeed);
   bindFeedSort();
   (async()=>{try{await loadIdentity();await loadGameCommunities();await loadFeed();}catch(error){status(error.message||"Community could not be initialised.");}})();

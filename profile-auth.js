@@ -135,8 +135,8 @@
       }
       visible.forEach(entry=>{
         const game=entry.games||{},card=makeNode("article","library-game-card");
-        const art=makeNode("div","library-game-art",((game.title||"VG").split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()));
-        if(/^https:\\/\\//i.test(game.cover_image_url||"")){
+        const art=makeNode("div","library-game-art",((game.title||"VG").split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()));
+        const coverURL=(()=>{try{const parsed=new URL(game.cover_image_url);return parsed.protocol==="https:"?parsed.href:"";}catch{return "";}})();if(coverURL){
           const image=makeNode("img");image.src=game.cover_image_url;image.alt=(game.title||"Game")+" cover";image.loading="lazy";image.addEventListener("error",()=>image.remove());art.replaceChildren(image);
         }
         const info=makeNode("div","library-game-info");
@@ -332,7 +332,7 @@
         pendingAvatarFile = null;
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = "";
-        displayProfile(profile);
+        renderAchievements(libraryEntries);
         editPanel.classList.remove("open");
         say("Profile saved successfully!");
       } catch (error) {

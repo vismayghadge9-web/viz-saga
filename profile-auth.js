@@ -69,6 +69,8 @@
       const xp = Math.max(0, Number(p.xp) || 0);
       const level = Math.floor(xp / 100) + 1;
       const progress = xp % 100;
+      const rank = level >= 20 ? "Legend" : level >= 12 ? "Champion" : level >= 8 ? "Elite" : level >= 5 ? "Veteran" : level >= 3 ? "Explorer" : level >= 2 ? "Scout" : "Rookie";
+      safeText("xpRankTitle", rank);
       safeText("xpNumber", xp);
       safeText("levelNumber", level);
       safeText("xpLevel", level);
@@ -86,6 +88,38 @@
       fields.platform.value = profile.platform || "";
       fields.style.value = profile.gaming_style || "";
     }
+
+    async function loadNotifications() {
+      const list=$("notificationList"),count=$("notificationCount");
+      if(!list)return;
+      const {data:items,error}=await db.from("user_notifications")
+        .select("id,notification_type,title,body,target_url,read_at,created_at")
+        .order("created_at",{ascending:false}).limit(30);
+      if(error){list.replaceChildren(makeNode("p","library-empty","Notifications are temporarily unavailable."));return;}
+      const rows=items||[],unread=rows.filter(item=>!item.read_at).length;
+      if(count)count.textContent=unread+" unread";
+      list.replaceChildren();
+      if(!rows.length){list.append(makeNode("p","library-empty","You're all caught up. New follows and community updates will appear here."));return;}
+      rows.forEach(item=>{
+        const row=makeNode("a","notification-item"+(item.read_at?"":" is-unread"));
+        row.href=item.target_url||"profile.html";
+        const copy=makeNode("span","notification-copy");
+        copy.append(makeNode("strong","",item.title),makeNode("span","",item.body||""),makeNode("small","",new Date(item.created_at).toLocaleString()));
+        row.append(makeNode("span","notification-dot",item.read_at?"":"●"),copy);
+        row.addEventListener("click",async()=>{
+          if(item.read_at)return;
+          await db.from("user_notifications").update({read_at:new Date().toISOString()}).eq("id",item.id);
+        });
+        list.append(row);
+      });
+    }
+    $("markAllNotificationsRead")?.addEventListener("click",async event=>{
+      const button=event.currentTarget;button.disabled=true;
+      const {error}=await db.from("user_notifications").update({read_at:new Date().toISOString()}).is("read_at",null);
+      button.disabled=false;
+      if(error){say("Could not mark notifications as read.");return;}
+      await loadNotifications();
+    });
 
     const librarySay = value => { const target=$("libraryMessage"); if(target)target.textContent=value; };
     const libraryStatusLabels = {wishlist:"Wishlist",playing:"Currently playing",completed:"Completed",dropped:"Dropped"};
@@ -234,6 +268,7 @@
       selectedAvatar = profile.avatar_url || "";
       displayProfile(profile);
       await loadLibrary();
+      await loadNotifications();
       say("");
     } catch (error) {
       say("Could not load your profile: " + (error.message || "Please refresh and try again."));

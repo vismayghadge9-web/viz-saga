@@ -7,10 +7,10 @@
   const config = window.VIZ_AD_CONFIG || {};
   const publisherId = String(config.publisherId || "").trim();
   const slots = config.slots || {};
-  if (config.enabled !== true || !/^ca-pub-\\d{16}$/.test(publisherId)) return;
+  if (config.enabled !== true || !/^ca-pub-\d{16}$/.test(publisherId)) return;
 
   const placements = Array.from(document.querySelectorAll("[data-viz-ad-slot]"))
-    .filter((element) => /^\\d{8,20}$/.test(String(slots[element.dataset.vizAdSlot] || "")));
+    .filter((element) => /^\d{8,20}$/.test(String(slots[element.dataset.vizAdSlot] || "")));
 
   if (!placements.length) return;
 

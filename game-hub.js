@@ -19,11 +19,55 @@
   const initials = value => String(value || "VS").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
 
   async function loadGames() {
-    const {data,error}=await db.from("games").select("*,game_studios(name,slug)").order("featured",{ascending:false}).order("title");
+    const {data,error}=await db.from("games").select("*,game_studios(name,slug,country)").order("featured",{ascending:false}).order("title");
     if(error)throw error;
     const {data:ratings}=await db.from("game_rating_summary").select("*");
     const map=new Map((ratings||[]).map(item=>[item.game_id,item]));
     return (data||[]).map(game=>({...game,rating:map.get(game.id)}));
+  }
+  async function loadUpcomingGames() {
+    const {data,error}=await db.from("upcoming_games").select("*")
+      .order("release_date",{ascending:true,nullsFirst:false})
+      .order("featured",{ascending:false}).order("title");
+    if(error)throw error;
+    return data||[];
+  }
+  function renderUpcomingGames(games) {
+    const grid=$("#upcomingGrid");if(!grid)return;grid.replaceChildren();
+    games.forEach(game=>{
+      const card=el("article","upcoming-card");
+      const top=el("div","upcoming-card-top");
+      const status=game.status==="dated"?"DATE CONFIRMED":game.status==="window"?"RELEASE WINDOW":"ANNOUNCED";
+      top.append(el("span","upcoming-status "+(game.status||"announced"),status));
+      if(game.region_tag==="india")top.append(el("span","upcoming-origin","INDIAN GAME"));
+      card.append(top,el("h3","",game.title),el("p","upcoming-summary",game.summary));
+      const release=el("div","upcoming-release");
+      release.append(el("small","",game.release_date?"Release date":"Expected release"),el("strong","",game.release_date?dateLabel(game.release_date):(game.release_window||"Date not announced")));
+      card.append(release);
+      const meta=el("div","upcoming-meta");
+      if(game.developer)meta.append(el("span","",game.developer));
+      if(game.platforms?.length)meta.append(el("span","",game.platforms.join(" · ")));
+      card.append(meta);
+      const genres=el("div","upcoming-genres");
+      (game.genres||[]).slice(0,3).forEach(g=>genres.append(el("span","",g)));
+      if(genres.childElementCount)card.append(genres);
+      const target=safeUrl(game.store_url)||safeUrl(game.official_url);
+      if(target){const link=el("a","hub-card-link",safeUrl(game.store_url)?"Store / wishlist ↗":"Official website ↗");link.href=target;link.target="_blank";link.rel="noopener noreferrer";card.append(link);}
+      const source=safeUrl(game.source_url);
+      if(source){const verify=el("a","upcoming-source","Release information ↗");verify.href=source;verify.target="_blank";verify.rel="noopener noreferrer";card.append(verify);}
+      grid.append(card);
+    });
+    const count=$("#upcomingCount");if(count)count.textContent=games.length+" listed";
+    const empty=$("#upcomingEmpty");if(empty)empty.hidden=games.length!==0;
+  }
+  async function renderUpcomingSection() {
+    const grid=$("#upcomingGrid");if(!grid)return;
+    try{renderUpcomingGames(await loadUpcomingGames());}
+    catch(error){
+      grid.replaceChildren(el("p","hub-muted-copy","The release calendar will appear here once its curated release data is installed."));
+      const count=$("#upcomingCount");if(count)count.textContent="Preparing";
+      console.warn("VIZ SAGA upcoming releases:",error);
+    }
   }
   let allGames=[],activeFilter="all";
   function renderGames(games) {
@@ -53,10 +97,14 @@
     const filtered=allGames.filter(game=>{
       const studio=game.game_studios?.name||"";
       const haystack=[game.title,game.short_description,studio,game.publisher,...(game.genres||[]),...(game.platforms||[])].join(" ").toLowerCase();
-      const genreMatch=activeFilter==="all"||(game.genres||[]).some(g=>g.toLowerCase().includes(activeFilter))||
+      const genres=(game.genres||[]).map(g=>g.toLowerCase());
+      const genreMatch=activeFilter==="all"||
+        (activeFilter==="indian"&&(genres.some(g=>g.includes("indian"))||game.game_studios?.country?.toLowerCase()==="india"))||
+        (activeFilter==="indie"&&genres.some(g=>g.includes("indie")))||
+        genres.some(g=>g.includes(activeFilter))||
         (activeFilter==="pc"&&(game.platforms||[]).some(p=>p.toLowerCase()==="pc"))||
         (activeFilter==="mobile"&&(game.platforms||[]).some(p=>["android","ios"].includes(p.toLowerCase())))||
-        (activeFilter==="shooter"&&(game.genres||[]).some(g=>g.toLowerCase().includes("shooter")));
+        (activeFilter==="shooter"&&genres.some(g=>g.includes("shooter")));
       return haystack.includes(term)&&genreMatch;
     });
     renderGames(filtered);
@@ -172,6 +220,7 @@
       const page=document.body.dataset.page;
       if(page==="games"){
         allGames=await loadGames();renderGames(allGames);
+        await renderUpcomingSection();
         $("#gameSearch")?.addEventListener("input",applyGameFilters);
         document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
           activeFilter=button.dataset.filter;document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b===button));applyGameFilters();

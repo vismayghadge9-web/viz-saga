@@ -106,9 +106,11 @@
         const copy=makeNode("span","notification-copy");
         copy.append(makeNode("strong","",item.title),makeNode("span","",item.body||""),makeNode("small","",new Date(item.created_at).toLocaleString()));
         row.append(makeNode("span","notification-dot",item.read_at?"":"●"),copy);
-        row.addEventListener("click",async()=>{
+        row.addEventListener("click",async event=>{
           if(item.read_at)return;
+          event.preventDefault();
           await db.from("user_notifications").update({read_at:new Date().toISOString()}).eq("id",item.id);
+          location.href=row.href;
         });
         list.append(row);
       });

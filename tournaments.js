@@ -19,7 +19,7 @@
     const q=await db.from("tournaments").select("*").neq("status","draft").order("starts_at",{ascending:true,nullsFirst:false});
     if(q.error){grid.innerHTML=empty("Tournaments are temporarily unavailable.");return;}
     const rows=q.data||[];
-    await loadTeamInvitations();
+    await Promise.all([loadTeamInvitations(),loadTournamentStandings()]);
     const gameRows=rows;
     if($("statUpcoming"))$("statUpcoming").textContent=rows.filter(x=>["published","registration_closed"].includes(x.status)).length;
     if($("statPlayers"))$("statPlayers").textContent=rows.reduce((sum,x)=>sum+Number(x.registered_count||0),0);
@@ -31,6 +31,31 @@
     };
     document.querySelectorAll("[data-status]").forEach(b=>b.addEventListener("click",()=>{active=b.dataset.status;document.querySelectorAll("[data-status]").forEach(x=>x.classList.toggle("active",x===b));render();}));
     render();
+  }
+
+  async function loadTournamentStandings(){
+    const root=$("tournamentLeaderboard");if(!root)return;
+    const q=await db.from("tournament_points").select("user_id,points,award_reason,created_at").order("created_at",{ascending:false}).limit(1000);
+    if(q.error){root.innerHTML=empty("Tournament standings are temporarily unavailable.");return;}
+    const totals=new Map();
+    (q.data||[]).forEach(row=>{
+      const current=totals.get(row.user_id)||{points:0,wins:0,runnerUps:0};
+      current.points+=Number(row.points||0);
+      if(row.award_reason==="champion")current.wins+=1;
+      if(row.award_reason==="runner_up")current.runnerUps+=1;
+      totals.set(row.user_id,current);
+    });
+    const leaders=[...totals.entries()].sort((a,b)=>b[1].points-a[1].points||b[1].wins-a[1].wins).slice(0,10);
+    if(!leaders.length){root.innerHTML=empty("No tournament champions yet. The first event will start the leaderboard.");return;}
+    const ids=leaders.map(([id])=>id);
+    const profiles=await db.from("profiles").select("id,username,display_name,avatar_url").in("id",ids);
+    if(profiles.error){root.innerHTML=empty("Player standings could not be loaded.");return;}
+    const byId=new Map((profiles.data||[]).map(p=>[p.id,p]));
+    root.innerHTML=leaders.map(([id,score],index)=>{
+      const p=byId.get(id);if(!p)return "";
+      const label=p.display_name||p.username||"VIZ SAGA player";
+      return '<article class="admin-row tournament-rank-row"><div class="tournament-rank-player"><span class="tournament-rank-number">#'+(index+1)+'</span><div><strong>'+esc(label)+'</strong><small>@'+esc(p.username||"player")+' · '+score.wins+' champion '+(score.wins===1?"finish":"finishes")+' · '+score.runnerUps+' runner-up</small></div></div><strong class="tournament-rank-points">'+score.points+' PTS</strong></article>';
+    }).join("")||empty("No ranked players yet.");
   }
 
   async function loadTeamInvitations(){

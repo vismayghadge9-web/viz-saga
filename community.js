@@ -7,7 +7,7 @@
   const MAX_FILES = 5, MAX_IMAGE = 8 * 1024 * 1024, MAX_VIDEO = 30 * 1024 * 1024;
   const MIME_EXT = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm"};
   const REACTIONS = [["like","👍"],["gg","🎮"],["fire","🔥"],["laugh","😂"]];
-  let user = null, selectedFiles = [], gameCommunities = [], activeGameSlug = null, feedSort = 'latest';
+  let user = null, selectedFiles = [], gameCommunities = [], activeGameSlug = null, feedSort = "latest", favoriteGame = "", followedAuthorIds = new Set();
   const el = (tag, cls, value) => { const n=document.createElement(tag); if(cls)n.className=cls; if(value!==undefined)n.textContent=value; return n; };
   const initials = value => String(value||"VS").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
   const safeUrl = value => { try { const u=new URL(value); return u.protocol==="https:"?u.href:""; } catch { return ""; } };
@@ -43,6 +43,12 @@
     const {data:{session}}=await db.auth.getSession();user=session?.user||null;
     const form=$("communityPostForm");
     if(!user){const note=el("p","community-status","Log in with your VIZ ID to publish a discussion, comment or share media.");form.querySelector("textarea").disabled=true;form.querySelectorAll("input,button,label").forEach(n=>{n.disabled=true;});form.append(note);return;}
+    const [profileResult, followsResult] = await Promise.all([
+      db.from("profiles").select("favorite_game").eq("id",user.id).maybeSingle(),
+      db.from("user_follows").select("following_id").eq("follower_id",user.id)
+    ]);
+    favoriteGame = String(profileResult.data?.favorite_game || "").trim().toLowerCase();
+    followedAuthorIds = new Set((followsResult.data || []).map(row => row.following_id).filter(Boolean));
   }
   async function getProfiles(ids){
     const unique=[...new Set(ids.filter(Boolean))];if(!unique.length)return new Map();
@@ -99,7 +105,7 @@
   async function loadFeed(){
     const feed=$("communityFeed");feed.replaceChildren(el("div","community-empty","Loading discussions..."));
     const selected=gameCommunities.find(g=>g.slug===activeGameSlug);
-    $("communityFeedTitle").textContent=(selected?selected.name+" · ":"")+(feedSort==="trending"?"Trending discussions":"Latest discussions");
+    $("communityFeedTitle").textContent=(selected?selected.name+" · ":"")+(feedSort==="trending"?"Trending discussions":feedSort==="for-you"?"Picked for you":"Latest discussions");
     const {data:posts,error}=await db.from("community_posts")
       .select("id,author_id,body,game_tag,game_slug,created_at,community_post_media(id,object_path,mime_type,media_kind)")
       .eq("status","approved").order("created_at",{ascending:false}).limit(60);
@@ -126,6 +132,21 @@
         const score=p=>(reactionCounts.get(p.id)||0)+(commentCounts.get(p.id)||0)*2;
         return score(b)-score(a)||new Date(b.created_at)-new Date(a.created_at);
       });
+    } else if(feedSort==="for-you" && user){
+      const now=Date.now();
+      const normalize=value=>String(value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"");
+      const preferred=normalize(favoriteGame);
+      const score=post=>{
+        const ageHours=Math.max(0,(now-new Date(post.created_at).getTime())/3600000);
+        const recency=Math.max(0,48-ageHours)/12;
+        const game=gameCommunities.find(item=>item.slug===post.game_slug);
+        const tag=normalize(game?.name||post.game_tag||post.game_slug);
+        const gameAffinity=preferred && tag && (tag.includes(preferred)||preferred.includes(tag)) ? 12 : 0;
+        const creatorAffinity=followedAuthorIds.has(post.author_id) ? 9 : 0;
+        const engagement=Math.min(8,(reactionCounts.get(post.id)||0)*0.5+(commentCounts.get(post.id)||0));
+        return gameAffinity+creatorAffinity+recency+engagement;
+      };
+      displayPosts.sort((a,b)=>score(b)-score(a)||new Date(b.created_at)-new Date(a.created_at));
     } else displayPosts.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
 
     const counts=new Map((reactionsResult.data||[]).map(r=>[r.post_id+":"+r.reaction,Number(r.total)]));
@@ -209,6 +230,8 @@ async function reportComment(commentId){
       status("Post could not be submitted: "+(error.message||"Please try again."));
     }finally{button.disabled=false;button.textContent="SUBMIT POST ↗";}
   });
+  const forYouTab=document.querySelector('[data-feed-sort="for-you"]');
+  if(forYouTab && !user){forYouTab.title="Sign in to personalise your feed";}
   $("communityRefresh").addEventListener("click",loadFeed);
   bindFeedSort();
   (async()=>{try{await loadIdentity();await loadGameCommunities();await loadFeed();}catch(error){status(error.message||"Community could not be initialised.");}})();

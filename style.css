@@ -1208,3 +1208,61 @@ button:disabled{opacity:.6;cursor:not-allowed}
   .section-heading{align-items:flex-end}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* VIZ SAGA GAME & STUDIO HUB */
+.gamehub-main{max-width:1500px}
+.hub-loading{padding:30px;color:var(--muted)}
+.hub-game-card,.hub-studio-card{background:linear-gradient(155deg,#15152a,#10101e);border:1px solid #292741;border-radius:17px;overflow:hidden;min-width:0;transition:transform .2s,border-color .2s}
+.hub-game-card:hover,.hub-studio-card:hover{transform:translateY(-4px);border-color:#7651c7}
+.hub-game-art{height:160px;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle at 70% 30%,#6840a7 0,transparent 35%),linear-gradient(130deg,#202b54,#171326 65%,#39204c);font-size:44px;font-weight:900;letter-spacing:3px;color:#fff}
+.hub-game-card:nth-child(3n+2) .hub-game-art{background:radial-gradient(circle at 25% 25%,#287e91 0,transparent 36%),linear-gradient(130deg,#152d42,#172035 65%,#3c2558)}
+.hub-game-card:nth-child(3n) .hub-game-art{background:radial-gradient(circle at 70% 25%,#9b6b2d 0,transparent 34%),linear-gradient(130deg,#352b24,#171b29 70%,#4b2c38)}
+.hub-game-tag{position:absolute;bottom:12px;left:13px;padding:6px 9px;border-radius:20px;background:#080812bb;border:1px solid #ffffff22;font-size:9px;letter-spacing:1px;font-weight:700}
+.hub-game-body,.hub-studio-body{padding:17px}
+.hub-game-body h3,.hub-studio-body h3{font-size:16px;line-height:1.35;margin-bottom:8px}
+.hub-game-desc,.hub-studio-body>p{color:var(--muted);font-size:12px;line-height:1.6;min-height:42px}
+.hub-game-meta{display:grid;gap:5px;margin:14px 0 10px;color:#b7b4cc;font-size:10px}
+.hub-game-meta span:first-child{color:#c7b5ff;font-weight:700}
+.hub-card-reactions{color:#a9a2c6;font-size:11px;margin:12px 0}
+.hub-card-link{display:inline-flex;margin-top:8px;color:#bda2ff;font-size:12px;font-weight:800}
+.hub-studio-promo{margin-top:42px;padding:28px;border:1px solid #34345b;border-radius:18px;background:linear-gradient(110deg,#17112c,#172d53);display:flex;justify-content:space-between;align-items:center;gap:22px}
+.hub-studio-promo h2{margin:10px 0}
+.hub-studio-promo p{color:var(--muted);line-height:1.6}
+.hub-back{display:inline-block;margin:10px 0 24px;color:#bda2ff;font-size:13px;font-weight:700}
+.hub-detail-hero{padding:34px;border:1px solid #3d3560;border-radius:20px;background:radial-gradient(circle at 85% 20%,#6938a855,transparent 35%),linear-gradient(115deg,#17132b,#111b38);margin:14px 0 24px}
+.hub-detail-hero h1{font-size:clamp(28px,5vw,48px);line-height:1.1;margin:13px 0}
+.hub-detail-hero>p{max-width:850px;color:#c3bfd4;line-height:1.7;margin-bottom:15px}
+.hub-kicker{font-size:10px;letter-spacing:2px;color:#c2a4ff;font-weight:800}
+.hub-chip{display:inline-flex;padding:7px 10px;margin:5px 6px 0 0;border-radius:30px;background:#ffffff0d;border:1px solid #ffffff20;color:#d8d2ed;font-size:10px}
+.hub-detail-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.85fr);gap:20px;align-items:start}
+.hub-detail-main,.hub-detail-side{display:grid;gap:18px;min-width:0}
+.hub-panel{padding:23px;border:1px solid #292741;border-radius:16px;background:#111122}
+.hub-panel h2{font-size:20px;margin:8px 0 15px}
+.hub-long-copy{color:#c2bfd1;line-height:1.85;font-size:14px;white-space:pre-line}
+.hub-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hub-fact{padding:13px;border-radius:11px;background:#ffffff07;min-width:0}
+.hub-fact small{display:block;color:#9692aa;font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+.hub-fact strong{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.hub-official-link{display:inline-flex;margin:7px 0;padding:11px 14px;border:1px solid #6745a1;border-radius:9px;background:#251a40;color:#d4c0ff;font-size:12px;font-weight:800}
+.hub-source-note,.hub-muted-copy{color:#9c98b0;font-size:11px;line-height:1.7;margin-top:10px}
+.hub-rating-total{display:block;font-size:21px;color:#fff;margin:10px 0}
+.hub-reaction-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.hub-reaction{padding:11px 8px;border:1px solid #38334f;border-radius:10px;background:#17172b;color:#e8e4f4;font-size:11px;cursor:pointer;text-align:left}
+.hub-reaction:hover,.hub-reaction.selected{border-color:#a17aff;background:#2a2043}
+.hub-reaction:disabled{opacity:.6;cursor:wait}
+.hub-rating-message{color:#b9b3cd;font-size:11px;line-height:1.6}
+.hub-reaction-counts{display:grid;gap:8px;margin:12px 0}
+.hub-reaction-count{display:flex;justify-content:space-between;gap:12px;color:#c5c0d6;font-size:11px}
+.hub-studio-grid,.studio-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.hub-studio-mark{height:112px;display:grid;place-items:center;background:radial-gradient(circle at 70% 20%,#6d46ad,transparent 40%),linear-gradient(135deg,#202644,#151322);font-size:35px;font-weight:900;letter-spacing:2px}
+.hub-studio-meta,.hub-studio-people{display:block;color:#a69fbe;font-size:10px;line-height:1.6;margin-top:10px}
+.hub-people-grid{display:grid;gap:10px}
+.hub-person-card{padding:15px;border:1px solid #302c49;border-radius:12px;background:#ffffff05}
+.hub-person-card h3{font-size:14px;margin-bottom:5px}
+.hub-person-card small{color:#c0a8ff;font-size:10px}
+.hub-person-card p{color:#aaa6bb;font-size:11px;line-height:1.65;margin:8px 0}
+.hub-source-link{color:#bda2ff;font-size:10px;font-weight:700}
+.hub-studio-games{display:flex;flex-wrap:wrap;gap:9px}
+.hub-studio-game{padding:10px 12px;background:#1a1930;border:1px solid #373252;border-radius:9px;color:#d7cbff;font-size:11px}
+@media(max-width:950px){.hub-detail-layout{grid-template-columns:1fr}.studio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.hub-studio-promo{align-items:flex-start;flex-direction:column;padding:22px}.hub-game-art{height:125px;font-size:32px}.hub-game-body{padding:12px}.hub-game-body h3{font-size:13px}.hub-game-desc{font-size:10px}.studio-grid{grid-template-columns:1fr}.hub-detail-hero{padding:23px}.hub-panel{padding:17px}.hub-facts{grid-template-columns:1fr 1fr}.hub-reaction-grid{grid-template-columns:1fr 1fr}}

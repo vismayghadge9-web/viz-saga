@@ -34,7 +34,7 @@
         id: currentUser.id,
         username,
         display_name: String(metadata.display_name || "VIZ Gamer").trim().slice(0, 24) || "VIZ Gamer",
-        bio: "", favorite_game: "", platform: "", gaming_style: "", avatar_url: "", xp: 0
+        bio: "", favorite_game: "", platform: "", gaming_style: "", avatar_url: ""
       };
     };
 

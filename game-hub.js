@@ -36,8 +36,7 @@
     "Riot Games":{icon:"riotgames",domain:"riotgames.com"},
     "Rockstar Games":{icon:"rockstargames",domain:"rockstargames.com"},
     "SEGA":{icon:"sega",domain:"sega.com"},
-    "Ubisoft":{icon:"ubisoft",domain:"ubisoft.com"},
-    "Bandai Namco Studios":{icon:"bandainamcostudios",domain:"bandainamcostudios.com"}
+    "Ubisoft":{icon:"ubisoft",domain:"ubisoft.com"}
   };
   function companyIdentity(name, className="hub-company-identity") {
     const brand=COMPANY_BRANDS[name]||{icon:"",domain:""};
@@ -193,7 +192,7 @@
     document.title=studio.name+" | VIZ SAGA";
     const {data:games}=await db.from("games").select("slug,title,release_date,genres").eq("developer_studio_id",studio.id).order("title");
     target.replaceChildren();
-    const hero=el("section","hub-detail-hero hub-studio-hero");hero.append(el("span","hub-kicker","VIZ SAGA STUDIO PROFILE"),el("h1","",studio.name),el("p","",studio.overview));
+    const hero=el("section","hub-detail-hero hub-studio-hero");hero.append(el("span","hub-kicker","VIZ SAGA STUDIO PROFILE"),companyIdentity(studio.name,"hub-profile-company"),el("h1","",studio.name),el("p","",studio.overview));
     [studio.founded_year?"Founded "+studio.founded_year:null,studio.headquarters,studio.country].filter(Boolean).forEach(c=>hero.append(el("span","hub-chip",c)));target.append(hero);
     const layout=el("div","hub-detail-layout"),main=el("div","hub-detail-main"),side=el("aside","hub-detail-side");
     const history=el("section","hub-panel");history.append(el("span","muted","ORIGINS & MILESTONES"),el("h2","","Studio history"),el("p","hub-long-copy",studio.history));

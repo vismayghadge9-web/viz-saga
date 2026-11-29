@@ -10,6 +10,8 @@ VIZ SAGA is a static gaming discovery and community website deployed on Vercel, 
 - Gaming news directory linking to original publishers
 - Supabase email/password authentication
 - Player profiles, public directory and follow/unfollow
+- Looking-for-group matchmaking posts and join requests (pending schema release)
+- Gaming clans with recruitment and owner-reviewed membership requests (pending schema release)
 - XP leaderboard based on server-stored profile XP
 - Privacy, terms and copyright pages; password recovery page
 
@@ -39,7 +41,7 @@ VIZ SAGA is a static gaming discovery and community website deployed on Vercel, 
 Game release dates, regional launch notes and platform availability can vary by territory, edition and service status. Each catalogue entry carries a source URL where possible. Unconfirmed or region-dependent release dates are labelled rather than guessed. Studio biographies are concise editorial summaries; key people and roles should be updated when reliable sources change.
 
 ## Feature boundaries
-Community posts, comments, direct messages, clans and tournaments are not yet implemented. XP remains controlled by the platform; the client must not be allowed to award itself XP.
+Full social posts, comments and direct messages remain future work. LFG and clans are developed on a release branch and require the included RLS migration before activation. Tournaments are developed separately. XP remains controlled by the platform; the client must not be allowed to award itself XP.
 
 ## Pre-launch test checklist
 - Test game catalogue search and category filters.

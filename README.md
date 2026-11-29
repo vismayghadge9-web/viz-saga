@@ -22,6 +22,7 @@ VIZ SAGA is a static gaming discovery and community website deployed on Vercel, 
 - `game-hub.js` powers game catalogue, game details, studio directory, studio profiles and emoji ratings.
 - `tournaments.js` powers tournament discovery, registration, match reporting and organizer workflows.
 - `tournaments.css` styles the tournament arena and admin console.
+- `supabase-tournament-operations.sql` hardens team invitations and installs transactional bracket/result RPCs.
 - `auth.js` handles signup, login, profile bootstrap and password reset requests.
 - Supabase Edge Functions collect gaming news into `gaming_news`.
 

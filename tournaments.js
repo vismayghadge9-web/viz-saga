@@ -11,6 +11,7 @@
   const statusLabel = s => ({published:"Registration open",registration_closed:"Registration closed",live:"Live now",completed:"Completed",cancelled:"Cancelled",draft:"Draft"}[s]||s);
   const statusBadge = s => '<span class="tourney-status '+esc(s)+'">'+esc(statusLabel(s))+'</span>';
   const msg = (id,t,kind) => {const e=$(id);if(e){e.textContent=t;e.className="tourney-message "+(kind||"");}};
+  const safeEvidence = value => { try { const u = new URL(value); return u.protocol === "https:" ? u.href : ""; } catch { return ""; } };
   const userNow = async () => {const r=await db.auth.getUser();if(r.error)throw r.error;return r.data.user;};
 
   async function listPage(){
@@ -91,22 +92,43 @@
   }
 
   async function register(e,t,user){
-    e.preventDefault();const form=e.currentTarget,button=form.querySelector("button[type=submit]");button.disabled=true;
+    e.preventDefault();
+    const form=e.currentTarget,button=form.querySelector("button[type=submit]");
+    button.disabled=true;
     try{
       if(!user){location.href="login.html?redirect="+encodeURIComponent(location.href);return;}
       const fd=new FormData(form);
-      const r=await db.from("tournament_registrations").insert({tournament_id:t.id,user_id:user.id,team_name:fd.get("team_name")?.trim()||null,in_game_name:fd.get("in_game_name").trim(),in_game_id:fd.get("in_game_id").trim(),platform:fd.get("platform").trim()||"Any"}).select().single();
-      if(r.error)throw r.error;
+      let teammateRows=[];
       if(t.registration_type==="team"&&Number(t.team_size)>1){
         const names=String(fd.get("teammates")||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
-        if(names.length!==Number(t.team_size)-1)throw new Error("Your captain entry is saved. Enter exactly "+(Number(t.team_size)-1)+" teammate usernames, then ask the organizer to complete the team roster.");
+        if(names.length!==Number(t.team_size)-1)throw new Error("Enter exactly "+(Number(t.team_size)-1)+" teammate username(s).");
+        if(new Set(names).size!==names.length)throw new Error("Each teammate username must be unique.");
         const p=await db.from("profiles").select("id,username").in("username",names);
-        if(p.error)throw p.error;if((p.data||[]).length!==names.length)throw new Error("One or more teammate usernames were not found. Your captain entry is saved; ask the organizer for help.");
-        const m=await db.from("tournament_team_members").insert(p.data.map(x=>({registration_id:r.data.id,tournament_id:t.id,user_id:x.id,in_game_name:x.username,in_game_id:"",status:"invited"})));
-        if(m.error)throw m.error;
+        if(p.error)throw p.error;
+        if((p.data||[]).length!==names.length)throw new Error("One or more teammate usernames were not found.");
+        if(p.data.some(x=>x.id===user.id))throw new Error("You cannot invite your own account as a teammate.");
+        teammateRows=p.data.map(x=>({registration_id:null,tournament_id:t.id,user_id:x.id,in_game_name:x.username,in_game_id:"",status:"invited"}));
       }
-      msg("registerMessage","Registration successful! Your entry is saved.","tourney-success");setTimeout(()=>location.reload(),1000);
-    }catch(err){msg("registerMessage",err.message||"Registration failed.","tourney-error");button.disabled=false;}
+      const r=await db.from("tournament_registrations").insert({
+        tournament_id:t.id,user_id:user.id,team_name:fd.get("team_name")?.trim()||null,
+        in_game_name:fd.get("in_game_name").trim(),in_game_id:fd.get("in_game_id").trim(),
+        platform:fd.get("platform").trim()||"Any"
+      }).select().single();
+      if(r.error)throw r.error;
+      if(teammateRows.length){
+        const rows=teammateRows.map(x=>({...x,registration_id:r.data.id}));
+        const m=await db.from("tournament_team_members").insert(rows);
+        if(m.error){
+          await db.from("tournament_registrations").update({status:"cancelled"}).eq("id",r.data.id);
+          throw m.error;
+        }
+      }
+      msg("registerMessage","Registration successful! Your entry is saved.","tourney-success");
+      setTimeout(()=>location.reload(),1000);
+    }catch(err){
+      msg("registerMessage",err.message||"Registration failed.","tourney-error");
+      button.disabled=false;
+    }
   }
 
   async function reportResult(e){
@@ -168,7 +190,7 @@
     const mids=[...new Set(r.data.map(x=>x.match_id))],rids=[...new Set(r.data.map(x=>x.claimed_winner))];
     const [m,p]=await Promise.all([db.from("tournament_matches").select("id,round_number,match_number").in("id",mids),db.from("tournament_registrations").select("id,in_game_name,team_name").in("id",rids)]);
     const mm=new Map((m.data||[]).map(x=>[x.id,x])),pp=new Map((p.data||[]).map(x=>[x.id,x]));
-    root.innerHTML=r.data.map(x=>{const match=mm.get(x.match_id),person=pp.get(x.claimed_winner);return '<article class="report-card"><strong>Result report · '+(match?'Round '+match.round_number+', Match '+match.match_number:"Match")+'</strong><p>Claimed winner: '+esc(person?.team_name||person?.in_game_name||"Unknown entry")+'<br>Notes: '+esc(x.notes||"No notes")+'<br>Submitted: '+esc(fmt(x.created_at))+'</p>'+(x.evidence_url?'<a class="tourney-link" href="'+esc(x.evidence_url)+'" target="_blank" rel="noopener noreferrer">OPEN EVIDENCE ↗</a>':"")+'<div class="report-actions"><button data-review="accept" data-report="'+esc(x.id)+'" data-match="'+esc(x.match_id)+'" data-winner="'+esc(x.claimed_winner)+'">APPROVE RESULT</button><button data-review="reject" data-report="'+esc(x.id)+'">REJECT</button></div></article>';}).join("");
+    root.innerHTML=r.data.map(x=>{const match=mm.get(x.match_id),person=pp.get(x.claimed_winner);return '<article class="report-card"><strong>Result report · '+(match?'Round '+match.round_number+', Match '+match.match_number:"Match")+'</strong><p>Claimed winner: '+esc(person?.team_name||person?.in_game_name||"Unknown entry")+'<br>Notes: '+esc(x.notes||"No notes")+'<br>Submitted: '+esc(fmt(x.created_at))+'</p>'+(safeEvidence(x.evidence_url)?'<a class="tourney-link" href="'+esc(safeEvidence(x.evidence_url))+'" target="_blank" rel="noopener noreferrer">OPEN EVIDENCE ↗</a>':"")+'<div class="report-actions"><button data-review="accept" data-report="'+esc(x.id)+'" data-match="'+esc(x.match_id)+'" data-winner="'+esc(x.claimed_winner)+'">APPROVE RESULT</button><button data-review="reject" data-report="'+esc(x.id)+'">REJECT</button></div></article>';}).join("");
     root.querySelectorAll("[data-review]").forEach(b=>b.addEventListener("click",()=>reviewReport(b.dataset.report,b.dataset.review,b.dataset.match,b.dataset.winner)));
   }
 

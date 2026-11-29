@@ -18,6 +18,7 @@
     const q=await db.from("tournaments").select("*").neq("status","draft").order("starts_at",{ascending:true,nullsFirst:false});
     if(q.error){grid.innerHTML=empty("Tournaments are temporarily unavailable.");return;}
     const rows=q.data||[];
+    await loadTeamInvitations();
     const gameRows=rows;
     if($("statUpcoming"))$("statUpcoming").textContent=rows.filter(x=>["published","registration_closed"].includes(x.status)).length;
     if($("statPlayers"))$("statPlayers").textContent=rows.reduce((sum,x)=>sum+Number(x.registered_count||0),0);
@@ -29,6 +30,23 @@
     };
     document.querySelectorAll("[data-status]").forEach(b=>b.addEventListener("click",()=>{active=b.dataset.status;document.querySelectorAll("[data-status]").forEach(x=>x.classList.toggle("active",x===b));render();}));
     render();
+  }
+
+  async function loadTeamInvitations(){
+    const panel=$("myTeamInvitations"),root=$("myTeamInvitationList");
+    if(!panel||!root)return;
+    const session=await db.auth.getUser(),user=session.data?.user;
+    if(!user){panel.hidden=true;return;}
+    const q=await db.from("tournament_team_members").select("id,tournament_id,in_game_name").eq("user_id",user.id).eq("status","invited");
+    if(q.error||!q.data?.length){panel.hidden=true;return;}
+    const ids=[...new Set(q.data.map(x=>x.tournament_id))];
+    const tr=await db.from("tournaments").select("id,title,slug").in("id",ids);
+    const map=new Map((tr.data||[]).map(x=>[x.id,x]));
+    const rows=q.data.filter(x=>map.has(x.tournament_id));
+    if(!rows.length){panel.hidden=true;return;}
+    panel.hidden=false;
+    root.innerHTML=rows.map(x=>{const t=map.get(x.tournament_id);return '<article class="admin-row"><div><strong>'+esc(t.title)+'</strong><small>Team invitation from '+esc(x.in_game_name)+'</small></div><div class="admin-row-actions"><a class="tourney-link" href="tournament.html?slug='+encodeURIComponent(t.slug)+'">OPEN EVENT</a><button data-global-invite="accept" data-invite="'+esc(x.id)+'">ACCEPT</button><button data-global-invite="decline" data-invite="'+esc(x.id)+'">DECLINE</button></div></article>';}).join("");
+    root.querySelectorAll("[data-global-invite]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;const r=await db.from("tournament_team_members").update({status:b.dataset.globalInvite==="accept"?"accepted":"declined"}).eq("id",b.dataset.invite);if(r.error){alert(r.error.message);b.disabled=false;}else await loadTeamInvitations();}));
   }
 
   function renderBracket(rows){
@@ -46,7 +64,7 @@
     let own=null;
     if(user){const q=await db.from("tournament_registrations").select("*").eq("tournament_id",t.id).eq("user_id",user.id).maybeSingle();own=q.data;}
     const br=await db.from("tournament_matches").select("*").eq("tournament_id",t.id).order("round_number").order("match_number");
-    const invites=user?await db.from("tournament_team_members").select("id,in_game_name,registration_id").eq("user_id",user.id).eq("status","invited"): {data:[]};
+    const invites=user?await db.from("tournament_team_members").select("id,in_game_name,registration_id,tournament_id").eq("user_id",user.id).eq("tournament_id",t.id).eq("status","invited"): {data:[]};
     const matches=br.data||[];
     const canJoin=t.status==="published"&&(!t.registration_deadline||new Date(t.registration_deadline)>new Date())&&Number(t.registered_count)<Number(t.max_participants)&&!own;
     let html='<section class="tourney-detail-hero"><span class="tourney-kicker">'+esc(t.game_name)+' · VIZ SAGA ARENA</span>'+statusBadge(t.status)+'<h1>'+esc(t.title)+'</h1><p>'+esc(t.description||"A free-entry community competition.")+'</p><div class="tourney-facts"><div><small>Event start</small><b>'+esc(fmt(t.starts_at))+'</b></div><div><small>Registration deadline</small><b>'+esc(fmt(t.registration_deadline))+'</b></div><div><small>Participants</small><b>'+Number(t.registered_count)+' / '+Number(t.max_participants)+'</b></div><div><small>Format</small><b>'+esc(t.format==="single_elimination"?"Single elimination":"Round robin")+'</b></div><div><small>Platform / region</small><b>'+esc(t.platform)+' · '+esc(t.region)+'</b></div><div><small>Entry / recognition</small><b>FREE · '+esc(t.prize_description)+'</b></div></div></section>';
@@ -84,7 +102,7 @@
         if(names.length!==Number(t.team_size)-1)throw new Error("Your captain entry is saved. Enter exactly "+(Number(t.team_size)-1)+" teammate usernames, then ask the organizer to complete the team roster.");
         const p=await db.from("profiles").select("id,username").in("username",names);
         if(p.error)throw p.error;if((p.data||[]).length!==names.length)throw new Error("One or more teammate usernames were not found. Your captain entry is saved; ask the organizer for help.");
-        const m=await db.from("tournament_team_members").insert(p.data.map(x=>({registration_id:r.data.id,user_id:x.id,in_game_name:x.username,in_game_id:"",status:"invited"})));
+        const m=await db.from("tournament_team_members").insert(p.data.map(x=>({registration_id:r.data.id,tournament_id:t.id,user_id:x.id,in_game_name:x.username,in_game_id:"",status:"invited"})));
         if(m.error)throw m.error;
       }
       msg("registerMessage","Registration successful! Your entry is saved.","tourney-success");setTimeout(()=>location.reload(),1000);
@@ -136,19 +154,12 @@
   }
 
   async function generateBracket(tid){
-    if(!confirm("Generate a single-elimination bracket from current registrations? Existing matches will be replaced."))return;
-    const q=await db.from("tournament_registrations").select("id,created_at,status,in_game_name,team_name").eq("tournament_id",tid).in("status",["registered","confirmed"]).order("created_at");
-    if(q.error){alert(q.error.message);return;}const regs=q.data||[];if(regs.length<2){alert("At least two registered participants are required.");return;}
-    const del=await db.from("tournament_matches").delete().eq("tournament_id",tid);if(del.error){alert(del.error.message);return;}
-    const size=2**Math.ceil(Math.log2(regs.length)),rounds=Math.log2(size);
-    for(let round=1;round<=rounds;round++){
-      const count=size/(2**round),rows=[];
-      for(let i=0;i<count;i++){const a=round===1?(regs[i*2]?.id||null):null,b=round===1?(regs[i*2+1]?.id||null):null;rows.push({tournament_id:tid,round_number:round,match_number:i+1,participant_a:a,participant_b:b,participant_a_label:round===1&&regs[i*2]?(regs[i*2].team_name||regs[i*2].in_game_name):"",participant_b_label:round===1&&regs[i*2+1]?(regs[i*2+1].team_name||regs[i*2+1].in_game_name):"",winner_label:round===1&&a&&!b?(regs[i*2].team_name||regs[i*2].in_game_name):"",status:round===1&&a&&!b?"bye":"scheduled",winner_registration_id:round===1&&a&&!b?a:null});}
-      const ins=await db.from("tournament_matches").insert(rows);if(ins.error){alert("Bracket creation stopped: "+ins.error.message);return;}
-    }
-    const byes=await db.from("tournament_matches").select("id,round_number,match_number,winner_registration_id,participant_a_label").eq("tournament_id",tid).eq("round_number",1).eq("status","bye");
-    for(const m of byes.data||[]){const n=await db.from("tournament_matches").select("id,participant_a,participant_b").eq("tournament_id",tid).eq("round_number",2).eq("match_number",Math.ceil(m.match_number/2)).maybeSingle();if(n.data){const field=m.match_number%2?"participant_a":"participant_b";const labelField=m.match_number%2?"participant_a_label":"participant_b_label";await db.from("tournament_matches").update({[field]:m.winner_registration_id,[labelField]:m.participant_a_label}).eq("id",n.data.id);}}
-    alert("Bracket generated. Review it on the public tournament page.");await adminList();
+    if(!confirm("Generate a single-elimination bracket from current registrations? Existing matches with reports cannot be replaced."))return;
+    const b=document.querySelector('[data-generate="'+tid+'"]');if(b)b.disabled=true;
+    const r=await db.rpc("generate_tournament_bracket",{p_tournament_id:tid});
+    if(r.error){alert(r.error.message);if(b)b.disabled=false;return;}
+    alert("Bracket generated successfully ("+r.data+" matches). Review it on the public tournament page.");
+    await adminList();
   }
 
   async function pendingReports(){
@@ -162,22 +173,10 @@
   }
 
   async function reviewReport(id,action,matchId,winnerId){
-    if(action==="accept"&&!confirm("Approve this result and advance the winner?"))return;
-    const u=await userNow(),r=await db.from("tournament_match_reports").update({review_status:action==="accept"?"accepted":"rejected",reviewed_by:u.id,reviewed_at:new Date().toISOString()}).eq("id",id);
+    if(action==="accept"&&!confirm("Approve this result and advance the winner? Tournament points will be awarded if this is the final match."))return;
+    const r=await db.rpc("review_tournament_match_report",{p_report_id:id,p_approve:action==="accept"});
     if(r.error){alert(r.error.message);return;}
-    if(action==="accept"){const e=await setWinner(matchId,winnerId);if(e){alert(e.message);return;}}
-    await pendingReports();
-  }
-
-  async function setWinner(matchId,winnerId){
-    const q=await db.from("tournament_matches").select("*").eq("id",matchId).single();if(q.error)return q.error;const m=q.data;
-    if(![m.participant_a,m.participant_b].includes(winnerId))return new Error("Winner must be one of the match participants.");
-    const winnerLabel=winnerId===m.participant_a?m.participant_a_label:m.participant_b_label;
-    const u=await db.from("tournament_matches").update({winner_registration_id:winnerId,winner_label:winnerLabel,status:"completed"}).eq("id",matchId);if(u.error)return u.error;
-    const n=await db.from("tournament_matches").select("id").eq("tournament_id",m.tournament_id).eq("round_number",m.round_number+1).eq("match_number",Math.ceil(m.match_number/2)).maybeSingle();
-    if(n.data){const field=m.match_number%2?"participant_a":"participant_b";const labelField=m.match_number%2?"participant_a_label":"participant_b_label";const a=await db.from("tournament_matches").update({[field]:winnerId,[labelField]:winnerLabel}).eq("id",n.data.id);if(a.error)return a.error;}
-    else{await db.from("tournaments").update({status:"completed"}).eq("id",m.tournament_id);}
-    return null;
+    await Promise.all([pendingReports(),adminList()]);
   }
 
   document.addEventListener("DOMContentLoaded",()=>{if($("tournamentGrid"))listPage();if($("tournamentDetail"))detailPage();if($("adminGate"))adminPage();});

@@ -54,6 +54,56 @@
   }
 
 
+  async function renderHomeRecommendations() {
+    const grid=$("#homeRecommendationGames"),note=$("#homeRecommendationsNote");
+    if(!grid||!note)return;
+    const {data:authData}=await db.auth.getUser();
+    const user=authData?.user||null;
+    const [{data:games,error:gamesError},{data:featured,error:featuredError}]=await Promise.all([
+      db.from("games").select("id,title,slug,short_description,genres,release_date,cover_image_url,featured"),
+      db.from("games").select("id").eq("featured",true)
+    ]);
+    if(gamesError||featuredError)throw (gamesError||featuredError);
+    const all=games||[],today=new Date();today.setHours(0,0,0,0);
+    const released=all.filter(game=>!game.release_date||new Date(game.release_date+"T00:00:00")<=today);
+    let libraryIds=new Set(),affinityGenres=new Set(),favoriteText="";
+    if(user){
+      const [profileResult,libraryResult]=await Promise.all([
+        db.from("profiles").select("favorite_game").eq("id",user.id).maybeSingle(),
+        db.from("user_game_library").select("game_id,status").eq("user_id",user.id)
+      ]);
+      if(profileResult.error)throw profileResult.error;
+      if(libraryResult.error)throw libraryResult.error;
+      favoriteText=String(profileResult.data?.favorite_game||"").trim().toLowerCase();
+      (libraryResult.data||[]).forEach(item=>libraryIds.add(item.game_id));
+      const normalize=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
+      const favoriteMatch=released.find(game=>normalize(game.title)===normalize(favoriteText)||normalize(game.slug)===normalize(favoriteText));
+      (favoriteMatch?.genres||[]).forEach(genre=>affinityGenres.add(String(genre).toLowerCase()));
+      released.filter(game=>libraryIds.has(game.id)).forEach(game=>(game.genres||[]).forEach(genre=>affinityGenres.add(String(genre).toLowerCase())));
+    }
+    const featuredIds=new Set((featured||[]).map(item=>item.id));
+    const candidates=released.filter(game=>!libraryIds.has(game.id));
+    const picks=candidates.map(game=>{
+      const genres=(game.genres||[]).map(genre=>String(genre).toLowerCase());
+      const overlap=genres.filter(genre=>affinityGenres.has(genre)).length;
+      const favoriteMatch=favoriteText&&game.title.toLowerCase().includes(favoriteText);
+      const score=overlap*5+(favoriteMatch?3:0)+(featuredIds.has(game.id)?1:0);
+      return {game,score};
+    }).sort((a,b)=>b.score-a.score||Number(featuredIds.has(b.game.id))-Number(featuredIds.has(a.game.id))||a.game.title.localeCompare(b.game.title)).slice(0,4);
+    note.textContent=user
+      ?(affinityGenres.size?"Based on genres from your favourite game and VIZ ID library.":"Add a favourite game or titles to your VIZ ID library to make these picks more personal.")
+      :"A curated starting point. Sign in and build your VIZ ID library to get recommendations shaped by your gaming interests.";
+    grid.replaceChildren();
+    picks.forEach(({game})=>{
+      const card=el("a","game-card"),art=el("div","game-art home-featured-art",initials(game.title));
+      const imageUrl=safeUrl(game.cover_image_url);
+      if(imageUrl){art.classList.add("has-cover");const image=el("img","",null);image.src=imageUrl;image.alt=game.title+" cover art";image.loading="lazy";image.decoding="async";image.addEventListener("error",()=>image.remove());art.append(image);}
+      card.href="game.html?slug="+encodeURIComponent(game.slug);
+      card.append(art,el("h3","",game.title),el("p","",((game.genres||[]).slice(0,2).join(" · "))||"Explore game profile"));grid.append(card);
+    });
+    if(!picks.length)grid.append(el("p","hub-muted-copy","You've explored our current recommendations. Browse the full catalogue for more games."));
+  }
+
   async function renderHomeFeatured() {
     const grid=$("#homeFeaturedGames");if(!grid)return;
     const {data,error}=await db.from("games").select("title,slug,short_description,genres,release_date,cover_image_url").eq("featured",true);
@@ -266,7 +316,7 @@
   document.addEventListener("DOMContentLoaded",async()=>{
     try{
       const page=document.body.dataset.page;
-      if(page==="home")await renderHomeFeatured();
+      if(page==="home"){await Promise.all([renderHomeFeatured(),renderHomeRecommendations()]);}
       else if(page==="games"){
         allGames=await loadGames();renderGames(allGames);
         $("#gameSearch")?.addEventListener("input",applyGameFilters);

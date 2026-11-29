@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gamer Profile | VIZ SAGA</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .public-profile {max-width:850px;margin:40px auto;padding:25px}
+    .public-card {background:#17132b;border:1px solid #6945aa;border-radius:22px;padding:30px}
+    .public-avatar {width:100px;height:100px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#793cff,#168cff);font-size:42px;margin-bottom:20px}
+    .public-stats {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:25px 0}
+    .public-stat {background:#26203d;padding:18px;border-radius:13px;text-align:center}
+    .public-stat strong {display:block;font-size:22px;color:#a98aff}
+    .public-info {padding:15px 0;border-bottom:1px solid #39304d}
+    .public-follow {margin-top:22px;padding:13px 20px;background:#168cff;color:white;border:0;border-radius:10px;cursor:pointer}
+    @media(max-width:500px){.public-profile{padding:15px}.public-card{padding:20px}.public-stats{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <main class="public-profile">
+    <a href="players.html">← Back to Players</a>
+    <p id="profileMessage">Loading gamer profile...</p>
+
+    <section id="publicProfile" class="public-card" hidden>
+      <div class="public-avatar">🎮</div>
+      <h1 id="publicName">Gamer</h1>
+      <p id="publicUsername"></p>
+      <p id="publicBio"></p>
+
+      <div class="public-stats">
+        <div class="public-stat"><strong id="publicLevel">1</strong>Level</div>
+        <div class="public-stat"><strong id="publicFollowers">0</strong>Followers</div>
+        <div class="public-stat"><strong id="publicFollowing">0</strong>Following</div>
+      </div>
+
+      <div class="public-info">Favourite Game: <strong id="publicGame"></strong></div>
+      <div class="public-info">Platform: <strong id="publicPlatform"></strong></div>
+      <div class="public-info">Gaming Style: <strong id="publicStyle"></strong></div>
+      <div class="public-info">Experience: <strong id="publicXP"></strong> XP</div>
+
+      <button id="publicFollowButton" class="public-follow">Follow</button>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="player.js"></script>
+</body>
+</html>

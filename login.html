@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIZ SAGA | Account</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.auth-wrap {
+  max-width: 850px;
+  margin: 65px auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.auth-card {
+  background: #111122;
+  border: 1px solid #34304d;
+  border-radius: 18px;
+  padding: 25px;
+}
+.auth-card h2 { margin: 12px 0 20px; }
+.auth-card label {
+  display: block;
+  color: #aaa8c0;
+  font-size: 12px;
+  margin: 14px 0 7px;
+}
+.auth-card input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #34304d;
+  background: #090916;
+  color: white;
+  outline: none;
+}
+.auth-card input:focus { border-color: #9147ff; }
+.auth-card button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 9px;
+  color: white;
+  font-weight: 800;
+  background: linear-gradient(110deg,#9147ff,#327cff);
+  cursor: pointer;
+}
+.auth-message {
+  color: #bca4ff;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+.auth-subtitle { color: #9292aa; font-size: 12px; }
+@media(max-width:650px) {
+  .auth-wrap { grid-template-columns: 1fr; margin: 30px auto; }
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <h2 class="logo">VIZ<span>SAGA</span></h2>
+  <p class="menu-label">MENU</p>
+  <a href="index.html">⌂ Dashboard</a>
+  <a href="games.html">🎮 Explore Games</a>
+  <a href="community.html">◉ Community</a>
+  <a href="leaderboard.html">🏆 Leaderboards</a>
+  <a href="profile.html">👤 My Profile</a>
+  <a href="login.html" class="active">🔐 Account</a>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <span class="muted">JOIN THE GAMEVERSE</span>
+      <h2>Player Account</h2>
+    </div>
+  </header>
+
+  <div class="auth-wrap">
+
+    <section class="auth-card">
+      <span class="muted">NEW PLAYER</span>
+      <h2>Create Account</h2>
+      <p class="auth-subtitle">Build your identity in VIZ SAGA.</p>
+
+      <form id="signupForm">
+        <label for="signupName">Display Name</label>
+        <input id="signupName" maxlength="24" required placeholder="Your gamer name">
+
+        <label for="signupUsername">Username</label>
+        <input id="signupUsername" minlength="3" maxlength="20"
+          pattern="[A-Za-z0-9_]+" required placeholder="e.g. vizgamer">
+
+        <label for="signupEmail">Email Address</label>
+        <input id="signupEmail" type="email" required placeholder="you@example.com">
+
+        <label for="signupPassword">Password</label>
+        <input id="signupPassword" type="password" minlength="8"
+          required placeholder="At least 8 characters">
+
+        <button type="submit" id="signupButton">CREATE ACCOUNT</button>
+        <p class="auth-message" id="signupMessage" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="auth-card">
+      <span class="muted">RETURNING PLAYER</span>
+      <h2>Login</h2>
+      <p class="auth-subtitle">Continue your gaming journey.</p>
+
+      <form id="loginForm">
+        <label for="loginEmail">Email Address</label>
+        <input id="loginEmail" type="email" required placeholder="you@example.com">
+
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" required placeholder="Your password">
+
+        <button type="submit" id="loginButton">LOGIN TO VIZ SAGA</button>
+        <p class="auth-message" id="loginMessage" aria-live="polite"></p>
+      </form>
+    </section>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+</body>
+</html>

@@ -18,6 +18,43 @@
   const reactionSet = [["🤩","Masterpiece","masterpiece"],["😍","Amazing","amazing"],["😎","Great","great"],["🙂","Good","good"],["😐","Average","average"],["😕","Disappointing","disappointing"],["🤮","Terrible","terrible"]];
   const initials = value => String(value || "VS").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
 
+  const COMPANY_BRANDS = {
+    "Activision":{icon:"activision",domain:"activision.com"},
+    "Bandai Namco Entertainment":{icon:"bandainamcoentertainment",domain:"bandainamcoent.com"},
+    "Bandai Namco Studios":{icon:"bandainamcostudios",domain:"bandainamcostudios.com"},
+    "Capcom":{icon:"capcom",domain:"capcom.com"},
+    "CD PROJEKT RED":{icon:"cdprojektred",domain:"cdprojektred.com"},
+    "ConcernedApe":{icon:"",domain:"concernedape.com"},
+    "CyberConnect2":{icon:"",domain:"cc2.co.jp"},
+    "Electronic Arts":{icon:"ea",domain:"ea.com"},
+    "Epic Games":{icon:"epicgames",domain:"epicgames.com"},
+    "FromSoftware":{icon:"",domain:"fromsoftware.jp"},
+    "HoYoverse":{icon:"hoyoverse",domain:"hoyoverse.com"},
+    "KRAFTON":{icon:"krafton",domain:"krafton.com"},
+    "Mojang Studios":{icon:"mojangstudios",domain:"mojang.com"},
+    "Nintendo":{icon:"nintendo",domain:"nintendo.com"},
+    "Riot Games":{icon:"riotgames",domain:"riotgames.com"},
+    "Rockstar Games":{icon:"rockstargames",domain:"rockstargames.com"},
+    "SEGA":{icon:"sega",domain:"sega.com"},
+    "Ubisoft":{icon:"ubisoft",domain:"ubisoft.com"},
+    "Bandai Namco Studios":{icon:"bandainamcostudios",domain:"bandainamcostudios.com"}
+  };
+  function companyIdentity(name, className="hub-company-identity") {
+    const brand=COMPANY_BRANDS[name]||{icon:"",domain:""};
+    const wrap=el("span",className);
+    const img=el("img","hub-company-logo");
+    img.alt=name+" logo";img.loading="lazy";img.decoding="async";
+    const fallback=()=>{const mark=el("span","hub-company-fallback",initials(name));img.replaceWith(mark);};
+    img.addEventListener("error",()=>{
+      if(brand.domain&&!img.dataset.fallback){img.dataset.fallback="1";img.src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(brand.domain)+"&sz=128";}
+      else fallback();
+    });
+    img.src=brand.icon?"https://cdn.simpleicons.org/"+brand.icon:"https://www.google.com/s2/favicons?domain="+encodeURIComponent(brand.domain)+"&sz=128";
+    wrap.append(img,el("span","hub-company-name",name));
+    return wrap;
+  }
+
+
   async function loadGames() {
     const {data,error}=await db.from("games").select("*,game_studios(name,slug)").order("featured",{ascending:false}).order("title");
     if(error)throw error;
@@ -35,7 +72,7 @@
       const body=el("div","hub-game-body");
       body.append(el("h3","",game.title),el("p","hub-game-desc",game.short_description));
       const meta=el("div","hub-game-meta");
-      meta.append(el("span","",game.game_studios?.name||game.publisher||"Developer details pending"),el("span","",game.release_date?dateLabel(game.release_date):"Release date varies"));
+      meta.append(companyIdentity(game.publisher||game.game_studios?.name||"Company details pending","hub-game-company"),el("span","",game.release_date?dateLabel(game.release_date):"Release date varies"));
       const reaction=el("div","hub-card-reactions",game.rating?.total_ratings ? (reactionSet.reduce((best,r)=>Number(game.rating?.[r[2]]||0)>Number(game.rating?.[best[2]]||0)?r:best,reactionSet[0])[0]+"  "+game.rating.total_ratings+" player reactions") : "Be the first to react");
       const link=el("a","hub-card-link","Explore game →");link.href="game.html?slug="+encodeURIComponent(game.slug);
       body.append(meta,reaction,link);card.append(art,body);grid.append(card);
@@ -83,7 +120,7 @@
     const facts=el("section","hub-panel");facts.append(el("span","muted","AT A GLANCE"),el("h2","","Release & platforms"));
     const factGrid=el("div","hub-facts");
     [["Original release",dateLabel(game.release_date)],["Release note",game.release_note||"Original launch date"],["Developer",game.game_studios?.name||"Not listed"],["Publisher",game.publisher||"Not listed"],["Platforms",(game.platforms||[]).join(", ")||"Not listed"],["Genres",(game.genres||[]).join(", ")||"Not listed"]].forEach(([label,value])=>{
-      const item=el("div","hub-fact");item.append(el("small","",label),el("strong","",value));factGrid.append(item);
+      const item=el("div","hub-fact");item.append(el("small","",label));if(label==="Developer"||label==="Publisher")item.append(companyIdentity(value,"hub-fact-company"));else item.append(el("strong","",value));factGrid.append(item);
     });
     facts.append(factGrid);main.append(facts);
     const official=el("section","hub-panel");official.append(el("span","muted","GO TO THE SOURCE"),el("h2","","Official links"));
@@ -116,21 +153,36 @@
     if(!currentUser){const signIn=el("a","hub-official-link","Sign in to rate →");signIn.href="login.html";ratingPanel.append(signIn);}
     ratingPanel.append(summary,reactionButtons,message);side.append(ratingPanel);
     const studio=game.game_studios;
-    if(studio){const panel=el("section","hub-panel");panel.append(el("span","muted","THE DEVELOPER"),el("h2","",studio.name),el("p","hub-muted-copy",studio.overview));const a=el("a","hub-official-link","Explore studio history →");a.href="studio.html?slug="+encodeURIComponent(studio.slug);panel.append(a);side.append(panel);}
+    if(studio){const panel=el("section","hub-panel");panel.append(el("span","muted","THE DEVELOPER"),companyIdentity(studio.name,"hub-profile-company"),el("p","hub-muted-copy",studio.overview));const a=el("a","hub-official-link","Explore studio history →");a.href="studio.html?slug="+encodeURIComponent(studio.slug);panel.append(a);side.append(panel);}
     layout.append(main,side);target.append(layout);await refreshRatingSummary(game.id,summaryLine,summary);
   }
   async function renderStudios() {
-    const {data,error}=await db.from("game_studios").select("*,studio_people(name,role)").order("name");if(error)throw error;
-    const grid=$("#studioGrid");grid.replaceChildren();
-    (data||[]).forEach(studio=>{
-      const card=el("article","hub-studio-card"),top=el("div","hub-studio-mark",initials(studio.name)),body=el("div","hub-studio-body");
-      body.append(el("h3","",studio.name),el("p","",studio.overview));
-      body.append(el("small","hub-studio-meta",[studio.founded_year?"Founded "+studio.founded_year:"Founding year unconfirmed",studio.country].filter(Boolean).join(" · ")));
-      const people=(studio.studio_people||[]).slice(0,2).map(p=>p.name).join(" · ");if(people)body.append(el("small","hub-studio-people","Key people: "+people));
-      const a=el("a","hub-card-link","View studio profile →");a.href="studio.html?slug="+encodeURIComponent(studio.slug);
-      body.append(a);card.append(top,body);grid.append(card);
+    const [{data:studios,error:studioError},{data:gameRows,error:gameError}]=await Promise.all([
+      db.from("game_studios").select("*,studio_people(name,role)").order("name"),
+      db.from("games").select("publisher,developer_studio_id")
+    ]);
+    if(studioError)throw studioError;if(gameError)throw gameError;
+    const companies=new Map();
+    (studios||[]).forEach(studio=>companies.set(studio.name,{name:studio.name,studio,developerCount:(gameRows||[]).filter(g=>g.developer_studio_id===studio.id).length,publisherCount:0}));
+    (gameRows||[]).forEach(game=>{
+      if(!game.publisher)return;
+      if(!companies.has(game.publisher))companies.set(game.publisher,{name:game.publisher,studio:null,developerCount:0,publisherCount:0});
+      companies.get(game.publisher).publisherCount++;
     });
-    $("#studioCount").textContent=(data?.length||0)+" studios";
+    const list=[...companies.values()].sort((a,b)=>a.name.localeCompare(b.name));
+    const grid=$("#studioGrid");grid.replaceChildren();
+    list.forEach(company=>{
+      const studio=company.studio,card=el("article","hub-studio-card"),top=el("div","hub-studio-mark"),body=el("div","hub-studio-body");
+      top.append(companyIdentity(company.name,"hub-studio-brand"));
+      body.append(el("h3","",company.name),el("p","",studio?.overview||("Publisher of "+company.publisherCount+" game"+(company.publisherCount===1?"":"s")+" in the VIZ SAGA catalogue.")));
+      const roles=[company.developerCount?"Developer":null,company.publisherCount?"Publisher":null].filter(Boolean);
+      const totalGames=Math.max(company.developerCount,company.publisherCount);
+      body.append(el("small","hub-studio-meta",roles.join(" · ")+" · "+totalGames+" catalogue game"+(totalGames===1?"":"s")));
+      const people=(studio?.studio_people||[]).slice(0,2).map(p=>p.name).join(" · ");if(people)body.append(el("small","hub-studio-people","Key people: "+people));
+      if(studio?.slug){const a=el("a","hub-card-link","View studio profile →");a.href="studio.html?slug="+encodeURIComponent(studio.slug);body.append(a);}
+      card.append(top,body);grid.append(card);
+    });
+    $("#studioCount").textContent=list.length+" companies";
     $("#studioSearch")?.addEventListener("input",()=>{const term=$("#studioSearch").value.toLowerCase().trim();[...grid.children].forEach(card=>card.hidden=!card.textContent.toLowerCase().includes(term));});
   }
   async function renderStudioDetail() {

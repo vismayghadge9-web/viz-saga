@@ -141,7 +141,15 @@
         const recency=Math.max(0,48-ageHours)/12;
         const game=gameCommunities.find(item=>item.slug===post.game_slug);
         const tag=normalize(game?.name||post.game_tag||post.game_slug);
-        const gameAffinity=preferred && tag && (tag.includes(preferred)||preferred.includes(tag)) ? 12 : 0;
+        const aliases={
+          gta:["gta","gtav","grandtheftauto"],
+          "one-piece":["onepiece","opbr","onepiecebountyrush"],
+          "call-of-duty":["callofduty","cod","warzone"],
+          bgmi:["bgmi","battlegroundsmobileindia","pubgmobile"],
+          "free-fire":["freefire","freefiremax"]
+        };
+        const matchTerms=[tag,normalize(post.game_slug),...(aliases[post.game_slug]||[])];
+        const gameAffinity=preferred && matchTerms.some(term=>term&&(term.includes(preferred)||preferred.includes(term))) ? 12 : 0;
         const creatorAffinity=followedAuthorIds.has(post.author_id) ? 9 : 0;
         const engagement=Math.min(8,(reactionCounts.get(post.id)||0)*0.5+(commentCounts.get(post.id)||0));
         return gameAffinity+creatorAffinity+recency+engagement;

@@ -24,6 +24,7 @@
       platform: "",
       gaming_style: "",
       avatar_url: "",
+      xp: 0,
       updated_at: new Date().toISOString()
     };
   }

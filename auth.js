@@ -1,119 +1,150 @@
+(() => {
+  const SUPABASE_URL = "https://vndtflzenvqadfewszwc.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_PbLLOewz_0N40IXYH70ANA_EPU4Ll0C";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const VIZ_SUPABASE_URL = "https://vndtflzenvqadfewszwc.supabase.co";
-const VIZ_SUPABASE_KEY = "sb_publishable_PbLLOewz_0N40IXYH70ANA_EPU4Ll0C";
+  const byId = id => document.getElementById(id);
+  const showMessage = (id, message) => {
+    const target = byId(id);
+    if (target) target.textContent = message;
+  };
 
-const vizSupabase = window.supabase.createClient(
-  VIZ_SUPABASE_URL,
-  VIZ_SUPABASE_KEY
-);
+  function profileIdentity(user) {
+    const metadata = user.user_metadata || {};
+    const emailName = (user.email || "gamer").split("@")[0];
+    const suffix = String(user.id || "").replace(/-/g, "").slice(-6).toLowerCase();
+    let username = String(metadata.username || emailName).toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 13);
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) username = "gamer";
+    return {
+      id: user.id,
+      username,
+      display_name: String(metadata.display_name || emailName || "VIZ Gamer").trim().slice(0, 24) || "VIZ Gamer",
+      bio: "",
+      favorite_game: "",
+      platform: "",
+      gaming_style: "",
+      avatar_url: "",
+      updated_at: new Date().toISOString()
+    };
+  }
 
-const signupForm = document.getElementById("signupForm");
-const loginForm = document.getElementById("loginForm");
+  async function ensureProfile(user) {
+    const { data: existing, error: readError } = await db.from("profiles")
+      .select("id").eq("id", user.id).maybeSingle();
+    if (readError) throw readError;
+    if (existing) return;
 
-function showMessage(id, message) {
-  document.getElementById(id).textContent = message;
-}
+    const row = profileIdentity(user);
+    let { error } = await db.from("profiles").insert(row);
+    if (error?.code === "23505") {
+      const suffix = String(user.id).replace(/-/g, "").slice(-8).toLowerCase();
+      row.username = (row.username.slice(0, 11) + "_" + suffix).slice(0, 20);
+      ({ error } = await db.from("profiles").insert(row));
+    }
+    if (error) throw error;
+  }
 
-if (signupForm) {
-  signupForm.addEventListener("submit", async function(event) {
+  const signupForm = byId("signupForm");
+  const loginForm = byId("loginForm");
+
+  signupForm?.addEventListener("submit", async event => {
     event.preventDefault();
-
-    const button = document.getElementById("signupButton");
-    button.disabled = true;
-    button.textContent = "CREATING ACCOUNT...";
-
-    const displayName = document.getElementById("signupName").value.trim();
-    const username = document.getElementById("signupUsername").value.trim().toLowerCase();
-    const email = document.getElementById("signupEmail").value.trim();
-    const password = document.getElementById("signupPassword").value;
+    const button = byId("signupButton");
+    const displayName = byId("signupName").value.trim();
+    const username = byId("signupUsername").value.trim().toLowerCase();
+    const email = byId("signupEmail").value.trim();
+    const password = byId("signupPassword").value;
+    const consent = byId("signupConsent");
 
     if (!/^[a-z0-9_]{3,20}$/.test(username)) {
       showMessage("signupMessage", "Username must be 3–20 characters using letters, numbers or underscores.");
-      button.disabled = false;
-      button.textContent = "CREATE ACCOUNT";
+      return;
+    }
+    if (!consent?.checked) {
+      showMessage("signupMessage", "Please accept the Terms & Conditions and acknowledge the Privacy Policy.");
+      return;
+    }
+    if (password.length < 8) {
+      showMessage("signupMessage", "Use a password with at least 8 characters.");
       return;
     }
 
+    button.disabled = true;
+    button.textContent = "CREATING ACCOUNT...";
+    showMessage("signupMessage", "Creating your VIZ ID...");
     try {
-      const consent = document.getElementById("signupConsent");
-      if (!consent || !consent.checked) {
-        throw new Error("Please accept the Terms & Conditions and acknowledge the Privacy Policy to create an account.");
-      }
-
-      const { data, error } = await vizSupabase.auth.signUp({
+      const { data, error } = await db.auth.signUp({
         email,
         password,
-        options: {
-          data: {
-            display_name: displayName,
-            username: username,
-            terms_accepted: true,
-            policy_version: "1.0",
-            terms_accepted_at: new Date().toISOString()
-          }
-        }
-      });
-
-      if (error) throw error;
-
-      if (!data.user || !data.session) {
-        throw new Error("No active session. Check that email confirmation is disabled in Supabase.");
-      }
-
-      const { error: profileError } = await vizSupabase
-        .from("profiles")
-        .insert({
-          id: data.user.id,
-          username: username,
+        options: { data: {
           display_name: displayName,
-          bio: "",
-          favorite_game: "",
-          platform: "",
-          gaming_style: "",
-          avatar_url: ""
-        });
+          username,
+          terms_accepted: true,
+          policy_version: "1.0",
+          terms_accepted_at: new Date().toISOString()
+        }}
+      });
+      if (error) throw error;
+      if (!data.user) throw new Error("Account creation could not be confirmed. Please try again.");
 
-      if (profileError) {
-        throw profileError;
+      if (!data.session) {
+        showMessage("signupMessage", "Your account has been created. Check your email and confirm your address, then return here to log in. Your gamer profile will be created automatically after your first login.");
+        button.textContent = "ACCOUNT CREATED";
+        return;
       }
 
-      showMessage("signupMessage", "Account created successfully! Opening your profile...");
-      window.location.href = "profile.html";
-
+      await ensureProfile(data.user);
+      showMessage("signupMessage", "Your VIZ ID is ready. Opening your profile...");
+      window.location.replace("profile.html");
     } catch (error) {
-      showMessage("signupMessage", error.message);
+      showMessage("signupMessage", error.message || "Could not create your account. Please try again.");
       button.disabled = false;
       button.textContent = "CREATE ACCOUNT";
     }
   });
-}
 
-if (loginForm) {
-  loginForm.addEventListener("submit", async function(event) {
+  loginForm?.addEventListener("submit", async event => {
     event.preventDefault();
-
-    const button = document.getElementById("loginButton");
+    const button = byId("loginButton");
     button.disabled = true;
     button.textContent = "LOGGING IN...";
-
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
-
+    showMessage("loginMessage", "Signing you in...");
     try {
-      const { data, error } = await vizSupabase.auth.signInWithPassword({
-        email,
-        password
+      const { data, error } = await db.auth.signInWithPassword({
+        email: byId("loginEmail").value.trim(),
+        password: byId("loginPassword").value
       });
-
       if (error) throw error;
-
-      showMessage("loginMessage", "Login successful! Opening your profile...");
-      window.location.href = "profile.html";
-
+      await ensureProfile(data.user);
+      showMessage("loginMessage", "Login successful. Opening your profile...");
+      window.location.replace("profile.html");
     } catch (error) {
-      showMessage("loginMessage", error.message);
+      showMessage("loginMessage", error.message || "Login failed. Check your details and try again.");
       button.disabled = false;
       button.textContent = "LOGIN TO VIZ SAGA";
     }
   });
-}
+
+  byId("forgotPassword")?.addEventListener("click", async event => {
+    event.preventDefault();
+    const email = byId("loginEmail").value.trim();
+    if (!email) {
+      showMessage("loginMessage", "Enter your email address above first, then choose Forgot password.");
+      byId("loginEmail")?.focus();
+      return;
+    }
+    const button = byId("forgotPassword");
+    button.setAttribute("aria-disabled", "true");
+    try {
+      const { error } = await db.auth.resetPasswordForEmail(email, {
+        redirectTo: new URL("reset-password.html", window.location.href).href
+      });
+      if (error) throw error;
+      showMessage("loginMessage", "If an account exists for that email, a password reset link will be sent.");
+    } catch (error) {
+      showMessage("loginMessage", error.message || "Could not send the reset email.");
+    } finally {
+      button.removeAttribute("aria-disabled");
+    }
+  });
+})();

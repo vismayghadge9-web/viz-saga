@@ -1,209 +1,101 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VIZ SAGA | My Profile</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="Manage your VIZ SAGA gamer identity, profile, avatar and player progression.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>My Profile | VIZ SAGA</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="logo" href="index.html">VIZ<span>SAGA</span></a>
+    <p class="menu-label">YOUR GAMEVERSE</p>
+    <a href="index.html">⌂ <span>Dashboard</span></a>
+    <a href="games.html">🎮 <span>Explore Games</span></a>
+    <a href="news.html">📰 <span>Gaming News</span></a>
+    <a href="players.html">👥 <span>Player Directory</span></a>
+    <a href="network.html">🔗 <span>My Network</span></a>
+    <a href="community.html">◉ <span>Community Hub</span></a>
+    <a href="leaderboard.html">🏆 <span>Leaderboard</span></a>
+    <div class="sidebar-bottom"><a class="active" href="profile.html">👤 My Profile</a><a href="login.html">🔐 Account</a><p>VIZ SAGA © 2026</p></div>
+  </aside>
 
-<aside class="sidebar">
-  <h2 class="logo">VIZ<span>SAGA</span></h2>
-  <p class="menu-label">MENU</p>
-  <a href="index.html">⌂ Dashboard</a>
-  <a href="games.html">🎮 Explore Games</a>
-  <a href="community.html">◉ Community</a>
-  <a href="leaderboard.html">🏆 Leaderboards</a>
-  <a href="profile.html" class="active">👤 My Profile</a>
-</aside>
+  <main class="main viz-profile">
+    <header class="topbar">
+      <div><span class="muted">YOUR GAMING IDENTITY</span><h2>My Profile</h2></div>
+      <div class="profile-actions"><span class="profile-online">● PLAYER</span><button id="logoutBtn" class="cancel-profile-btn" type="button">LOG OUT</button></div>
+    </header>
 
-<main class="main viz-profile">
-
-  <header class="topbar">
-    <div>
-      <span class="muted">YOUR GAMING IDENTITY</span>
-      <h2>My Profile</h2>
-    </div>
-    <div class="profile-actions">
-  <span class="profile-online">● PLAYER</span>
-  <button id="logoutBtn" class="cancel-profile-btn" type="button">
-  LOG OUT
-  </button>
-    </div>
-  </header>
-
-  <section class="profile-banner">
-    <div class="profile-avatar" id="profileAvatar">V</div>
-    <div class="profile-heading">
-      <span class="profile-tag">VIZ SAGA MEMBER</span>
-      <h1 id="displayName">VIZ Gamer</h1>
-      <p id="displayUsername">@vizgamer</p>
-      <p id="displayBio">Building my gaming legacy.</p>
-    </div>
-    <button class="edit-profile-btn" id="editProfileBtn">✎ Edit Profile</button>
-  </section>
-
-  <section class="profile-stats">
-    <div class="profile-stat">
-      <span>LEVEL</span>
-      <strong id="levelNumber">1</strong>
-    </div>
-    <div class="profile-stat">
-      <span>TOTAL XP</span>
-      <strong id="xpNumber">0</strong>
-    </div>
-    <div class="profile-stat">
-      <span>ACHIEVEMENTS</span>
-      <strong>3</strong>
-    </div>
-    <div class="profile-stat">
-      <span>FAVOURITE GAME</span>
-      <strong id="statGame">Not set</strong>
-    </div>
-  </section>
-
-  <section class="xp-panel">
-    <div class="xp-heading">
-      <div>
-        <span class="muted">PLAYER PROGRESSION</span>
-        <h2>Level <span id="xpLevel">1</span></h2>
-      </div>
-      <strong id="xpProgressText">0 / 100 XP</strong>
-    </div>
-    <div class="xp-track">
-      <div class="xp-fill" id="xpFill"></div>
-    </div>
-    <p id="xpMessage">Earn XP and build your gaming legacy.</p>
-  </section>
-
-  <div class="profile-columns">
-
-    <section class="profile-panel">
-      <span class="muted">PLAYER INFORMATION</span>
-      <h2>About Me</h2>
-
-      <div class="info-row">
-        <span>Username</span>
-        <strong id="infoUsername">@vizgamer</strong>
-      </div>
-      <div class="info-row">
-        <span>Favourite Game</span>
-        <strong id="infoGame">Not set</strong>
-      </div>
-      <div class="info-row">
-        <span>Gaming Platform</span>
-        <strong id="infoPlatform">Not set</strong>
-      </div>
-      <div class="info-row">
-        <span>Gaming Style</span>
-        <strong id="infoStyle">Not set</strong>
-      </div>
+    <section class="profile-banner">
+      <div class="profile-avatar" id="profileAvatar" aria-label="Your gamer avatar">V</div>
+      <div class="profile-heading"><span class="profile-tag">VIZ SAGA MEMBER</span><h1 id="displayName">VIZ Gamer</h1><p id="displayUsername">@vizgamer</p><p id="displayBio">Building my gaming legacy.</p></div>
+      <button class="edit-profile-btn" id="editProfileBtn" type="button">✎ Edit Profile</button>
     </section>
 
-    <section class="profile-panel">
-      <span class="muted">YOUR COLLECTION</span>
-      <h2>Achievements</h2>
-
-      <div class="achievement-list">
-        <div class="achievement">
-          <span class="achievement-icon">🎮</span>
-          <div><strong>First Steps</strong><p>Joined the gaming universe</p></div>
-        </div>
-        <div class="achievement">
-          <span class="achievement-icon">⚡</span>
-          <div><strong>Rising Gamer</strong><p>Started your journey</p></div>
-        </div>
-        <div class="achievement">
-          <span class="achievement-icon">🏆</span>
-          <div><strong>Legacy Begins</strong><p>Created your player profile</p></div>
-        </div>
-      </div>
+    <section class="profile-stats">
+      <div class="profile-stat"><span>LEVEL</span><strong id="levelNumber">1</strong></div>
+      <div class="profile-stat"><span>TOTAL XP</span><strong id="xpNumber">0</strong></div>
+      <div class="profile-stat"><span>ACHIEVEMENTS</span><strong>3</strong></div>
+      <div class="profile-stat"><span>FAVOURITE GAME</span><strong id="statGame">Not set</strong></div>
     </section>
 
-  </div>
+    <section class="xp-panel">
+      <div class="xp-heading"><div><span class="muted">PLAYER PROGRESSION</span><h2>Level <span id="xpLevel">1</span></h2></div><strong id="xpProgressText">0 / 100 XP</strong></div>
+      <div class="xp-track" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="xp-fill" id="xpFill"></div></div>
+      <p id="xpMessage">Your progression will appear here.</p>
+    </section>
 
-  <section class="profile-panel edit-panel" id="profileEditor">
-    <span class="muted">CUSTOMISE YOUR IDENTITY</span>
-    <h2>Edit Your Profile</h2>
-
-    <div class="avatar-editor">
-      <span class="muted">CHOOSE YOUR AVATAR</span>
-      <div class="avatar-options" id="avatarOptions" aria-label="Sample avatar choices">
-        <button type="button" class="avatar-choice" data-avatar="🎮">🎮</button>
-        <button type="button" class="avatar-choice" data-avatar="🐉">🐉</button>
-        <button type="button" class="avatar-choice" data-avatar="⚡">⚡</button>
-        <button type="button" class="avatar-choice" data-avatar="👑">👑</button>
-        <button type="button" class="avatar-choice" data-avatar="🦊">🦊</button>
-        <button type="button" class="avatar-choice" data-avatar="👾">👾</button>
-        <button type="button" class="avatar-choice" data-avatar="🌌">🌌</button>
-        <button type="button" class="avatar-choice" data-avatar="🔥">🔥</button>
-      </div>
-      <label for="avatarUpload">Or upload your own profile picture</label>
-      <input id="avatarUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-      <p class="avatar-help">PNG, JPG, WEBP or GIF · Maximum 2 MB. Your picture appears on your public gamer profile.</p>
+    <div class="profile-columns">
+      <section class="profile-panel"><span class="muted">PLAYER INFORMATION</span><h2>About Me</h2>
+        <div class="info-row"><span>Username</span><strong id="infoUsername">@vizgamer</strong></div>
+        <div class="info-row"><span>Favourite Game</span><strong id="infoGame">Not set</strong></div>
+        <div class="info-row"><span>Gaming Platform</span><strong id="infoPlatform">Not set</strong></div>
+        <div class="info-row"><span>Gaming Style</span><strong id="infoStyle">Not set</strong></div>
+      </section>
+      <section class="profile-panel"><span class="muted">YOUR COLLECTION</span><h2>Achievements</h2>
+        <div class="achievement-list">
+          <div class="achievement"><span class="achievement-icon">🎮</span><div><strong>First Steps</strong><p>Joined the gaming universe</p></div></div>
+          <div class="achievement"><span class="achievement-icon">⚡</span><div><strong>Rising Gamer</strong><p>Started your journey</p></div></div>
+          <div class="achievement"><span class="achievement-icon">🏆</span><div><strong>Legacy Begins</strong><p>Created your player profile</p></div></div>
+        </div>
+      </section>
     </div>
-    <form id="profileForm">
 
-      <label for="playerName">Display Name</label>
-      <input id="playerName" maxlength="24" placeholder="Your gamer name" required>
-
-      <label for="playerUsername">Username</label>
-      <input id="playerUsername" maxlength="20" placeholder="Your username" required>
-
-      <label for="playerBio">Bio</label>
-      <textarea id="playerBio" maxlength="150" rows="3" placeholder="Tell gamers about yourself"></textarea>
-
-      <label for="playerGame">Favourite Game</label>
-      <select id="playerGame">
-        <option value="">Select a game</option>
-        <option>One Piece Bounty Rush</option>
-        <option>Grand Theft Auto</option>
-        <option>PUBG Battlegrounds</option>
-        <option>Minecraft</option>
-        <option>Demon Slayer</option>
-        <option>Elden Ring</option>
-        <option>Other</option>
-      </select>
-
-      <label for="playerPlatform">Gaming Platform</label>
-      <select id="playerPlatform">
-        <option value="">Select platform</option>
-        <option>PlayStation</option>
-        <option>PC</option>
-        <option>Android</option>
-        <option>iOS</option>
-        <option>Xbox</option>
-        <option>Multiple Platforms</option>
-      </select>
-
-      <label for="playerStyle">Gaming Style</label>
-      <select id="playerStyle">
-        <option value="">Select your style</option>
-        <option>Casual Gamer</option>
-        <option>Competitive Gamer</option>
-        <option>Story Mode Lover</option>
-        <option>Anime Gamer</option>
-        <option>All-Rounder</option>
-      </select>
-
-      <div class="profile-form-actions">
-        <button type="submit" class="save-profile-btn">Save Profile</button>
-        <button type="button" class="cancel-profile-btn" id="cancelEdit">Cancel</button>
+    <section class="profile-panel edit-panel" id="profileEditor">
+      <span class="muted">CUSTOMISE YOUR IDENTITY</span><h2>Edit Your Profile</h2>
+      <div class="avatar-editor">
+        <span class="muted">CHOOSE YOUR AVATAR</span>
+        <div class="avatar-options" id="avatarOptions" aria-label="Sample avatar choices">
+          <button type="button" class="avatar-choice" data-avatar="🎮" aria-label="Controller avatar">🎮</button>
+          <button type="button" class="avatar-choice" data-avatar="🐉" aria-label="Dragon avatar">🐉</button>
+          <button type="button" class="avatar-choice" data-avatar="⚡" aria-label="Lightning avatar">⚡</button>
+          <button type="button" class="avatar-choice" data-avatar="👑" aria-label="Crown avatar">👑</button>
+          <button type="button" class="avatar-choice" data-avatar="🦊" aria-label="Fox avatar">🦊</button>
+          <button type="button" class="avatar-choice" data-avatar="👾" aria-label="Alien avatar">👾</button>
+          <button type="button" class="avatar-choice" data-avatar="🌌" aria-label="Galaxy avatar">🌌</button>
+          <button type="button" class="avatar-choice" data-avatar="🔥" aria-label="Fire avatar">🔥</button>
+        </div>
+        <label for="avatarUpload">Or upload your own profile picture</label>
+        <input id="avatarUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+        <p class="avatar-help">PNG, JPG, WEBP or GIF · Maximum 2 MB. Your picture appears on your public gamer profile.</p>
       </div>
-
-      <p id="profileMessage" aria-live="polite"></p>
-
-    </form>
-  </section>
-
-</main>
-
-<script src="script.js"></script>
+      <form id="profileForm">
+        <label for="playerName">Display Name</label><input id="playerName" maxlength="24" autocomplete="nickname" placeholder="Your gamer name" required>
+        <label for="playerUsername">Username</label><input id="playerUsername" maxlength="20" autocomplete="username" placeholder="Your username" required>
+        <label for="playerBio">Bio</label><textarea id="playerBio" maxlength="150" rows="3" placeholder="Tell gamers about yourself"></textarea>
+        <label for="playerGame">Favourite Game</label><select id="playerGame"><option value="">Select a game</option><option>One Piece Bounty Rush</option><option>Grand Theft Auto</option><option>PUBG Battlegrounds</option><option>Minecraft</option><option>Demon Slayer</option><option>Elden Ring</option><option>Other</option></select>
+        <label for="playerPlatform">Gaming Platform</label><select id="playerPlatform"><option value="">Select platform</option><option>PlayStation</option><option>PC</option><option>Android</option><option>iOS</option><option>Xbox</option><option>Multiple Platforms</option></select>
+        <label for="playerStyle">Gaming Style</label><select id="playerStyle"><option value="">Select your style</option><option>Casual Gamer</option><option>Competitive Gamer</option><option>Story Mode Lover</option><option>Anime Gamer</option><option>All-Rounder</option></select>
+        <div class="profile-form-actions"><button type="submit" class="save-profile-btn">Save Profile</button><button type="button" class="cancel-profile-btn" id="cancelEdit">Cancel</button></div>
+        <p id="profileMessage" aria-live="polite" role="status"></p>
+      </form>
+    </section>
+    <footer class="site-footer"><a href="players.html">Find players</a> · <a href="network.html">My network</a> · <a href="policies.html#privacy">Privacy</a></footer>
+  </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js"></script>
-<script src="profile-auth.js"></script>
-  <script src="logout.js"></script>
+  <script src="profile-auth.js" defer></script>
 </body>
 </html>

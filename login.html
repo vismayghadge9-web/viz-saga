@@ -1,141 +1,63 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VIZ SAGA | Account</title>
-<link rel="stylesheet" href="style.css">
-<style>
-.auth-wrap {
-  max-width: 850px;
-  margin: 65px auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-.auth-card {
-  background: #111122;
-  border: 1px solid #34304d;
-  border-radius: 18px;
-  padding: 25px;
-}
-.auth-card h2 { margin: 12px 0 20px; }
-.auth-card label {
-  display: block;
-  color: #aaa8c0;
-  font-size: 12px;
-  margin: 14px 0 7px;
-}
-.auth-card input {
-  width: 100%;
-  padding: 13px;
-  border-radius: 9px;
-  border: 1px solid #34304d;
-  background: #090916;
-  color: white;
-  outline: none;
-}
-.auth-card input:focus { border-color: #9147ff; }
-.auth-card button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 20px;
-  border: 0;
-  border-radius: 9px;
-  color: white;
-  font-weight: 800;
-  background: linear-gradient(110deg,#9147ff,#327cff);
-  cursor: pointer;
-}
-.auth-message {
-  color: #bca4ff;
-  font-size: 12px;
-  line-height: 1.6;
-  margin-top: 15px;
-  overflow-wrap: anywhere;
-}
-.auth-subtitle { color: #9292aa; font-size: 12px; }
-@media(max-width:650px) {
-  .auth-wrap { grid-template-columns: 1fr; margin: 30px auto; }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="Create your VIZ SAGA player account or log in to your gaming profile.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Player Account | VIZ SAGA</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .auth-wrap{max-width:900px;margin:42px auto;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .auth-card{background:#111522;border:1px solid #292f49;border-radius:18px;padding:clamp(20px,4vw,30px);box-shadow:0 18px 45px #0003}
+    .auth-card h2{margin:12px 0}.auth-card label{display:block;color:#b5b8ca;font-size:12px;margin:14px 0 7px}
+    .auth-card input:not([type=checkbox]){width:100%;padding:13px;border-radius:9px;border:1px solid #343b55;background:#090d19;color:white;outline:none}
+    .auth-card input:focus{border-color:#8d6bff;box-shadow:0 0 0 3px #8d6bff22}
+    .auth-card button[type=submit]{width:100%;padding:14px;margin-top:20px;border:0;border-radius:9px;color:white;font-weight:800;background:linear-gradient(110deg,#9147ff,#327cff);cursor:pointer}
+    .auth-card button:disabled{opacity:.65;cursor:wait}.auth-message{color:#c3b3ff;font-size:12px;line-height:1.6;margin-top:15px;overflow-wrap:anywhere;min-height:20px}
+    .auth-subtitle{color:#a1a6ba;font-size:12px;line-height:1.6}.auth-card a{color:#bca4ff;text-decoration:underline}
+    .consent-row{display:flex;gap:10px;align-items:flex-start;margin-top:16px;color:#c3c0d5;font-size:12px;line-height:1.6}
+    .consent-row input{margin-top:3px;accent-color:#9147ff;flex:0 0 auto}
+    .forgot-link{display:inline-block;margin-top:12px;font-size:12px}
+    @media(max-width:700px){.auth-wrap{grid-template-columns:1fr;margin:24px auto}.auth-card{padding:21px}}
+  </style>
 </head>
 <body>
-
-<aside class="sidebar">
-  <h2 class="logo">VIZ<span>SAGA</span></h2>
-  <p class="menu-label">MENU</p>
-  <a href="index.html">⌂ Dashboard</a>
-  <a href="games.html">🎮 Explore Games</a>
-  <a href="community.html">◉ Community</a>
-  <a href="leaderboard.html">🏆 Leaderboards</a>
-  <a href="profile.html">👤 My Profile</a>
-  <a href="login.html" class="active">🔐 Account</a>
-</aside>
-
-<main class="main">
-  <header class="topbar">
-    <div>
-      <span class="muted">JOIN THE GAMEVERSE</span>
-      <h2>Player Account</h2>
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="logo" href="index.html">VIZ<span>SAGA</span></a><p class="menu-label">YOUR GAMEVERSE</p>
+    <a href="index.html">⌂ <span>Dashboard</span></a><a href="games.html">🎮 <span>Explore Games</span></a>
+    <a href="news.html">📰 <span>Gaming News</span></a><a href="players.html">👥 <span>Player Directory</span></a>
+    <a href="network.html">🔗 <span>My Network</span></a><a href="community.html">◉ <span>Community Hub</span></a>
+    <a href="leaderboard.html">🏆 <span>Leaderboard</span></a><div class="sidebar-bottom"><a class="active" href="login.html">🔐 Account</a><p>VIZ SAGA © 2026</p></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="muted">JOIN THE GAMEVERSE</span><h2>Your VIZ ID</h2></div><a href="index.html" class="secondary-btn">← Back to home</a></header>
+    <div class="auth-wrap">
+      <section class="auth-card">
+        <span class="muted">NEW PLAYER</span><h2>Create Account</h2><p class="auth-subtitle">Build your identity in VIZ SAGA. Your gamer profile is created automatically.</p>
+        <form id="signupForm">
+          <label for="signupName">Display Name</label><input id="signupName" maxlength="24" autocomplete="name" required placeholder="Your gamer name">
+          <label for="signupUsername">Username</label><input id="signupUsername" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" required placeholder="e.g. vizgamer">
+          <label for="signupEmail">Email Address</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label for="signupPassword">Password</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters">
+          <div class="consent-row"><input id="signupConsent" type="checkbox" required><label for="signupConsent" style="display:inline;margin:0">I agree to the <a href="policies.html#terms" target="_blank" rel="noopener">Terms & Conditions</a> and acknowledge the <a href="policies.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</label></div>
+          <button type="submit" id="signupButton">CREATE ACCOUNT</button><p class="auth-message" id="signupMessage" aria-live="polite" role="status"></p>
+        </form>
+      </section>
+      <section class="auth-card">
+        <span class="muted">RETURNING PLAYER</span><h2>Welcome back</h2><p class="auth-subtitle">Log in to continue your gaming journey.</p>
+        <form id="loginForm">
+          <label for="loginEmail">Email Address</label><input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password">
+          <button type="submit" id="loginButton">LOGIN TO VIZ SAGA</button>
+          <a href="#" id="forgotPassword" class="forgot-link">Forgot password?</a>
+          <p class="auth-message" id="loginMessage" aria-live="polite" role="status"></p>
+        </form>
+      </section>
     </div>
-  </header>
-
-  <div class="auth-wrap">
-
-    <section class="auth-card">
-      <span class="muted">NEW PLAYER</span>
-      <h2>Create Account</h2>
-      <p class="auth-subtitle">Build your identity in VIZ SAGA.</p>
-
-      <form id="signupForm">
-        <label for="signupName">Display Name</label>
-        <input id="signupName" maxlength="24" required placeholder="Your gamer name">
-
-        <label for="signupUsername">Username</label>
-        <input id="signupUsername" minlength="3" maxlength="20"
-          pattern="[A-Za-z0-9_]+" required placeholder="e.g. vizgamer">
-
-        <label for="signupEmail">Email Address</label>
-        <input id="signupEmail" type="email" required placeholder="you@example.com">
-
-        <label for="signupPassword">Password</label>
-        <input id="signupPassword" type="password" minlength="8"
-          required placeholder="At least 8 characters">
-
-        <div class="consent-row" style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;color:#c3c0d5;font-size:12px;line-height:1.6">
-          <input id="signupConsent" type="checkbox" required style="width:auto;margin-top:3px;accent-color:#9147ff">
-          <label for="signupConsent" style="display:inline;margin:0">I have read and agree to the <a href="policies.html#terms" target="_blank" rel="noopener" style="color:#b88aff;text-decoration:underline">Terms & Conditions</a> and acknowledge the <a href="policies.html#privacy" target="_blank" rel="noopener" style="color:#b88aff;text-decoration:underline">Privacy Policy</a>.</label>
-        </div>
-
-        <button type="submit" id="signupButton">CREATE ACCOUNT</button>
-        <p class="auth-message" id="signupMessage" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <section class="auth-card">
-      <span class="muted">RETURNING PLAYER</span>
-      <h2>Login</h2>
-      <p class="auth-subtitle">Continue your gaming journey.</p>
-
-      <form id="loginForm">
-        <label for="loginEmail">Email Address</label>
-        <input id="loginEmail" type="email" required placeholder="you@example.com">
-
-        <label for="loginPassword">Password</label>
-        <input id="loginPassword" type="password" required placeholder="Your password">
-
-        <button type="submit" id="loginButton">LOGIN TO VIZ SAGA</button>
-        <p class="auth-message" id="loginMessage" aria-live="polite"></p>
-      </form>
-    </section>
-
-  </div>
-  <footer style="text-align:center;color:#9292aa;font-size:12px;padding:20px">© 2026 VIZ SAGA · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="policies.html#copyright">Copyright</a></footer>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="auth.js"></script>
+    <footer class="site-footer">© 2026 VIZ SAGA · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="policies.html#copyright">Copyright</a></footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth.js" defer></script>
 </body>
 </html>

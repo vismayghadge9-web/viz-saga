@@ -1,105 +1,93 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VIZ SAGA | Gaming Universe</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="VIZ SAGA is your gaming universe. Discover games, follow gaming news, build your player identity and connect with gamers.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VIZ SAGA — Enter the Gameverse">
+  <meta property="og:description" content="Discover games, meet gamers and build your legacy.">
+  <meta property="og:url" content="https://viz-saga.vercel.app/">
+  <link rel="canonical" href="https://viz-saga.vercel.app/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <title>VIZ SAGA | Your Gaming Universe</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<aside class="sidebar">
-  <h2 class="logo">VIZ<span>SAGA</span></h2>
-
-  <p class="menu-label">MENU</p>
-  <a class="active" href="index.html">⌂ Dashboard</a>
-  <a href="games.html">🎮 Explore Games</a>
-  <a href="news.html" class="primary-btn">📰 READ GAMING NEWS →</a>
-  <a href="community.html">◉ Community</a>
-  <a href="leaderboard.html">🏆 Leaderboards</a>
-  <a href="profile.html">👤 My Profile</a>
-<a href="login.html">🔐 Login / Sign Up</a>
-  <div class="sidebar-bottom">
-    <p>YOUR GAMING UNIVERSE</p>
-    <span>VIZ SAGA © 2026</span>
-  </div>
-</aside>
-
-<main class="main">
-  <header class="topbar">
-    <div>
-      <span class="muted">WELCOME TO YOUR UNIVERSE</span>
-      <h2>Discover. Play. Conquer.</h2>
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="logo" href="index.html" aria-label="VIZ SAGA home">VIZ<span>SAGA</span></a>
+    <p class="menu-label">YOUR GAMEVERSE</p>
+    <a class="active" href="index.html" aria-current="page">⌂ <span>Dashboard</span></a>
+    <a href="games.html">🎮 <span>Explore Games</span></a>
+    <a href="news.html">📰 <span>Gaming News</span></a>
+    <a href="players.html">👥 <span>Player Directory</span></a>
+    <a href="network.html">🔗 <span>My Network</span></a>
+    <a href="community.html">◉ <span>Community Hub</span></a>
+    <a href="leaderboard.html">🏆 <span>Leaderboard</span></a>
+    <div class="sidebar-bottom">
+      <a href="profile.html">👤 My Profile</a>
+      <a href="login.html">🔐 Login / Sign up</a>
+      <p>DISCOVER. PLAY. CONQUER.</p>
+      <span>VIZ SAGA © 2026</span>
     </div>
-    <a href="login.html" class="primary-btn">LOGIN / SIGN UP</a>
-<a href="profile.html" class="avatar">👤</a>
-    <a href="players.html">👥 Player Directory</a>
-    <a href="players.html">👥 Player Directory</a>
-<a href="network.html">🔗 My Network</a>
-<a href="profile.html">👤 My Profile</a>
-  </header>
+  </aside>
 
-  <section class="hero">
-    <div class="hero-content">
-      <span class="tag">THE NEXT LEVEL STARTS HERE</span>
-      <h1>ENTER THE<br><span>GAMEVERSE.</span></h1>
-      <p>Discover games, meet gamers and build your legacy.</p>
-      <a href="games.html" class="primary-btn">EXPLORE GAMES →</a>
-      <a href="news.html" class="primary-btn">READ GAMING NEWS →</a>
-    </div>
-    <div class="hero-orb">VS</div>
-  </section>
-  <!-- VIZ SAGA INACTIVE AD SPACE -->
-  <div class="viz-ad-space" aria-label="Reserved advertising space, currently inactive">
-    <span>AD SPACE RESERVED</span>
-    <p>Future gaming partnerships and advertisements may appear here.</p>
-    <small>NOT ACTIVE • NO ADS LOADED</small>
-  </div>
-        <h2>Featured Games</h2>
-      </div>
-      <a href="games.html">View all →</a>
-    </div>
-
-    <div class="game-grid">
-      <article class="game-card">
-        <div class="game-art art-one">GTA</div>
-        <h3>Grand Theft Auto</h3>
-        <p>Action • Open World</p>
-      </article>
-
-      <article class="game-card">
-        <div class="game-art art-two">OPBR</div>
-        <h3>One Piece Bounty Rush</h3>
-        <p>Anime • Multiplayer</p>
-      </article>
-
-      <article class="game-card">
-        <div class="game-art art-three">PUBG</div>
-        <h3>PUBG Battlegrounds</h3>
-        <p>Battle Royale • Action</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-heading">
+  <main class="main">
+    <header class="topbar">
       <div>
-        <span class="muted">JOIN THE COMMUNITY</span>
-        <h2>Gaming Universe</h2>
+        <span class="muted">WELCOME TO YOUR UNIVERSE</span>
+        <h2>Discover. Play. Conquer.</h2>
       </div>
-    </div>
-    <div class="community-banner">
-      <div>
-        <h2>Your people. Your games. Your legacy.</h2>
-        <p>Connect with gamers and share your experiences.</p>
+      <nav class="topbar-actions" aria-label="Quick links">
+        <a href="players.html">Find gamers</a>
+        <a href="login.html" class="primary-btn">JOIN VIZ SAGA</a>
+        <a href="profile.html" class="avatar" aria-label="Open your profile">👤</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-content">
+        <span class="tag">THE NEXT LEVEL STARTS HERE</span>
+        <h1>ENTER THE<br><span>GAMEVERSE.</span></h1>
+        <p>Your games. Your people. Your story. Discover new worlds, connect with players and build your gaming identity.</p>
+        <div class="hero-actions">
+          <a href="games.html" class="primary-btn">EXPLORE GAMES <span aria-hidden="true">→</span></a>
+          <a href="players.html" class="secondary-btn">MEET THE COMMUNITY</a>
+        </div>
       </div>
-      <a href="community.html" class="primary-btn">JOIN COMMUNITY →</a>
-    </div>
-  </section>
-  <footer style="text-align:center;color:#9292aa;font-size:12px;padding:28px 10px">© 2026 VIZ SAGA · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="policies.html#copyright">Copyright</a></footer>
-</main>
-<script src="script.js"></script>
+      <div class="hero-orb" aria-hidden="true">VS</div>
+      <div class="hero-glow" aria-hidden="true"></div>
+    </section>
+
+    <section class="quick-grid" aria-label="Explore VIZ SAGA">
+      <a class="quick-card" href="games.html"><span>🎮</span><div><strong>Game Discovery</strong><small>Find your next adventure</small></div><b>→</b></a>
+      <a class="quick-card" href="news.html"><span>📰</span><div><strong>Gaming News</strong><small>Keep up with the gameverse</small></div><b>→</b></a>
+      <a class="quick-card" href="players.html"><span>👥</span><div><strong>Player Directory</strong><small>Find your next teammate</small></div><b>→</b></a>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <div><span class="muted">START EXPLORING</span><h2>Featured Games</h2></div>
+        <a href="games.html">View all games →</a>
+      </div>
+      <div class="game-grid">
+        <a class="game-card" href="games.html"><div class="game-art art-one">GTA</div><h3>Grand Theft Auto</h3><p>Action · Open World</p></a>
+        <a class="game-card" href="games.html"><div class="game-art art-two">OPBR</div><h3>One Piece Bounty Rush</h3><p>Anime · Multiplayer</p></a>
+        <a class="game-card" href="games.html"><div class="game-art art-three">PUBG</div><h3>PUBG Battlegrounds</h3><p>Battle Royale · Action</p></a>
+      </div>
+    </section>
+
+    <section class="section community-banner">
+      <div><span class="muted">YOUR NEXT SQUAD STARTS HERE</span><h2>Find your people. Build your legacy.</h2><p>Set up your gamer profile, follow players and discover the VIZ SAGA community.</p></div>
+      <a href="login.html" class="primary-btn">CREATE YOUR VIZ ID →</a>
+    </section>
+
+    <footer class="site-footer">© 2026 VIZ SAGA · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="policies.html#copyright">Copyright</a></footer>
+  </main>
+  <script src="script.js" defer></script>
 </body>
 </html>
-

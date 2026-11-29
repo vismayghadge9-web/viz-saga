@@ -236,7 +236,8 @@
   document.addEventListener("DOMContentLoaded",async()=>{
     try{
       const page=document.body.dataset.page;
-      if(page==="games"){
+      if(page==="home")await renderHomeFeatured();
+      else if(page==="games"){
         allGames=await loadGames();renderGames(allGames);
         $("#gameSearch")?.addEventListener("input",applyGameFilters);
         document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{

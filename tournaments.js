@@ -21,7 +21,7 @@
     const gameRows=rows;
     if($("statUpcoming"))$("statUpcoming").textContent=rows.filter(x=>["published","registration_closed"].includes(x.status)).length;
     if($("statPlayers"))$("statPlayers").textContent=rows.reduce((sum,x)=>sum+Number(x.registered_count||0),0);
-    if($("statGames"))$("statGames").textContent=new Set((gameRows.data||[]).map(x=>x.game_name)).size;
+    if($("statGames"))$("statGames").textContent=new Set(gameRows.map(x=>x.game_name)).size;
     let active="all";
     const render=()=>{
       const visible=active==="all"?rows:rows.filter(x=>x.status===active);

@@ -29,6 +29,8 @@ const get = (game, a, b, mode = "casual", edition = "bedrock") => api.getStatus(
 test("ten publisher-sourced game records are available", () => {
   assert.equal(api.games.length, 10);
   assert.ok(api.games.every(g => g.source.startsWith("https://")));
+  assert.ok(api.games.find(g => g.id === "apex-legends").platforms.includes("switch2"));
+  assert.ok(!api.games.find(g => g.id === "apex-legends").platforms.includes("switch"));
 });
 test("full crossplay titles allow supported platform pairs", () => {
   for (const [game, a, b] of [["fortnite","pc","playstation"],["rocket-league","pc","xbox"],["fall-guys","switch","playstation"],["helldivers-2","pc","xbox"],["sea-of-thieves","pc","playstation"]]) assert.equal(get(game,a,b).ok, true, game);
@@ -54,4 +56,6 @@ test("Marvel Rivals ranked restrictions differ from casual crossplay", () => {
 test("unsupported platform combinations never return a false positive", () => {
   assert.equal(get("valorant","mobile","xbox").ok, false);
   assert.equal(get("fortnite","pc","pc").ok, true);
+  assert.equal(get("apex-legends","pc","switch").ok, false);
+  assert.equal(get("apex-legends","pc","switch2").ok, true);
 });

@@ -97,7 +97,7 @@
       if(term.length<3){status("Enter at least 3 characters to search.");return;}
       const target=$("dmSearchResults");empty(target,"Searching players…");
       try{
-        const safe=term.replace(/[,%()]/g,"");
+        const safe=term.replace(/[^a-zA-Z0-9 _-]/g,"");
         const {data,error}=await db.from("profiles").select("id,username,display_name,avatar_url")
           .or("username.ilike.%"+safe+"%,display_name.ilike.%"+safe+"%").neq("id",user.id).limit(8);
         if(error)throw error;target.replaceChildren();

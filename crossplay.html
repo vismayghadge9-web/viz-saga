@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="Check whether your friends can play together across PC, PlayStation, Xbox, Nintendo Switch and mobile.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Can We Play Together? | VIZ SAGA</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="crossplay.css">
+</head>
+<body class="crossplay-page">
+  <header class="crossplay-topbar">
+    <a class="logo" href="index.html">VIZ<span>SAGA</span></a>
+    <nav aria-label="Main navigation">
+      <a href="games.html">Explore games</a>
+      <a href="players.html">Find gamers</a>
+      <a href="index.html">Dashboard</a>
+    </nav>
+  </header>
+  <main class="crossplay-main">
+    <section class="crossplay-hero">
+      <span class="crossplay-eyebrow">VIZ SAGA GAMING UTILITIES · 01</span>
+      <h1>CAN WE PLAY<br><span>TOGETHER?</span></h1>
+      <p>Choose a game and two platforms. We'll check whether you can join the same multiplayer session—and flag the important exceptions.</p>
+      <div class="crossplay-platform-strip" aria-hidden="true"><span>PC</span><span>PLAYSTATION</span><span>XBOX</span><span>SWITCH</span><span>MOBILE</span></div>
+    </section>
+
+    <section class="crossplay-tool panel" aria-labelledby="checkerTitle">
+      <div class="crossplay-section-heading">
+        <div><span class="crossplay-eyebrow">CROSSPLAY COMPATIBILITY</span><h2 id="checkerTitle">Check your platforms</h2></div>
+        <span class="crossplay-live-label"><i></i> DATA-LED CHECK</span>
+      </div>
+      <div class="crossplay-form-grid">
+        <label class="crossplay-field crossplay-game-field">Game
+          <select id="crossplayGame"></select>
+        </label>
+        <label class="crossplay-field">Your platform
+          <select id="platformOne">
+            <option value="pc">PC</option><option value="playstation">PlayStation</option><option value="xbox">Xbox</option><option value="switch">Nintendo Switch</option><option value="mobile">Mobile</option>
+          </select>
+        </label>
+        <label class="crossplay-field">Friend's platform
+          <select id="platformTwo">
+            <option value="playstation">PlayStation</option><option value="pc">PC</option><option value="xbox">Xbox</option><option value="switch">Nintendo Switch</option><option value="mobile">Mobile</option>
+          </select>
+        </label>
+        <label class="crossplay-field" id="editionField" hidden>Game edition
+          <select id="minecraftEdition"><option value="bedrock">Bedrock Edition</option><option value="java">Java Edition</option></select>
+        </label>
+        <label class="crossplay-field" id="modeField">Game mode
+          <select id="crossplayMode"><option value="casual">Casual / Standard</option><option value="ranked">Ranked / Competitive</option></select>
+        </label>
+      </div>
+      <button class="crossplay-check-btn" id="checkCrossplay" type="button">CHECK COMPATIBILITY <span aria-hidden="true">→</span></button>
+      <div class="crossplay-result" id="crossplayResult" aria-live="polite">
+        <div class="crossplay-result-icon">?</div><div><strong>Ready when you are</strong><p>Select a game and both platforms to see whether you can play together.</p></div>
+      </div>
+      <p class="crossplay-disclaimer">Compatibility can depend on game version, region, account linking, privacy settings and matchmaking mode. Always check the linked publisher guidance before buying or organising a session.</p>
+    </section>
+
+    <section class="crossplay-library">
+      <div class="crossplay-section-heading"><div><span class="crossplay-eyebrow">SUPPORTED TITLES</span><h2>Games in the checker</h2></div><span id="crossplayCount"></span></div>
+      <div class="crossplay-game-grid" id="crossplayGameGrid"></div>
+    </section>
+
+    <section class="crossplay-method panel">
+      <span class="crossplay-eyebrow">HOW WE HANDLE ACCURACY</span>
+      <h2>No guessing. Important caveats included.</h2>
+      <p>Compatibility entries are based on publisher or developer support pages. We distinguish crossplay (playing together) from cross-progression (sharing progress). A game can support one without supporting the other.</p>
+      <p id="crossplayUpdated">Compatibility records last reviewed: 29 November 2026.</p>
+    </section>
+    <footer class="site-footer">© 2026 VIZ SAGA · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a></footer>
+  </main>
+  <script src="crossplay.js" defer></script>
+</body>
+</html>

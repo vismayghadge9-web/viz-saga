@@ -7,6 +7,7 @@ VIZ SAGA is a static gaming discovery and community website deployed on Vercel, 
 - Dedicated game profiles with release details, genres, platforms and official links
 - Game studio directory and studio histories with key people
 - Community emoji ratings (one rating per authenticated account per game)
+- **Can We Play Together? crossplay checker** with PC, PlayStation, Xbox, Switch and mobile platform comparisons, edition/mode caveats and publisher source links
 - Gaming news directory linking to original publishers
 - Supabase email/password authentication
 - Player profiles, public directory and follow/unfollow
@@ -15,7 +16,8 @@ VIZ SAGA is a static gaming discovery and community website deployed on Vercel, 
 
 ## Project structure
 - Static HTML pages are served directly by Vercel.
-- `style.css` contains shared design and responsive styles.
+- `style.css` contains shared styles; `crossplay.css` styles the crossplay utility.
+- `crossplay.js` contains publisher-sourced compatibility records and the interactive checker.
 - `script.js` contains shared navigation and existing site interactions.
 - `game-hub.js` powers game catalogue, game details, studio directory, studio profiles and emoji ratings.
 - `auth.js` handles signup, login, profile bootstrap and password reset requests.
@@ -37,9 +39,7 @@ VIZ SAGA is a static gaming discovery and community website deployed on Vercel, 
 
 ## Editorial data policy
 Game release dates, regional launch notes and platform availability can vary by territory, edition and service status. Each catalogue entry carries a source URL where possible. Unconfirmed or region-dependent release dates are labelled rather than guessed. Studio biographies are concise editorial summaries; key people and roles should be updated when reliable sources change.
-
-## Feature boundaries
-Community posts, comments, direct messages, clans and tournaments are not yet implemented. XP remains controlled by the platform; the client must not be allowed to award itself XP.
+Crossplay records link to publisher/developer support pages and call out known edition or matchmaking restrictions. Compatibility can change after game updates; records must be reviewed before expanding the supported list.
 
 ## Pre-launch test checklist
 - Test game catalogue search and category filters.
@@ -47,6 +47,8 @@ Community posts, comments, direct messages, clans and tournaments are not yet im
 - Open studio pages and check portfolio and people sections.
 - Test emoji ratings while signed in, signed out and after changing a rating.
 - Confirm one account cannot submit multiple ratings for the same game.
+- Test crossplay combinations for supported, unsupported and restricted platform pairs.
+- Verify Minecraft Java versus Bedrock edition logic.
 - Create an account and confirm email when required.
 - Edit profile details and upload a valid avatar.
 - Follow/unfollow another account; verify directory, network and leaderboard.

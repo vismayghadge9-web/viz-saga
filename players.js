@@ -72,7 +72,15 @@ function displayPlayers(players) {
 
     const avatar = document.createElement("div");
     avatar.className = "gamer-avatar";
-    avatar.textContent = "🎮";
+    if (player.avatar_url && /^https:\/\//i.test(player.avatar_url)) {
+      const img = document.createElement("img");
+      img.src = player.avatar_url;
+      img.alt = player.display_name ? player.display_name + " avatar" : "Gamer avatar";
+      avatar.appendChild(img);
+    } else {
+      avatar.textContent = player.avatar_url && player.avatar_url.startsWith("preset:")
+        ? player.avatar_url.slice(7) : "🎮";
+    }
 
     const name = document.createElement("h3");
     name.textContent = player.display_name || "Gamer";

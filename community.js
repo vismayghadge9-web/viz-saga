@@ -74,7 +74,7 @@
     const [profiles,commentsResult,reactionsResult,ownResult]=await Promise.all([
       getProfiles(authorIds),
       db.from("community_comments").select("id,post_id,author_id,body,created_at").in("post_id",postIds).eq("status","approved").order("created_at",{ascending:true}),
-      db.from("community_reaction_counts").select("post_id,reaction,total").in("post_id",postIds),
+      db.from("community_reaction_totals").select("post_id,reaction,total").in("post_id",postIds),
       user?db.from("community_reactions").select("post_id,reaction").eq("user_id",user.id).in("post_id",postIds):Promise.resolve({data:[],error:null})
     ]);
     if(commentsResult.error||reactionsResult.error||ownResult.error){feed.replaceChildren(el("div","community-empty","Some discussion details could not be loaded. Please refresh."));return;}

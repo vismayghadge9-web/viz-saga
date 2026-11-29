@@ -1346,3 +1346,5 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .release-source{display:inline-block;margin-top:7px;color:#8e9bcb;font-size:9px;font-weight:800;letter-spacing:.8px}
 .release-source:hover{color:#c7a6ff}
 @media(max-width:600px){.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.release-note{margin-top:5px;color:#8f91a9;font-size:10px;line-height:1.45}

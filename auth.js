@@ -35,9 +35,23 @@ if (signupForm) {
     }
 
     try {
+      const consent = document.getElementById("signupConsent");
+      if (!consent || !consent.checked) {
+        throw new Error("Please accept the Terms & Conditions and acknowledge the Privacy Policy to create an account.");
+      }
+
       const { data, error } = await vizSupabase.auth.signUp({
         email,
-        password
+        password,
+        options: {
+          data: {
+            display_name: displayName,
+            username: username,
+            terms_accepted: true,
+            policy_version: "1.0",
+            terms_accepted_at: new Date().toISOString()
+          }
+        }
       });
 
       if (error) throw error;

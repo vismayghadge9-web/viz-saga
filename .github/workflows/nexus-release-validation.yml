@@ -1,0 +1,85 @@
+name: NEXUS release validation
+
+on:
+  pull_request:
+    branches: [integration/viz-saga-nexus-release]
+    paths:
+      - "index.html"
+      - "profile.html"
+      - "profile-auth.js"
+      - "profile-creator.js"
+      - "player.html"
+      - "player.js"
+      - "community.html"
+      - "community.js"
+      - "community.css"
+      - "community-moderation.html"
+      - "community-moderation.js"
+      - "clans.html"
+      - "clans.js"
+      - "lfg.html"
+      - "lfg.js"
+      - "release-calendar.html"
+      - "release-calendar.js"
+      - "membership.html"
+      - "membership.js"
+      - "navigation.js"
+      - "style.css"
+      - ".github/workflows/nexus-release-validation.yml"
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript syntax
+        run: |
+          set -e
+          for file in *.js; do
+            node --check "$file"
+          done
+      - name: Validate sitemap XML
+        run: python -c "import xml.etree.ElementTree as ET; ET.parse('sitemap.xml'); print('sitemap.xml valid')"
+      - name: Validate changed page assets and duplicate IDs
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          pages = [
+              "index.html", "profile.html", "player.html", "community.html",
+              "community-moderation.html", "clans.html", "lfg.html",
+              "release-calendar.html", "membership.html"
+          ]
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = set()
+                  self.duplicates = []
+                  self.assets = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  value = a.get("id")
+                  if value:
+                      if value in self.ids:
+                          self.duplicates.append(value)
+                      self.ids.add(value)
+                  for key in ("src", "href"):
+                      value = a.get(key, "")
+                      if value and not value.startswith(("http://", "https://", "mailto:", "tel:", "#", "data:", "javascript:")):
+                          value = value.split("#", 1)[0].split("?", 1)[0]
+                          if value and not value.startswith(("/", "mailto:")):
+                              self.assets.append(value)
+          for page in pages:
+              parser = Check()
+              parser.feed(Path(page).read_text(encoding="utf-8"))
+              missing = [asset for asset in parser.assets if not Path(asset).exists()]
+              assert not parser.duplicates, f"{page}: duplicate IDs {parser.duplicates}"
+              assert not missing, f"{page}: missing local assets {missing}"
+              print(f"{page}: IDs and local assets OK")
+          assert "COMING SOON" in Path("membership.html").read_text(encoding="utf-8").upper()
+          assert "COMING SOON" in Path("messages.html").read_text(encoding="utf-8").upper()
+          print("Membership checkout and direct messaging remain disabled.")
+          PY

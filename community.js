@@ -7,7 +7,8 @@
   const MAX_FILES = 5, MAX_IMAGE = 8 * 1024 * 1024, MAX_VIDEO = 30 * 1024 * 1024;
   const MIME_EXT = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm"};
   const REACTIONS = [["like","👍"],["gg","🎮"],["fire","🔥"],["laugh","😂"]];
-  let user = null, selectedFiles = [], gameCommunities = [], activeGameSlug = null, feedSort = "latest", favoriteGame = "", libraryGameInterests = [], followedAuthorIds = new Set(), communityIsBanned = false, activeBanId = null;\n  const discoveryFeedback = { hiddenPostIds: new Set(), boostedGameSlugs: new Map() };
+  let user = null, selectedFiles = [], gameCommunities = [], activeGameSlug = null, feedSort = "latest", favoriteGame = "", libraryGameInterests = [], followedAuthorIds = new Set(), communityIsBanned = false, activeBanId = null;
+  const discoveryFeedback = { hiddenPostIds: new Set(), boostedGameSlugs: new Map() };
   const el = (tag, cls, value) => { const n=document.createElement(tag); if(cls)n.className=cls; if(value!==undefined)n.textContent=value; return n; };
   const initials = value => String(value||"VS").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
   const safeUrl = value => { try { const u=new URL(value); return u.protocol==="https:"?u.href:""; } catch { return ""; } };
@@ -151,7 +152,8 @@
   async function loadFeed(){
     const feed=$("communityFeed");feed.replaceChildren(el("div","community-empty","Loading discussions..."));
     const selected=gameCommunities.find(g=>g.slug===activeGameSlug);
-    $("communityFeedTitle").textContent=(selected?selected.name+" · ":"")+(feedSort==="trending"?"Trending discussions":feedSort==="for-you"?"Picked for you":feedSort==="following"?"Following":"Latest discussions");\n    const discoveryPanel=$("communityDiscoveryPanel");if(discoveryPanel)discoveryPanel.hidden=feedSort!=="for-you";
+    $("communityFeedTitle").textContent=(selected?selected.name+" · ":"")+(feedSort==="trending"?"Trending discussions":feedSort==="for-you"?"Picked for you":feedSort==="following"?"Following":"Latest discussions");
+    const discoveryPanel=$("communityDiscoveryPanel");if(discoveryPanel)discoveryPanel.hidden=feedSort!=="for-you";
     if(feedSort==="for-you" && !user){feed.replaceChildren(el("div","community-empty","Sign in with your VIZ ID to get game and creator recommendations."));return;}
     if(feedSort==="following" && !user){feed.replaceChildren(el("div","community-empty","Sign in with your VIZ ID to see posts from creators you follow."));return;}
     if(feedSort==="following" && !followedAuthorIds.size){feed.replaceChildren(el("div","community-empty","You are not following any creators yet. Visit the Player Directory, find gamers you enjoy, and follow them to build this feed."));return;}
@@ -215,7 +217,8 @@
         const creatorAffinity=followedAuthorIds.has(post.author_id)?10:0;
         const engagement=Math.min(7,(reactionCounts.get(post.id)||0)*0.45+(commentCounts.get(post.id)||0)*0.9);
         const explorationBonus=libraryGameInterests.length && !favouriteMatch && !libraryAffinity ? 1.5 : 0;
-        const explicitBoost=post.game_slug ? (discoveryFeedback.boostedGameSlugs.get(post.game_slug)||0) : 0;\n        return favouriteAffinity+libraryAffinity+creatorAffinity+recency+engagement+explorationBonus+explicitBoost;
+        const explicitBoost=post.game_slug ? (discoveryFeedback.boostedGameSlugs.get(post.game_slug)||0) : 0;
+        return favouriteAffinity+libraryAffinity+creatorAffinity+recency+engagement+explorationBonus+explicitBoost;
       };
       displayPosts.sort((a,b)=>score(b)-score(a)||new Date(b.created_at)-new Date(a.created_at));
       // Keep the first screen varied instead of letting one game dominate every slot.
@@ -227,9 +230,14 @@
         else deferred.push(post);
       });
       displayPosts=diversified.concat(deferred);
-    } else displayPosts.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));\n\n    if(feedSort==="for-you" && discoveryFeedback.hiddenPostIds.size){\n      displayPosts=displayPosts.filter(post=>!discoveryFeedback.hiddenPostIds.has(post.id));\n    }
+    } else displayPosts.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
 
-    if(feedSort==="for-you" && !displayPosts.length){feed.replaceChildren(el("div","community-empty","You have hidden every recommendation in this view. Reset your feed tuning to see them again."));return;}\n    const counts=new Map((reactionsResult.data||[]).map(r=>[r.post_id+":"+r.reaction,Number(r.total)]));
+    if(feedSort==="for-you" && discoveryFeedback.hiddenPostIds.size){
+      displayPosts=displayPosts.filter(post=>!discoveryFeedback.hiddenPostIds.has(post.id));
+    }
+
+    if(feedSort==="for-you" && !displayPosts.length){feed.replaceChildren(el("div","community-empty","You have hidden every recommendation in this view. Reset your feed tuning to see them again."));return;}
+    const counts=new Map((reactionsResult.data||[]).map(r=>[r.post_id+":"+r.reaction,Number(r.total)]));
     const own=new Set((ownResult.data||[]).map(r=>r.post_id+":"+r.reaction));
     feed.replaceChildren();
     for(const post of displayPosts){
@@ -248,7 +256,8 @@
       });card.append(grid);}
       const actions=el("div","community-post-actions");
       REACTIONS.forEach(([key,emoji])=>{const b=el("button","community-reaction",emoji+" "+(counts.get(post.id+":"+key)||0));b.type="button";b.classList.toggle("active",own.has(post.id+":"+key));b.disabled=!user||communityIsBanned;b.title=!user?"Log in to react":communityIsBanned?"Reactions are unavailable while your community account is restricted":"React to this post";b.addEventListener("click",()=>toggleReaction(post.id,key,b));actions.append(b);});
-      if(feedSort==="for-you" && user){const more=el("button","community-discovery-action","More like this");more.type="button";more.addEventListener("click",()=>{if(post.game_slug)discoveryFeedback.boostedGameSlugs.set(post.game_slug,Math.min(24,(discoveryFeedback.boostedGameSlugs.get(post.game_slug)||0)+8));loadFeed();});actions.append(more);const less=el("button","community-discovery-action","Not interested");less.type="button";less.addEventListener("click",()=>{discoveryFeedback.hiddenPostIds.add(post.id);loadFeed();});actions.append(less);}\n      const report=el("button","community-report","Report");report.type="button";report.disabled=!user;report.addEventListener("click",()=>reportPost(post.id));actions.append(report);card.append(actions);
+      if(feedSort==="for-you" && user){const more=el("button","community-discovery-action","More like this");more.type="button";more.addEventListener("click",()=>{if(post.game_slug)discoveryFeedback.boostedGameSlugs.set(post.game_slug,Math.min(24,(discoveryFeedback.boostedGameSlugs.get(post.game_slug)||0)+8));loadFeed();});actions.append(more);const less=el("button","community-discovery-action","Not interested");less.type="button";less.addEventListener("click",()=>{discoveryFeedback.hiddenPostIds.add(post.id);loadFeed();});actions.append(less);}
+      const report=el("button","community-report","Report");report.type="button";report.disabled=!user;report.addEventListener("click",()=>reportPost(post.id));actions.append(report);card.append(actions);
       const commentBox=el("div","community-comments");
       const postComments=comments.filter(c=>c.post_id===post.id);
       postComments.slice(-5).forEach(c=>{const p=commentProfiles.get(c.author_id)||{};const row=el("div","community-comment");row.append(el("strong","",p.display_name||"Player"),document.createTextNode(c.body),el("small","",dateLabel(c.created_at)));if(user){const flag=el("button","community-report","Report comment");flag.type="button";flag.addEventListener("click",()=>reportComment(c.id));row.append(flag);}commentBox.append(row);});
@@ -339,7 +348,8 @@ async function reportComment(commentId){
   if(forYouTab && !user){forYouTab.title="Sign in to personalise your feed";}
   const followingTab=document.querySelector('[data-feed-sort="following"]');
   if(followingTab && !user){followingTab.title="Sign in to see creators you follow";}
-  $("resetDiscoveryFeedback")?.addEventListener("click",()=>{discoveryFeedback.hiddenPostIds.clear();discoveryFeedback.boostedGameSlugs.clear();loadFeed();});\n  $("communityRefresh").addEventListener("click",loadFeed);
+  $("resetDiscoveryFeedback")?.addEventListener("click",()=>{discoveryFeedback.hiddenPostIds.clear();discoveryFeedback.boostedGameSlugs.clear();loadFeed();});
+  $("communityRefresh").addEventListener("click",loadFeed);
   bindFeedSort();
   (async()=>{try{await loadIdentity();await loadGameCommunities();await loadFeed();}catch(error){status(error.message||"Community could not be initialised.");}})();
 })();

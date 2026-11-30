@@ -25,4 +25,26 @@ backdrop.addEventListener("click",close);
 aside.querySelectorAll("a").forEach(a=>a.addEventListener("click",close));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
 window.matchMedia("(min-width: 601px)").addEventListener?.("change",close);
+
+/* Persistent, thumb-friendly mobile shortcuts for the most-used destinations. */
+const mobileDock=document.createElement("nav");
+mobileDock.className="mobile-quick-nav";
+mobileDock.setAttribute("aria-label","Quick navigation");
+const dockItems=[
+ ["index.html","⌂","Home"],
+ ["games.html","🎮","Games"],
+ ["community.html","◉","Community"],
+ ["players.html","👥","Players"],
+ ["profile.html","👤","Profile"]
+];
+dockItems.forEach(([href,icon,label])=>{
+ const link=document.createElement("a");
+ link.href=href;
+ link.className="mobile-quick-link"+(active===href?" active":"");
+ if(active===href)link.setAttribute("aria-current","page");
+ const symbol=document.createElement("span");symbol.className="mobile-quick-icon";symbol.setAttribute("aria-hidden","true");symbol.textContent=icon;
+ const caption=document.createElement("span");caption.textContent=label;
+ link.append(symbol,caption);mobileDock.append(link);
+});
+document.body.append(mobileDock);
 })();

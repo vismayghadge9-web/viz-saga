@@ -21,6 +21,20 @@
     let selectedAvatar = "";
     let pendingAvatarFile = null;
     let previewUrl = "";
+    const cropper = $("avatarCropper");
+    const cropCanvas = $("avatarCropCanvas");
+    const cropContext = cropCanvas?.getContext("2d");
+    const cropZoom = $("avatarCropZoom");
+    const cropZoomValue = $("avatarCropZoomValue");
+    const applyCropButton = $("applyAvatarCrop");
+    let cropImage = null;
+    let cropSourceUrl = "";
+    let cropFileName = "";
+    let cropZoomLevel = 1;
+    let cropOffsetX = 0;
+    let cropOffsetY = 0;
+    let cropPointer = null;
+    let cropLastPointer = null;
 
     const say = value => { message.textContent = value; };
     const safeText = (id, value) => { const el = $(id); if (el) el.textContent = value; };
@@ -159,6 +173,141 @@
       status.textContent = items.length + " approved community " + (items.length === 1 ? "post" : "posts") + " in your showcase.";
     }
 
+    function drawAvatarCrop() {
+      if (!cropImage || !cropContext || !cropCanvas) return;
+      const size = cropCanvas.width;
+      const scale = Math.max(size / cropImage.naturalWidth, size / cropImage.naturalHeight) * cropZoomLevel;
+      const width = cropImage.naturalWidth * scale;
+      const height = cropImage.naturalHeight * scale;
+      cropOffsetX = Math.min(0, Math.max(size - width, cropOffsetX));
+      cropOffsetY = Math.min(0, Math.max(size - height, cropOffsetY));
+      cropContext.clearRect(0, 0, size, size);
+      cropContext.fillStyle = "#090b16";
+      cropContext.fillRect(0, 0, size, size);
+      cropContext.drawImage(cropImage, cropOffsetX, cropOffsetY, width, height);
+    }
+
+    function closeAvatarCropper() {
+      if (cropSourceUrl) URL.revokeObjectURL(cropSourceUrl);
+      cropSourceUrl = "";
+      cropImage = null;
+      cropPointer = null;
+      if (cropper) cropper.hidden = true;
+      if (avatarInput) avatarInput.value = "";
+    }
+
+    function openAvatarCropper(file) {
+      cropFileName = file.name || "nexus-avatar";
+      cropSourceUrl = URL.createObjectURL(file);
+      cropImage = new Image();
+      cropImage.onload = () => {
+        const size = cropCanvas.width;
+        const scale = Math.max(size / cropImage.naturalWidth, size / cropImage.naturalHeight);
+        cropZoomLevel = 1;
+        cropOffsetX = (size - cropImage.naturalWidth * scale) / 2;
+        cropOffsetY = (size - cropImage.naturalHeight * scale) / 2;
+        cropZoom.value = "1";
+        cropZoomValue.value = "1.0×";
+        drawAvatarCrop();
+        cropper.hidden = false;
+        applyCropButton.focus();
+      };
+      cropImage.onerror = () => {
+        closeAvatarCropper();
+        say("That image could not be opened. Please choose another picture.");
+      };
+      cropImage.src = cropSourceUrl;
+    }
+
+    cropZoom?.addEventListener("input", () => {
+      if (!cropImage) return;
+      const previous = cropZoomLevel;
+      cropZoomLevel = Number(cropZoom.value) || 1;
+      const ratio = cropZoomLevel / previous;
+      const center = cropCanvas.width / 2;
+      cropOffsetX = center - (center - cropOffsetX) * ratio;
+      cropOffsetY = center - (center - cropOffsetY) * ratio;
+      cropZoomValue.value = cropZoomLevel.toFixed(1) + "×";
+      drawAvatarCrop();
+    });
+
+    cropCanvas?.addEventListener("pointerdown", event => {
+      if (!cropImage) return;
+      cropPointer = event.pointerId;
+      cropLastPointer = { x: event.clientX, y: event.clientY };
+      cropCanvas.setPointerCapture(event.pointerId);
+      cropCanvas.classList.add("dragging");
+    });
+    cropCanvas?.addEventListener("pointermove", event => {
+      if (cropPointer !== event.pointerId || !cropLastPointer) return;
+      const bounds = cropCanvas.getBoundingClientRect();
+      const factorX = cropCanvas.width / bounds.width;
+      const factorY = cropCanvas.height / bounds.height;
+      cropOffsetX += (event.clientX - cropLastPointer.x) * factorX;
+      cropOffsetY += (event.clientY - cropLastPointer.y) * factorY;
+      cropLastPointer = { x: event.clientX, y: event.clientY };
+      drawAvatarCrop();
+    });
+    const finishCropDrag = event => {
+      if (cropPointer !== event.pointerId) return;
+      cropPointer = null;
+      cropLastPointer = null;
+      cropCanvas.classList.remove("dragging");
+    };
+    cropCanvas?.addEventListener("pointerup", finishCropDrag);
+    cropCanvas?.addEventListener("pointercancel", finishCropDrag);
+    cropCanvas?.addEventListener("lostpointercapture", () => {
+      cropPointer = null;
+      cropLastPointer = null;
+      cropCanvas?.classList.remove("dragging");
+    });
+
+    cropper?.querySelectorAll("[data-crop-cancel]").forEach(button => {
+      button.addEventListener("click", closeAvatarCropper);
+    });
+    applyCropButton?.addEventListener("click", () => {
+      if (!cropImage || !cropCanvas) return;
+      const size = cropCanvas.width;
+      const scale = Math.max(size / cropImage.naturalWidth, size / cropImage.naturalHeight) * cropZoomLevel;
+      const sourceX = -cropOffsetX / scale;
+      const sourceY = -cropOffsetY / scale;
+      const sourceSize = size / scale;
+      const output = document.createElement("canvas");
+      output.width = 512;
+      output.height = 512;
+      const context = output.getContext("2d");
+      if (!context) {
+        say("Could not prepare the cropped image. Please try again.");
+        return;
+      }
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(cropImage, sourceX, sourceY, sourceSize, sourceSize, 0, 0, 512, 512);
+      applyCropButton.disabled = true;
+      applyCropButton.textContent = "PREPARING…";
+      output.toBlob(blob => {
+        applyCropButton.disabled = false;
+        applyCropButton.textContent = "Use this picture";
+        if (!blob) {
+          say("Could not crop this image. Please try another one.");
+          return;
+        }
+        const croppedFile = new File([blob], cropFileName.replace(/\.[^.]+$/, "") + "-nexus-avatar.webp", { type: "image/webp", lastModified: Date.now() });
+        if (croppedFile.size > 2 * 1024 * 1024) {
+          say("The cropped image is still too large. Please choose a smaller source image.");
+          return;
+        }
+        pendingAvatarFile = croppedFile;
+        selectedAvatar = "";
+        avatarOptions?.querySelectorAll("[data-avatar]").forEach(option => option.classList.remove("selected"));
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = URL.createObjectURL(croppedFile);
+        paintAvatar($("profileAvatar"), previewUrl, "🎮", true);
+        closeAvatarCropper();
+        say("Crop applied. Save your profile to upload this picture.");
+      }, "image/webp", 0.9);
+    });
+
     function fillForm() {
       fields.name.value = profile.display_name || "";
       fields.username.value = profile.username || "";
@@ -225,13 +374,7 @@
         say("Choose a PNG, JPG, WEBP or GIF image smaller than 2 MB.");
         return;
       }
-      pendingAvatarFile = file;
-      selectedAvatar = "";
-      avatarOptions?.querySelectorAll("[data-avatar]").forEach(option => option.classList.remove("selected"));
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      previewUrl = URL.createObjectURL(file);
-      paintAvatar($("profileAvatar"), previewUrl, "🎮", true);
-      say("Picture ready. Save your profile to upload it.");
+      openAvatarCropper(file);
     });
 
     $("editProfileBtn")?.addEventListener("click", () => {

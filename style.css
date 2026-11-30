@@ -1585,3 +1585,43 @@ img,video{max-width:100%}
 .membership-faq details p{max-width:800px;margin-top:10px;color:#aeb2c8;font-size:13px;line-height:1.7}
 @media(max-width:760px){.membership-plans{grid-template-columns:1fr}.membership-free-note{align-items:flex-start;flex-direction:column}.membership-free-note .secondary-btn{white-space:normal}.membership-card{padding:22px}}
 @media(max-width:600px){.membership-status{font-size:8px;padding:7px 9px}.membership-hero{margin-top:14px}.membership-promise{align-items:flex-start;line-height:1.5}}
+
+
+/* NEXUS Phase 1 — creator identity and profile insights */
+.profile-banner{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 82% 10%,rgba(137,83,255,.30),transparent 36%),radial-gradient(ellipse at 8% 100%,rgba(40,130,255,.16),transparent 42%),linear-gradient(120deg,#151329,#101d36)}
+.profile-banner:after{content:"";position:absolute;inset:auto -8% -68% 45%;height:220px;border:1px solid #ffffff12;border-radius:50%;transform:rotate(-12deg);pointer-events:none;z-index:-1}
+.profile-banner-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-left:auto}
+.profile-preview-btn,.profile-share-btn{display:inline-flex;min-height:42px;align-items:center;justify-content:center;padding:11px 13px;border:1px solid #514477;border-radius:10px;background:#171a30;color:#e4dcff;text-decoration:none;font-size:10px;font-weight:850;letter-spacing:.55px;cursor:pointer}
+.profile-share-btn{background:linear-gradient(105deg,#34245c,#1d3e70)}
+.profile-share-btn.is-copied,.public-share.is-copied{border-color:#397e68;background:#17382f;color:#b6f6d7}
+.creator-insights{margin:22px 0;background:radial-gradient(ellipse at 100% 0,rgba(89,65,157,.16),transparent 38%),linear-gradient(145deg,#13162a,#101827)}
+.creator-insights-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.creator-insights-heading h2{margin:7px 0 4px}
+.creator-live-label{padding:7px 10px;border:1px solid #3b4564;border-radius:999px;color:#a9c8ff;font-size:9px;font-weight:900;letter-spacing:1px}
+.creator-insights-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:18px 0}
+.creator-metric{min-width:0;padding:15px;border:1px solid #2c3450;border-radius:12px;background:rgba(8,13,27,.62)}
+.creator-metric span{display:block;color:#929db8;font-size:9px;font-weight:850;letter-spacing:.8px}
+.creator-metric strong{display:block;margin-top:8px;color:#eee8ff;font-size:25px;font-variant-numeric:tabular-nums}
+.profile-completion{padding:15px;border:1px solid #333452;border-radius:12px;background:#0d1323}
+.profile-completion-copy{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:11px}
+.profile-completion-copy div{display:grid;gap:4px}
+.profile-completion-copy strong{font-size:12px;color:#e9e5f6}
+.profile-completion-copy span{font-size:10px;color:#929bb3}
+.profile-completion-copy>strong{font-size:18px;color:#c5a7ff}
+.profile-completion-track{height:8px;overflow:hidden;border-radius:99px;background:#272b43}
+.profile-completion-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9147ff,#368dff);transition:width .35s ease}
+.creator-insights-note{margin:12px 0 0;color:#828da8;font-size:10px;line-height:1.55}
+.creator-achievement{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #2b3047;border-radius:11px;background:#101624}
+.creator-achievement.is-unlocked{border-color:#57477e;background:linear-gradient(110deg,#211b38,#131d31)}
+.creator-achievement-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#20233a;color:#c8adff;font-size:16px}
+.creator-achievement-copy{display:grid;gap:4px;min-width:0;flex:1}
+.creator-achievement-copy strong{font-size:11px;color:#e8e4f4}
+.creator-achievement-copy small{font-size:10px;color:#929ab0;line-height:1.4}
+.creator-achievement-state{font-size:8px;font-weight:900;letter-spacing:.7px;color:#777f96;white-space:nowrap}
+.creator-achievement.is-unlocked .creator-achievement-state{color:#9ce7c4}
+.public-profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.public-profile-actions .public-follow{margin-top:0}
+.public-share{min-height:43px;padding:12px 17px;border:1px solid #4a4771;border-radius:10px;background:#171b30;color:#e0d7ff;font-weight:800;cursor:pointer}
+@media(max-width:760px){.creator-insights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-banner-actions{width:100%;justify-content:flex-start;margin-left:0}}
+@media(max-width:480px){.profile-banner{padding:20px}.profile-banner-actions>*{flex:1}.creator-metric{padding:12px}.creator-metric strong{font-size:22px}.creator-achievement{align-items:flex-start}.creator-achievement-state{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.profile-completion-track span{transition:none}}

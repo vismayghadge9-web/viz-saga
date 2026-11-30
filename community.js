@@ -106,6 +106,7 @@
     const feed=$("communityFeed");feed.replaceChildren(el("div","community-empty","Loading discussions..."));
     const selected=gameCommunities.find(g=>g.slug===activeGameSlug);
     $("communityFeedTitle").textContent=(selected?selected.name+" · ":"")+(feedSort==="trending"?"Trending discussions":feedSort==="for-you"?"Picked for you":feedSort==="following"?"Following":"Latest discussions");
+    if(feedSort==="for-you" && !user){feed.replaceChildren(el("div","community-empty","Sign in with your VIZ ID to get game and creator recommendations."));return;}
     if(feedSort==="following" && !user){feed.replaceChildren(el("div","community-empty","Sign in with your VIZ ID to see posts from creators you follow."));return;}
     if(feedSort==="following" && !followedAuthorIds.size){feed.replaceChildren(el("div","community-empty","You are not following any creators yet. Visit the Player Directory, find gamers you enjoy, and follow them to build this feed."));return;}
     let postsQuery=db.from("community_posts")
@@ -188,6 +189,7 @@
       else commentBox.append(el("small","","Log in to join the discussion."));
       card.append(commentBox);feed.append(card);
     }
+    filterRenderedFeed();
   }
   async function toggleReaction(postId,reaction,button){
     if(!user)return;
@@ -242,6 +244,18 @@ async function reportComment(commentId){
       status("Post could not be submitted: "+(error.message||"Please try again."));
     }finally{button.disabled=false;button.textContent="SUBMIT POST ↗";}
   });
+  const feedSearch=$("communityFeedSearch");
+  function filterRenderedFeed(){
+    const term=String(feedSearch?.value||"").trim().toLowerCase();
+    const cards=[...$("communityFeed").querySelectorAll(":scope > .community-post")];
+    let visible=0;
+    cards.forEach(card=>{const match=!term||card.textContent.toLowerCase().includes(term);card.hidden=!match;if(match)visible++;});
+    let empty=$("communitySearchEmpty");
+    if(term&&cards.length&&visible===0){
+      if(!empty){empty=el("div","community-empty","No discussions match that search. Try another player, game or keyword.");empty.id="communitySearchEmpty";$("communityFeed").append(empty);}
+    }else if(empty){empty.remove();}
+  }
+  feedSearch?.addEventListener("input",filterRenderedFeed);
   const forYouTab=document.querySelector('[data-feed-sort="for-you"]');
   if(forYouTab && !user){forYouTab.title="Sign in to personalise your feed";}
   const followingTab=document.querySelector('[data-feed-sort="following"]');

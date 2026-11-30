@@ -82,7 +82,7 @@
     }
 
     const [postsResult, followersResult, followingResult] = await Promise.all([
-      db.from("community_posts").select("id, community_post_media(id, object_path, media_kind)")
+      db.from("community_posts").select("id, community_post_media(id, object_path, media_kind)", { count: "exact" })
         .eq("author_id", user.id).eq("status", "approved").limit(100),
       db.from("user_follows").select("follower_id", { count: "exact", head: true }).eq("following_id", user.id),
       db.from("user_follows").select("following_id", { count: "exact", head: true }).eq("follower_id", user.id)
@@ -92,12 +92,12 @@
       setText("creatorInsightsNote", "Some insights could not be loaded. Your profile and posts are unaffected.");
     }
     const posts = postsResult.data || [];
-    const postCount = posts.length;
+    const postCount = postsResult.count ?? posts.length;
     const mediaCount = posts.reduce((total, post) => total + (post.community_post_media || []).length, 0);
     const followers = followersResult.count || 0;
     const following = followingResult.count || 0;
     setText("creatorPostCount", postCount);
-    setText("creatorMediaCount", mediaCount);
+    setText("creatorMediaCount", mediaCount + (postCount > posts.length ? "+" : ""));
     setText("creatorFollowerCount", followers);
     setText("creatorFollowingCount", following);
 

@@ -79,7 +79,79 @@ async function load(){
   review.addEventListener("click",()=>moderate("community_reports",item.id,{status:"reviewing"}));resolve.addEventListener("click",()=>moderate("community_reports",item.id,{status:"resolved"}));dismiss.addEventListener("click",()=>moderate("community_reports",item.id,{status:"dismissed"}));
   actions.append(review,resolve,dismiss);card.append(actions);reports.append(card);
  }
+ await loadSafetyTools();
 }
+
+async function loadSafetyTools(){
+ const status=$("modSafetyStatus"),banList=$("activeCommunityBans"),appealsList=$("pendingBanAppeals"),historyList=$("moderationHistory");
+ const [bans,appeals,history]=await Promise.all([
+  db.from("community_bans").select("id,target_user_id,reason,created_at,expires_at").is("revoked_at",null).or("expires_at.is.null,expires_at.gt."+new Date().toISOString()).order("created_at",{ascending:false}).limit(50),
+  db.from("community_ban_appeals").select("id,ban_id,appellant_id,appeal_message,created_at").eq("status","pending").order("created_at").limit(50),
+  db.from("community_moderation_history").select("id,actor_id,subject_user_id,action,target_type,target_id,reason,created_at").order("created_at",{ascending:false}).limit(50)
+ ]);
+ const error=bans.error||appeals.error||history.error;
+ if(error){
+  status.textContent="Safety tools are staged in this preview, but the database migration is not installed yet. Existing moderation queue remains available.";
+  $("banUserForm").querySelectorAll("input,select,button").forEach(control=>control.disabled=true);
+  [banList,appealsList,historyList].forEach(node=>node.replaceChildren(el("p","community-empty","Waiting for the community-safety database migration.")));
+  return;
+ }
+ $("banUserForm").querySelectorAll("input,select,button").forEach(control=>control.disabled=false);
+ status.textContent="Safety controls connected. "+bans.data.length+" active restrictions · "+appeals.data.length+" pending appeals.";
+ const ids=[...(bans.data||[]).map(x=>x.target_user_id),...(appeals.data||[]).map(x=>x.appellant_id),...(history.data||[]).flatMap(x=>[x.actor_id,x.subject_user_id])];
+ const profiles=await getSafetyProfiles(ids);
+ banList.replaceChildren();
+ if(!bans.data.length)banList.append(el("p","community-empty","No active community restrictions."));
+ for(const ban of bans.data||[]){
+  const p=profiles.get(ban.target_user_id)||{},card=el("article","mod-card");
+  card.append(el("strong","", (p.display_name||"VIZ Gamer")+" · @"+(p.username||"player")),el("p","",ban.reason));
+  card.append(el("small","muted", "Issued "+new Date(ban.created_at).toLocaleString()+" · "+(ban.expires_at?"Expires "+new Date(ban.expires_at).toLocaleString():"No expiry")));
+  const revoke=el("button","mod-approve","REVOKE BAN");revoke.type="button";
+  revoke.addEventListener("click",async()=>{revoke.disabled=true;const {data,error}=await db.rpc("moderator_revoke_community_ban",{p_ban_id:ban.id,p_reason:"Moderator review"});if(error){status.textContent="Could not revoke restriction: "+error.message;revoke.disabled=false;return;}status.textContent=data?"Restriction revoked.":"Restriction was already inactive.";await loadSafetyTools();});
+  card.append(revoke);banList.append(card);
+ }
+ appealsList.replaceChildren();
+ if(!appeals.data.length)appealsList.append(el("p","community-empty","No pending ban appeals."));
+ for(const appeal of appeals.data||[]){
+  const p=profiles.get(appeal.appellant_id)||{},card=el("article","mod-card");
+  card.append(el("strong","",(p.display_name||"VIZ Gamer")+" · @"+(p.username||"player")),el("p","",appeal.appeal_message),el("small","muted",new Date(appeal.created_at).toLocaleString()));
+  const actions=el("div","mod-actions"),accept=el("button","mod-approve","ACCEPT APPEAL"),reject=el("button","mod-reject","REJECT APPEAL");
+  async function decide(decision,button){button.disabled=true;const response=decision==="accepted"?"Your appeal was accepted. The community restriction has been lifted.":"Your appeal was reviewed and the community restriction remains in place.";const {error}=await db.rpc("moderator_review_community_appeal",{p_appeal_id:appeal.id,p_decision:decision,p_response:response});if(error){status.textContent="Appeal review failed: "+error.message;button.disabled=false;return;}status.textContent="Appeal decision recorded.";await loadSafetyTools();}
+  accept.addEventListener("click",()=>decide("accepted",accept));reject.addEventListener("click",()=>decide("rejected",reject));
+  actions.append(accept,reject);card.append(actions);appealsList.append(card);
+ }
+ historyList.replaceChildren();
+ if(!history.data.length)historyList.append(el("p","community-empty","No moderation actions have been recorded yet."));
+ for(const event of history.data||[]){
+  const actor=profiles.get(event.actor_id)||{},subject=profiles.get(event.subject_user_id)||{},card=el("article","mod-card");
+  card.append(el("strong","",event.action.replaceAll("_"," ")));
+  card.append(el("small","muted","By "+(actor.username?"@"+actor.username:"staff")+" · "+(subject.username?"Target @"+subject.username:"content action")+" · "+new Date(event.created_at).toLocaleString()));
+  if(event.reason)card.append(el("p","",event.reason));
+  historyList.append(card);
+ }
+}
+async function getSafetyProfiles(ids){
+ const unique=[...new Set(ids.filter(Boolean))];if(!unique.length)return new Map();
+ const {data,error}=await db.from("profiles").select("id,username,display_name").in("id",unique);
+ if(error)throw error;return new Map((data||[]).map(p=>[p.id,p]));
+}
+$("banUserForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const username=$("banUsername").value.trim().replace(/^@/,"").toLowerCase(),reason=$("banReason").value.trim(),duration=$("banDuration").value,button=$("banUserForm").querySelector("button");
+ button.disabled=true;button.textContent="APPLYING…";
+ try{
+  const {data:profile,error:profileError}=await db.from("profiles").select("id,username").eq("username",username).maybeSingle();
+  if(profileError)throw profileError;
+  if(!profile)throw new Error("No player profile found for that username.");
+  const expires=duration==="permanent"?null:new Date(Date.now()+Number(duration)*86400000).toISOString();
+  const {error}=await db.rpc("moderator_ban_community_user",{p_target_user_id:profile.id,p_reason:reason,p_expires_at:expires});
+  if(error)throw error;
+  $("banUserForm").reset();$("modSafetyStatus").textContent="Community restriction issued for @"+profile.username+".";
+  await loadSafetyTools();
+ }catch(error){$("modSafetyStatus").textContent=error.message||"Could not issue community restriction.";}
+ finally{button.disabled=false;button.textContent="ISSUE COMMUNITY BAN";}
+});
+
 async function moderate(table,id,values){
  const expected=table==="community_reports"?"open":"pending";
  const {error}=await db.from(table).update(values).eq("id",id).eq("status",expected);

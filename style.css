@@ -1625,3 +1625,63 @@ img,video{max-width:100%}
 @media(max-width:760px){.creator-insights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-banner-actions{width:100%;justify-content:flex-start;margin-left:0}}
 @media(max-width:480px){.profile-banner{padding:20px}.profile-banner-actions>*{flex:1}.creator-metric{padding:12px}.creator-metric strong{font-size:22px}.creator-achievement{align-items:flex-start}.creator-achievement-state{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.profile-completion-track span{transition:none}}
+
+
+/* NEXUS MOBILE APP SHELL — mobile-only; desktop navigation remains unchanged. */
+.nexus-mobile-appbar,.mobile-quick-nav{display:none}
+@media(max-width:600px){
+  body{display:block!important;min-height:100dvh;overflow-x:hidden}
+  .nexus-mobile-appbar{
+    position:sticky;top:0;z-index:105;
+    display:flex;align-items:center;justify-content:space-between;
+    min-height:62px;padding:8px 15px;
+    border-bottom:1px solid #292744;
+    background:rgba(8,10,22,.94);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+  }
+  .nexus-mobile-brand{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}
+  .nexus-mobile-brand>span{font-size:19px;font-weight:950;letter-spacing:1.2px}
+  .nexus-mobile-brand>span>span{color:#a477ff}
+  .nexus-mobile-brand small{padding:4px 7px;border:1px solid #55427d;border-radius:6px;color:#cbb5ff;font-size:8px;font-weight:900;letter-spacing:1.6px}
+  .mobile-nav-toggle{
+    position:static!important;inset:auto!important;z-index:130;
+    width:42px;height:42px;padding:10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    border:1px solid #514477;border-radius:12px;background:#17172c;color:#fff;
+    box-shadow:none;cursor:pointer
+  }
+  .mobile-nav-toggle span{display:block;width:19px;height:2px;border-radius:2px;background:#eee5ff}
+  .sidebar{
+    position:fixed!important;inset:0 auto 0 0!important;
+    width:min(320px,86vw)!important;height:100dvh!important;
+    padding:22px 17px!important;display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;gap:8px!important;overflow-x:hidden!important;overflow-y:auto!important;
+    border-right:1px solid #343052!important;background:#0d0e1c!important;
+    transform:translateX(-105%);transition:transform .24s ease;z-index:120!important;
+    box-shadow:18px 0 55px #0008
+  }
+  body.nav-open .sidebar{transform:translateX(0)}
+  .sidebar .logo{font-size:24px!important;margin:0 0 10px!important}
+  .sidebar .menu-label,.sidebar .sidebar-bottom p{display:block!important}
+  .sidebar .sidebar-bottom{display:grid!important;gap:8px!important;margin-top:auto!important}
+  .sidebar>a,.sidebar-bottom>a{display:flex!important;flex:0 0 auto!important;width:100%;padding:13px 12px!important;border-radius:10px!important;font-size:13px!important;white-space:normal!important}
+  .nav-backdrop{position:fixed;inset:0;z-index:110;border:0;background:#03050bd9;opacity:0;pointer-events:none;display:block;transition:opacity .2s}
+  body.nav-open .nav-backdrop{opacity:1;pointer-events:auto}
+  body.nav-open{overflow:hidden}
+  .main{width:100%!important;margin:0!important;padding:16px 14px calc(108px + env(safe-area-inset-bottom))!important;min-width:0}
+  body[data-page="home"] .main>.topbar{display:none}
+  .topbar{padding-right:0}
+  .mobile-quick-nav{
+    position:fixed;z-index:100;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
+    padding:7px 5px;border:1px solid #3b365a;border-radius:18px;
+    background:rgba(13,16,31,.95);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    box-shadow:0 12px 38px #0009
+  }
+  .mobile-quick-nav a{min-width:0;min-height:51px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;color:#9da3b9;font-size:9px;font-weight:800;text-decoration:none}
+  .mobile-quick-nav a .nav-icon{font-size:17px;line-height:1.2}
+  .mobile-quick-nav a.active{color:#fff;background:linear-gradient(145deg,#42266b,#183b68);box-shadow:inset 0 0 0 1px #8762c8}
+  .mobile-quick-nav a:active{transform:scale(.95)}
+  .hero{margin-top:12px}
+}
+@media(prefers-reduced-motion:reduce){.sidebar,.nav-backdrop{transition:none}}

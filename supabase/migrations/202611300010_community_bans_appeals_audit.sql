@@ -10,7 +10,7 @@ create table if not exists public.community_bans (
   expires_at timestamptz,
   created_at timestamptz not null default now(),
   revoked_at timestamptz,
-  revoked_by uuid references auth.users(id) on delete set null,
+  revoked_by uuid references auth.users(id) on delete restrict,
   revocation_reason text,
   constraint community_bans_revocation_pair check (
     (revoked_at is null and revoked_by is null) or
@@ -25,7 +25,7 @@ create table if not exists public.community_ban_appeals (
   appeal_message text not null check (char_length(appeal_message) between 20 and 2000),
   status text not null default 'pending' check (status in ('pending','accepted','rejected')),
   appeal_response text check (appeal_response is null or char_length(appeal_response)<=1000),
-  reviewed_by uuid references auth.users(id) on delete set null,
+  reviewed_by uuid references auth.users(id) on delete restrict,
   reviewed_at timestamptz,
   created_at timestamptz not null default now(),
   constraint community_ban_appeals_review_pair check (
@@ -234,7 +234,7 @@ begin
   if v_actor_id is null or not private.is_tournament_admin() then
     raise exception 'Moderator access required.';
   end if;
-  if p_decision not in ('accepted','rejected') then
+  if p_decision is null or p_decision not in ('accepted','rejected') then
     raise exception 'Decision must be accepted or rejected.';
   end if;
   if p_response is not null and pg_catalog.char_length(p_response)>1000 then
@@ -339,7 +339,7 @@ language plpgsql
 security definer
 set search_path=''
 as $function$
-declare v_subject uuid; v_action text; v_target_type text;
+declare v_subject uuid; v_action text; v_target_type text; v_reason text;
 begin
   if old.status is not distinct from new.status then return new; end if;
   if auth.uid() is null or not private.is_tournament_admin() then return new; end if;
@@ -348,20 +348,19 @@ begin
   if tg_table_name='community_posts' then
     v_subject:=new.author_id;
     v_action:='community_post_'||new.status;
+    v_reason:=new.moderation_note;
   elsif tg_table_name='community_comments' then
     v_subject:=new.author_id;
     v_action:='community_comment_'||new.status;
   elsif tg_table_name='community_reports' then
     v_action:='community_report_'||new.status;
+    v_reason:=new.reason;
   else
     return new;
   end if;
 
   insert into public.community_moderation_history(actor_id,subject_user_id,action,target_type,target_id,reason,metadata)
-  values(auth.uid(),v_subject,v_action,v_target_type,new.id,
-    case when tg_table_name='community_posts' then new.moderation_note
-         when tg_table_name='community_reports' then new.reason
-         else null end,
+  values(auth.uid(),v_subject,v_action,v_target_type,new.id,v_reason,
     pg_catalog.jsonb_build_object('previous_status',old.status,'new_status',new.status));
   return new;
 end;

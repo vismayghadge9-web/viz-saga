@@ -149,6 +149,70 @@
     return "A mix of gaming conversations";
   }
 
+  function renderDiscoveryHub(posts, communities, reactionCounts, commentCounts, profiles) {
+    const hub=$("communityDiscoveryHub");
+    if(!hub)return;
+    hub.replaceChildren();
+    const heading=el("div","community-discovery-hub-heading");
+    heading.append(el("span","muted","NEXUS DISCOVERY"),el("h2","","Explore beyond your usual feed"),el("p","","A mix of active game spaces and newer voices, not just the biggest accounts."));
+    hub.append(heading);
+    const gameStats=new Map();
+    posts.forEach(post=>{
+      if(!post.game_slug)return;
+      const game=communities.find(item=>item.slug===post.game_slug);
+      if(!game)return;
+      const ageHours=Math.max(0,(Date.now()-new Date(post.created_at).getTime())/3600000);
+      const activity=(reactionCounts.get(post.id)||0)+(commentCounts.get(post.id)||0)*2;
+      const score=(activity+1)/Math.pow(ageHours+3,0.45);
+      const current=gameStats.get(game.slug)||{game,posts:0,activity:0,score:0};
+      current.posts++;current.activity+=activity;current.score+=score;
+      gameStats.set(game.slug,current);
+    });
+    const gameGrid=el("div","community-discovery-game-grid");
+    const topGames=[...gameStats.values()].sort((a,b)=>b.score-a.score||b.posts-a.posts).slice(0,5);
+    if(topGames.length){
+      topGames.forEach(item=>{
+        const button=el("button","community-discovery-game");
+        button.type="button";
+        button.append(el("strong","",item.game.name),el("span","",item.posts+" recent discussions · "+item.activity+" interactions"));
+        button.addEventListener("click",()=>{feedSort="latest";document.querySelectorAll("[data-feed-sort]").forEach(tab=>tab.classList.toggle("active",tab.dataset.feedSort==="latest"));selectCommunity(item.game.slug);});
+        gameGrid.append(button);
+      });
+    }else gameGrid.append(el("p","community-empty","Game discovery will appear as approved discussions are shared."));
+    hub.append(el("h3","","Active game spaces"),gameGrid);
+    if(user){
+      const authorStats=new Map();
+      posts.forEach(post=>{
+        if(!post.author_id||post.author_id===user.id)return;
+        const current=authorStats.get(post.author_id)||{count:0,last:0,activity:0};
+        current.count++;current.last=Math.max(current.last,new Date(post.created_at).getTime());
+        current.activity+=(reactionCounts.get(post.id)||0)+(commentCounts.get(post.id)||0);
+        authorStats.set(post.author_id,current);
+      });
+      const fresh=[...authorStats.entries()].filter(([id])=>!followedAuthorIds.has(id))
+        .sort((a,b)=>(a[1].count<=2?0:1)-(b[1].count<=2?0:1)||b[1].last-a[1].last)
+        .slice(0,4);
+      if(fresh.length){
+        const creatorGrid=el("div","community-discovery-creator-grid");
+        fresh.forEach(([id,stats])=>{
+          const profile=profiles.get(id)||{}, card=el("div","community-discovery-creator");
+          addAvatar(card,profile);
+          const details=el("div","community-discovery-creator-details");
+          details.append(el("strong","",profile.display_name||"NEXUS player"),el("small","","@"+(profile.username||"player")+" · "+stats.count+" recent posts"));
+          const follow=el("button","","FOLLOW");follow.type="button";
+          follow.addEventListener("click",async()=>{
+            follow.disabled=true;
+            const {error}=await db.from("user_follows").insert({follower_id:user.id,following_id:id});
+            if(error){follow.disabled=false;follow.textContent=error.code==="23505"?"FOLLOWING":"TRY AGAIN";return;}
+            followedAuthorIds.add(id);await loadFeed();
+          });
+          card.append(details,follow);creatorGrid.append(card);
+        });
+        hub.append(el("h3","","Fresh voices to discover"),creatorGrid);
+      }
+    }
+  }
+
   async function loadFeed(){
     const feed=$("communityFeed");feed.replaceChildren(el("div","community-empty","Loading discussions..."));
     const selected=gameCommunities.find(g=>g.slug===activeGameSlug);
@@ -161,7 +225,7 @@
       .select("id,author_id,body,game_tag,game_slug,created_at,community_post_media(id,object_path,mime_type,media_kind)")
       .eq("status","approved");
     if(feedSort==="following") postsQuery=postsQuery.in("author_id",[...followedAuthorIds]);
-    const {data:posts,error}=await postsQuery.order("created_at",{ascending:false}).limit(60);
+    const {data:posts,error}=await postsQuery.order("created_at",{ascending:false}).limit(180);
     if(error){feed.replaceChildren(el("div","community-empty","Could not load discussions: "+error.message));return;}
     const scopedPosts=(posts||[]).filter(p=>!activeGameSlug||p.game_slug===activeGameSlug);
     if(!scopedPosts.length){const emptyMessage=feedSort==="following"?"No approved posts from the creators you follow"+(selected?" in "+selected.name:"")+" yet. Check back after they share something.":"No public discussions yet. Be the first to start a conversation — your post will appear after moderation review.";feed.replaceChildren(el("div","community-empty",emptyMessage));return;}
@@ -177,6 +241,7 @@
     const reactionCounts=new Map();
     (reactionsResult.data||[]).forEach(r=>reactionCounts.set(r.post_id,(reactionCounts.get(r.post_id)||0)+Number(r.total||0)));
     const commentCounts=new Map(); comments.forEach(c=>commentCounts.set(c.post_id,(commentCounts.get(c.post_id)||0)+1));
+    renderDiscoveryHub(scopedPosts,gameCommunities,reactionCounts,commentCounts,profiles);
     let displayPosts=[...scopedPosts];
     if(feedSort==="trending"){
       const cutoff=Date.now()-7*24*60*60*1000;

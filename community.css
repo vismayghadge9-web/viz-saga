@@ -23,3 +23,10 @@
 @media(max-width:650px){.community-directory{padding:14px}.community-directory-head{align-items:flex-start;flex-direction:column}.community-game-list{margin-right:-4px}.community-feed-tabs button{flex:1}}
 
 .community-feed-tabs button[data-feed-sort="for-you"]{border-color:#59417f;color:#d7c3ff}.community-feed-tabs button[data-feed-sort="for-you"].active{background:linear-gradient(110deg,#342451,#1b3154);border-color:#9a77e8;color:#fff}
+
+
+/* Context-first report previews in the moderator queue. */
+.report-target-preview{margin-top:14px;padding:14px;border:1px solid #45415f;border-left:3px solid #9b7bff;border-radius:10px;background:#0b1020;display:grid;gap:7px;overflow-wrap:anywhere}
+.report-target-preview strong{font-size:13px;color:#f1efff}
+.report-target-preview p{margin:0;color:#d6d9e6;white-space:pre-wrap;font-size:13px;line-height:1.65}
+.report-target-preview .muted{font-size:10px;letter-spacing:.05em}

@@ -84,3 +84,12 @@
 .community-discovery-creator button{padding:8px 9px;border:1px solid #594783;border-radius:8px;background:#211b37;color:#d9c9ff;font-size:8px;font-weight:900;cursor:pointer}
 .community-discovery-creator button:disabled{opacity:.55;cursor:default}
 @media(max-width:650px){.community-discovery-hub{padding:14px}.community-discovery-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.community-discovery-creator-grid{grid-template-columns:1fr}.community-discovery-game{padding:11px}}
+
+
+/* Phase 3 discovery categories and emerging creator signals */
+.community-discovery-category-chips{display:flex;gap:7px;flex-wrap:wrap}
+.community-discovery-category{padding:7px 11px;border:1px solid #343b55;border-radius:99px;background:#0d1424;color:#aeb7cc;font-size:9px;font-weight:800;cursor:pointer}
+.community-discovery-category.active{border-color:#8d6bd5;background:#29203f;color:#e5d8ff}
+.community-discovery-game small{color:#bda5ff;font-size:9px}
+.community-discovery-interest-note{margin:0;color:#b9a5e8;font-size:10px}
+.community-discovery-new-creator{display:inline-block;margin-top:5px;color:#9fe2d1;font-size:8px;font-weight:900;letter-spacing:.7px}

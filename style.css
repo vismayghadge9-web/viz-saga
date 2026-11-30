@@ -1502,3 +1502,24 @@ img,video{max-width:100%}
 @media(prefers-reduced-motion:reduce){
  .quick-card,.social-card,.catalogue-card,.community-post,.community-side-card,.mobile-quick-link{transition:none}
 }
+
+
+/* NEXUS creator showcase — profile media gallery */
+.profile-showcase{margin:22px 0}
+.profile-showcase-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.profile-showcase-head h2{margin:7px 0 5px}
+.profile-showcase-head .library-subtitle{margin:0}
+.profile-showcase-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.profile-showcase-link{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;text-decoration:none;color:#fff;font-size:11px;font-weight:800;letter-spacing:.4px;background:linear-gradient(110deg,#9147ff,#327cff)}
+.profile-showcase-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.profile-showcase-card{min-width:0;overflow:hidden;border:1px solid #30304e;border-radius:14px;background:linear-gradient(145deg,#15172a,#101a2c)}
+.profile-showcase-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#090b16}
+.profile-showcase-media img,.profile-showcase-media video{display:block;width:100%;height:155px;object-fit:cover;background:#080b14}
+.profile-showcase-media:has(> :only-child){grid-template-columns:1fr}
+.profile-showcase-media:has(> :only-child) img,.profile-showcase-media:has(> :only-child) video{height:205px}
+.profile-showcase-copy{padding:13px}
+.profile-showcase-copy p{margin:7px 0 10px;color:#e1def1;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.profile-showcase-copy small{color:#858da6;font-size:10px}
+.profile-showcase-tag{display:inline-flex;padding:4px 8px;border-radius:20px;background:#39265d;color:#d6c1ff;font-size:10px;font-weight:800}
+@media(max-width:900px){.profile-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.profile-showcase-grid{grid-template-columns:1fr}.profile-showcase-media img,.profile-showcase-media video{height:190px}.profile-showcase-actions{width:100%;justify-content:space-between}.profile-showcase-head{gap:10px}}

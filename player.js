@@ -14,6 +14,54 @@ const followButton = document.getElementById("publicFollowButton");
 let loggedInUser = null;
 let isFollowing = false;
 
+async function loadPublicShowcase() {
+  const panel=document.getElementById("publicShowcase");
+  const status=document.getElementById("publicShowcaseStatus");
+  const grid=document.getElementById("publicShowcaseGrid");
+  const count=document.getElementById("publicShowcaseCount");
+  if(!panel||!status||!grid)return;
+  panel.hidden=false;
+  const {data:posts,error}=await publicDB.from("community_posts")
+    .select("id,body,game_tag,created_at,community_post_media(id,object_path,media_kind)")
+    .eq("author_id",profileId).eq("status","approved")
+    .order("created_at",{ascending:false}).limit(18);
+  if(error){status.textContent="This player's showcase is temporarily unavailable.";return;}
+  const items=posts||[];
+  if(count)count.textContent=items.length+(items.length===1?" POST":" POSTS");
+  if(!items.length){status.textContent="This player hasn't shared any approved gaming moments yet.";return;}
+  const paths=items.flatMap(post=>(post.community_post_media||[]).map(media=>media.object_path));
+  const signedByPath=new Map();
+  if(paths.length){
+    const {data:signed,error:signedError}=await publicDB.storage.from("community-media").createSignedUrls(paths,3600);
+    if(!signedError)paths.forEach((path,index)=>{
+      const url=signed?.[index]?.signedUrl||signed?.[index]?.signedURL||"";
+      if(url.startsWith("https://"))signedByPath.set(path,url);
+    });
+  }
+  items.forEach(post=>{
+    const card=document.createElement("article");card.className="profile-showcase-card";
+    const media=post.community_post_media||[];
+    if(media.length){
+      const mediaGrid=document.createElement("div");mediaGrid.className="profile-showcase-media";
+      media.forEach(item=>{
+        const url=signedByPath.get(item.object_path);if(!url)return;
+        if(item.media_kind==="video"){
+          const video=document.createElement("video");video.src=url;video.controls=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-label","Shared gameplay clip");mediaGrid.append(video);
+        }else{
+          const image=document.createElement("img");image.src=url;image.alt="Gaming screenshot shared by this player";image.loading="lazy";mediaGrid.append(image);
+        }
+      });
+      if(mediaGrid.childElementCount)card.append(mediaGrid);
+    }
+    const copy=document.createElement("div");copy.className="profile-showcase-copy";
+    if(post.game_tag){const tag=document.createElement("span");tag.className="profile-showcase-tag";tag.textContent=post.game_tag;copy.append(tag);}
+    if(post.body){const body=document.createElement("p");body.textContent=post.body;copy.append(body);}
+    const date=document.createElement("small");date.textContent=new Date(post.created_at).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});copy.append(date);
+    card.append(copy);grid.append(card);
+  });
+  status.textContent=items.length+" approved community "+(items.length===1?"post":"posts")+".";
+}
+
 async function loadPublicProfile() {
   if (!profileId) {
     profileMessage.textContent = "No gamer profile was selected.";
@@ -100,6 +148,7 @@ async function loadPublicProfile() {
 
   profileMessage.textContent = "";
   publicProfile.hidden = false;
+  await loadPublicShowcase();
 }
 
 followButton.addEventListener("click", async () => {

@@ -206,7 +206,7 @@
         }
         const libraryTitle=interests.find(item=>item.weight>=3 && (name===item.normalised || name.includes(item.normalised) || item.normalised.includes(name)));
         if(libraryTitle){score+=libraryTitle.weight*2;if(!reason)reason="Because you have "+libraryTitle.term+" in your library";}
-        const genreMatch=interests.filter(item=>item.weight<3 && item.normalised.length>=4 && (category.includes(item.normalised)||description.includes(item.normalised)||item.normalised.includes(category))).sort((a,b)=>b.weight-a.weight)[0];
+        const genreMatch=interests.filter(item=>item.weight<3 && item.normalised.length>=4 && (category && (category.includes(item.normalised)||item.normalised.includes(category)) || description.includes(item.normalised))).sort((a,b)=>b.weight-a.weight)[0];
         if(genreMatch){score+=genreMatch.weight*2;if(!reason)reason="Matches the "+genreMatch.term+" interest in your library";}
         return {game,score,reason};
       }).filter(item=>item.score>0 && item.reason).sort((a,b)=>b.score-a.score||a.game.name.localeCompare(b.game.name)).slice(0,4);

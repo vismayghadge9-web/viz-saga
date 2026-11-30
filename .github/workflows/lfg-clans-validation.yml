@@ -22,8 +22,8 @@ jobs:
         run: |
           grep -q 'lfg.js' lfg.html
           grep -q 'clans.js' clans.html
-          grep -q 'href="lfg.html"' index.html
-          grep -q 'href="clans.html"' index.html
+          grep -q '"lfg.html"' navigation.js
+          grep -q '"clans.html"' navigation.js
       - name: Check RLS migration safeguards
         run: |
           grep -q 'enable row level security' supabase/migrations/20261130121656_lfg_clans_foundation.sql

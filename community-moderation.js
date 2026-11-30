@@ -23,7 +23,7 @@ async function load(){
  const postIds=[...new Set((r.data||[]).map(x=>x.post_id).filter(Boolean))];
  const commentIds=[...new Set((r.data||[]).map(x=>x.comment_id).filter(Boolean))];
  const [reportedPosts,reportedComments]=await Promise.all([
-  postIds.length?db.from("community_posts").select("id,author_id,body,game_tag,created_at").in("id",postIds):Promise.resolve({data:[],error:null}),
+  postIds.length?db.from("community_posts").select("id,author_id,body,game_tag,created_at,community_post_media(id,object_path,mime_type,media_kind)").in("id",postIds):Promise.resolve({data:[],error:null}),
   commentIds.length?db.from("community_comments").select("id,post_id,author_id,body,created_at").in("id",commentIds):Promise.resolve({data:[],error:null})
  ]);
  if(reportedPosts.error||reportedComments.error){$("modStatus").textContent="Could not load report previews: "+(reportedPosts.error||reportedComments.error).message;return;}
@@ -70,6 +70,16 @@ async function load(){
    preview.append(el("small","muted",new Date(target.created_at).toLocaleString()));
    if(target.game_tag)preview.append(el("small","community-game-tag",target.game_tag));
    preview.append(el("p","",target.body||"[No text content]"));
+   if(item.post_id && target.community_post_media?.length){
+    const mediaBox=el("div","community-post-media");
+    for(const file of target.community_post_media){
+     const {data,error}=await db.storage.from("community-media").createSignedUrl(file.object_path,1800);
+     if(error||!data?.signedUrl)continue;
+     if(file.media_kind==="video"){const video=el("video");video.src=data.signedUrl;video.controls=true;video.playsInline=true;mediaBox.append(video);}
+     else{const image=el("img");image.src=data.signedUrl;image.alt="Reported community attachment";image.loading="lazy";mediaBox.append(image);}
+    }
+    if(mediaBox.childNodes.length)preview.append(mediaBox);
+   }
    if(item.comment_id)preview.append(el("small","muted","Parent post ID: "+target.post_id));
   }else{
    preview.append(el("p","","The reported content is no longer available. It may have been removed."));

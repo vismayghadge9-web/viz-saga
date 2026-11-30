@@ -151,7 +151,7 @@
   async function loadFeed(){
     const feed=$("communityFeed");feed.replaceChildren(el("div","community-empty","Loading discussions..."));
     const selected=gameCommunities.find(g=>g.slug===activeGameSlug);
-    $("communityFeedTitle").textContent=(selected?selected.name+" · ":"")+(feedSort==="trending"?"Trending discussions":feedSort==="for-you"?"Picked for you":feedSort==="following"?"Following":"Latest discussions");
+    $("communityFeedTitle").textContent=(selected?selected.name+" · ":"")+(feedSort==="trending"?"Trending discussions":feedSort==="for-you"?"Picked for you":feedSort==="following"?"Following":"Latest discussions");\n    const discoveryPanel=$("communityDiscoveryPanel");if(discoveryPanel)discoveryPanel.hidden=feedSort!=="for-you";
     if(feedSort==="for-you" && !user){feed.replaceChildren(el("div","community-empty","Sign in with your VIZ ID to get game and creator recommendations."));return;}
     if(feedSort==="following" && !user){feed.replaceChildren(el("div","community-empty","Sign in with your VIZ ID to see posts from creators you follow."));return;}
     if(feedSort==="following" && !followedAuthorIds.size){feed.replaceChildren(el("div","community-empty","You are not following any creators yet. Visit the Player Directory, find gamers you enjoy, and follow them to build this feed."));return;}
@@ -229,7 +229,7 @@
       displayPosts=diversified.concat(deferred);
     } else displayPosts.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));\n\n    if(feedSort==="for-you" && discoveryFeedback.hiddenPostIds.size){\n      displayPosts=displayPosts.filter(post=>!discoveryFeedback.hiddenPostIds.has(post.id));\n    }
 
-    const counts=new Map((reactionsResult.data||[]).map(r=>[r.post_id+":"+r.reaction,Number(r.total)]));
+    if(feedSort==="for-you" && !displayPosts.length){feed.replaceChildren(el("div","community-empty","You have hidden every recommendation in this view. Reset your feed tuning to see them again."));return;}\n    const counts=new Map((reactionsResult.data||[]).map(r=>[r.post_id+":"+r.reaction,Number(r.total)]));
     const own=new Set((ownResult.data||[]).map(r=>r.post_id+":"+r.reaction));
     feed.replaceChildren();
     for(const post of displayPosts){
@@ -339,7 +339,7 @@ async function reportComment(commentId){
   if(forYouTab && !user){forYouTab.title="Sign in to personalise your feed";}
   const followingTab=document.querySelector('[data-feed-sort="following"]');
   if(followingTab && !user){followingTab.title="Sign in to see creators you follow";}
-  $("communityRefresh").addEventListener("click",loadFeed);
+  $("resetDiscoveryFeedback")?.addEventListener("click",()=>{discoveryFeedback.hiddenPostIds.clear();discoveryFeedback.boostedGameSlugs.clear();loadFeed();});\n  $("communityRefresh").addEventListener("click",loadFeed);
   bindFeedSort();
   (async()=>{try{await loadIdentity();await loadGameCommunities();await loadFeed();}catch(error){status(error.message||"Community could not be initialised.");}})();
 })();

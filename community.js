@@ -248,6 +248,7 @@
       const game=gameCommunities.find(g=>g.slug===post.game_slug);
       if(game||post.game_tag)head.append(el("span","community-game-tag",game?.name||post.game_tag));
       card.append(head);
+      if(feedSort==="for-you"){const reason=discoveryReason(post,gameCommunities,reactionCounts,commentCounts);if(reason)card.append(el("p","community-recommendation-reason","✦ "+reason));}
       if(post.body)card.append(el("p","community-post-body",post.body));
       const media=await signedMedia(post.community_post_media||[]);
       if(media.length){const grid=el("div","community-post-media");media.forEach(m=>{

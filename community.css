@@ -93,3 +93,8 @@
 .community-discovery-game small{color:#bda5ff;font-size:9px}
 .community-discovery-interest-note{margin:0;color:#b9a5e8;font-size:10px}
 .community-discovery-new-creator{display:inline-block;margin-top:5px;color:#9fe2d1;font-size:8px;font-weight:900;letter-spacing:.7px}
+
+/* Phase 3 — explainable personal game picks */
+.community-personal-game{border-color:#514274;background:linear-gradient(145deg,#171a30,#101b2d)}
+.community-personal-game span{color:#c4b2f0;line-height:1.5}
+.community-personal-game small{color:#9fdbec;font-weight:800}

@@ -101,6 +101,18 @@ as $function$
 $function$;
 revoke all on function private.is_community_banned(uuid) from public, anon, authenticated;
 
+create or replace function private.is_current_user_community_banned()
+returns boolean
+language sql
+stable
+security definer
+set search_path=''
+as $function$
+  select private.is_community_banned((select auth.uid()));
+$function$;
+revoke all on function private.is_current_user_community_banned() from public, anon;
+grant execute on function private.is_current_user_community_banned() to authenticated;
+
 create or replace function public.get_my_community_ban()
 returns table (ban_id uuid, reason text, created_at timestamptz, expires_at timestamptz)
 language sql
@@ -271,7 +283,7 @@ create policy "Signed in users submit pending posts"
   with check (
     author_id=(select auth.uid()) and status='pending'
     and approved_by is null and approved_at is null
-    and not private.is_community_banned((select auth.uid()))
+    and not private.is_current_user_community_banned()
   );
 
 drop policy if exists "Signed in users add pending comments" on public.community_comments;

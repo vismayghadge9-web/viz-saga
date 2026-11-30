@@ -195,6 +195,34 @@
     }else gameGrid.append(el("p","community-empty",visibleGames.length?"No active discussions in this interest yet.":"No active game spaces in this category yet. Try another interest."));
     hub.append(el("h3","","Active game spaces"),gameGrid);
     if(user){
+      const normalise=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+      const favourite=normalise(favoriteGame);
+      const interests=libraryGameInterests.map(item=>({...item,normalised:normalise(item.term)})).filter(item=>item.normalised);
+      const recommendations=communities.map(game=>{
+        const name=normalise(game.name), category=normalise(game.category), description=normalise(game.description), slug=normalise(game.slug);
+        let score=0, reason="";
+        if(favourite && (name===favourite || name.includes(favourite) || favourite.includes(name) || slug===favourite)){
+          score+=12;reason="Because this is your favourite game";
+        }
+        const libraryTitle=interests.find(item=>item.weight>=3 && (name===item.normalised || name.includes(item.normalised) || item.normalised.includes(name)));
+        if(libraryTitle){score+=libraryTitle.weight*2;if(!reason)reason="Because you have "+libraryTitle.term+" in your library";}
+        const genreMatch=interests.filter(item=>item.weight<3 && item.normalised.length>=4 && (category.includes(item.normalised)||description.includes(item.normalised)||item.normalised.includes(category))).sort((a,b)=>b.weight-a.weight)[0];
+        if(genreMatch){score+=genreMatch.weight*2;if(!reason)reason="Matches the "+genreMatch.term+" interest in your library";}
+        return {game,score,reason};
+      }).filter(item=>item.score>0 && item.reason).sort((a,b)=>b.score-a.score||a.game.name.localeCompare(b.game.name)).slice(0,4);
+      if(recommendations.length){
+        const recommendationGrid=el("div","community-discovery-game-grid");
+        recommendations.forEach(item=>{
+          const button=el("button","community-discovery-game community-personal-game");
+          button.type="button";
+          button.append(el("strong","",item.game.name),el("span","",item.reason),el("small","","Explore community →"));
+          button.addEventListener("click",()=>{feedSort="latest";document.querySelectorAll("[data-feed-sort]").forEach(tab=>tab.classList.toggle("active",tab.dataset.feedSort==="latest"));selectCommunity(item.game.slug);});
+          recommendationGrid.append(button);
+        });
+        hub.append(el("h3","","Recommended for your gaming library"),recommendationGrid);
+      }else{
+        hub.append(el("h3","","Build your personal game picks"),el("p","community-discovery-interest-note","Add a favourite game or more titles to your gaming library to unlock recommendations here. You can still explore active game spaces above."));
+      }
       const matchedCategories=categories.filter(category=>libraryGameInterests.some(interest=>String(interest.term||"").toLowerCase()===category.toLowerCase()));
       if(matchedCategories.length){
         const note=el("p","community-discovery-interest-note","Based on genres in your gaming library: "+matchedCategories.join(", "));

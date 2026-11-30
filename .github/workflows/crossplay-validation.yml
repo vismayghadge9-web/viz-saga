@@ -40,13 +40,13 @@ jobs:
           import re
           page = Path("crossplay.html").read_text()
           script = Path("crossplay.js").read_text()
-          home = Path("index.html").read_text()
+          navigation = Path("navigation.js").read_text()
           games = Path("games.html").read_text()
           assert 'id="crossplayGame"' in page
           assert 'id="crossplayResult"' in page
           assert 'href="crossplay.css"' in page
           assert 'src="crossplay.js"' in page
-          assert 'href="crossplay.html"' in home
+          assert '"crossplay.html"' in navigation
           assert 'href="crossplay.html"' in games
           assert len(re.findall(r'\{id:"[^"]+",name:"[^"]+"', script)) >= 10
           assert script.count('source:"https://') >= 10

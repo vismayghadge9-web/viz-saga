@@ -188,6 +188,7 @@ begin
   if p_expires_at is not null and p_expires_at<=pg_catalog.now() then
     raise exception 'Ban expiry must be in the future.';
   end if;
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_target_user_id::text,0));
   if private.is_community_banned(p_target_user_id) then
     raise exception 'This account already has an active community ban.';
   end if;

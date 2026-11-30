@@ -58,10 +58,12 @@
       $("communityBanDetails").textContent="Reason: "+activeBan.reason+". This restriction applies to creating posts, comments, reactions and media uploads"+expiry+". You can still browse public posts and submit an appeal.";
       $("communityPostForm").querySelectorAll("textarea,input,button").forEach(control=>control.disabled=true);
       $("communityPostForm").querySelector(".community-upload-button")?.setAttribute("aria-disabled","true");
-      const {data:appeals}=await db.from("community_ban_appeals").select("id,status").eq("ban_id",activeBanId).eq("appellant_id",user.id).order("created_at",{ascending:false}).limit(1);
+      const {data:appeals}=await db.from("community_ban_appeals").select("id,status,appeal_response,created_at,reviewed_at").eq("ban_id",activeBanId).eq("appellant_id",user.id).order("created_at",{ascending:false}).limit(1);
       if(appeals?.[0]?.status==="pending"){
         $("communityAppealForm").hidden=true;
         $("communityAppealStatus").textContent="Your appeal is awaiting moderator review.";
+      }else if(appeals?.[0]?.status==="rejected"){
+        $("communityAppealStatus").textContent="Your previous appeal was reviewed and not accepted. "+(appeals[0].appeal_response||"You may submit a new appeal with additional information.");
       }
     }
   }

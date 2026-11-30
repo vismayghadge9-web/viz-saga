@@ -1266,3 +1266,8 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .hub-studio-game{padding:10px 12px;background:#1a1930;border:1px solid #373252;border-radius:9px;color:#d7cbff;font-size:11px}
 @media(max-width:950px){.hub-detail-layout{grid-template-columns:1fr}.studio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.hub-studio-promo{align-items:flex-start;flex-direction:column;padding:22px}.hub-game-art{height:125px;font-size:32px}.hub-game-body{padding:12px}.hub-game-body h3{font-size:13px}.hub-game-desc{font-size:10px}.studio-grid{grid-template-columns:1fr}.hub-detail-hero{padding:23px}.hub-panel{padding:17px}.hub-facts{grid-template-columns:1fr 1fr}.hub-reaction-grid{grid-template-columns:1fr 1fr}}
+
+
+/* VIZ SAGA NEXUS brand lockup — staged rebrand */
+.logo { display: inline-block; line-height: 1; white-space: nowrap; }
+.logo small { display: block; margin-top: 5px; margin-left: 2px; color: #8f9bff; font-size: 8px; font-weight: 800; letter-spacing: 4px; line-height: 1; }

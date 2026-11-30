@@ -1,3 +1,4 @@
+-- REVIEW-ONLY: Direct messaging remains intentionally disabled. Do not apply unless DM reactivation is separately approved.
 -- Allow a recipient to decline an incoming pending DM request.
 create or replace function public.reject_dm(target_conversation_id uuid)
 returns boolean

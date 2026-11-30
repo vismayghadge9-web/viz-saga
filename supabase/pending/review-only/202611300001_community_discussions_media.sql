@@ -1,3 +1,4 @@
+-- REVIEW-ONLY: Production already has a newer community schema with ban-aware RLS. Applying this older draft would risk replacing newer security policies.
 -- VIZ SAGA Community Discussions + Media
 -- Public content is only visible after moderator approval.
 -- Uploaded media lives in a private bucket; approved media is served with signed URLs.

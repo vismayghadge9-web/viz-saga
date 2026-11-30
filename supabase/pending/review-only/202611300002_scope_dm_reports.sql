@@ -1,3 +1,4 @@
+-- REVIEW-ONLY: Direct messaging remains intentionally disabled. Do not apply unless DM reactivation is separately approved.
 -- A report can only be filed by a conversation participant against another participant.
 drop policy if exists "Users submit their own DM reports" on public.dm_reports;
 create policy "Users submit their own DM reports" on public.dm_reports for insert to authenticated

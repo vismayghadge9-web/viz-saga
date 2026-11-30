@@ -1,0 +1,85 @@
+/* NEXUS CLANS — premium social hub */
+.nexus-clans-page{--clan-violet:#9b6cff;--clan-blue:#4e8fff;background:radial-gradient(ellipse at 80% 0%,rgba(91,63,170,.13),transparent 34%),#080812}
+.clans-main{max-width:1600px;padding:34px clamp(18px,3.2vw,52px) 26px}
+.clans-topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:25px}
+.clans-eyebrow{display:block;color:#a99acb;font-size:9px;font-weight:850;letter-spacing:2.1px}
+.clans-topbar h1{font-size:clamp(29px,4vw,43px);font-weight:850;letter-spacing:-1.7px;margin-top:8px}
+.clans-topbar h1 span,.clans-section-heading h2 span{background:linear-gradient(100deg,#c19aff,#69a8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.clans-profile-link{display:inline-flex;align-items:center;gap:12px;padding:11px 15px;border:1px solid #34304e;border-radius:9px;color:#d7d1e8;font-size:9px;font-weight:800;letter-spacing:1px;background:#11111d}
+.clans-profile-link span{color:#a88aff;font-size:15px}
+.clans-hero{position:relative;isolation:isolate;min-height:330px;display:flex;align-items:center;overflow:hidden;padding:clamp(25px,4vw,52px);border:1px solid rgba(162,130,255,.28);border-radius:22px;background:radial-gradient(ellipse at 78% 45%,rgba(91,70,196,.32),transparent 37%),radial-gradient(ellipse at 95% 100%,rgba(37,107,203,.2),transparent 40%),linear-gradient(115deg,#171329 0%,#11172d 55%,#101c35 100%);box-shadow:0 24px 80px rgba(0,0,0,.2)}
+.clans-hero:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.2;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:38px 38px}
+.clans-hero-copy{position:relative;z-index:2;max-width:590px;padding-bottom:22px}
+.clans-hero-kicker{display:flex;align-items:center;gap:9px;color:#c1b2e8;font-size:9px;font-weight:850;letter-spacing:2px}
+.clans-hero-kicker i,.clans-live-indicator i{width:7px;height:7px;border-radius:50%;background:#8d75ff;box-shadow:0 0 13px #9478ff;display:inline-block}
+.clans-hero h2{font-size:clamp(34px,5vw,59px);line-height:1.02;letter-spacing:-2px;margin:20px 0 14px;font-weight:900}
+.clans-hero h2 span{background:linear-gradient(95deg,#c6a3ff,#6ba9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.clans-hero-copy>p{max-width:470px;color:#b4b4cc;font-size:13px;line-height:1.8}
+.clans-hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:25px}
+.clans-primary-btn,.clans-ghost-btn{min-height:44px;display:inline-flex;justify-content:center;align-items:center;gap:20px;padding:0 17px;border-radius:9px;font-size:9px;font-weight:900;letter-spacing:1px;transition:transform .2s,border-color .2s,filter .2s;cursor:pointer}
+.clans-primary-btn{border:1px solid transparent;background:linear-gradient(105deg,#8954e8,#397ce1);color:#fff;box-shadow:0 8px 24px rgba(98,76,200,.22)}
+.clans-ghost-btn{border:1px solid rgba(174,156,230,.32);background:rgba(17,19,39,.55);color:#e4dcff}
+.clans-primary-btn:hover,.clans-ghost-btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.clans-hero-art{position:absolute;right:5%;top:50%;width:min(34vw,360px);height:290px;transform:translateY(-50%);display:grid;place-items:center;pointer-events:none}
+.clans-orbit{position:absolute;border:1px solid rgba(162,139,255,.28);border-radius:50%;transform:rotate(-22deg)}
+.orbit-one{width:280px;height:190px;box-shadow:0 0 65px rgba(112,78,210,.12),inset 0 0 45px rgba(112,78,210,.08)}
+.orbit-two{width:220px;height:270px;transform:rotate(48deg);border-color:rgba(85,151,255,.22)}
+.clans-emblem{width:145px;height:155px;clip-path:polygon(50% 0,91% 17%,88% 72%,50% 100%,12% 72%,9% 17%);display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(166,125,255,.95),rgba(46,87,185,.92));filter:drop-shadow(0 0 35px rgba(126,95,255,.45));color:#fff}
+.clans-emblem strong{font-size:62px;line-height:.9;font-weight:950;text-shadow:0 4px 15px #21134b}
+.clans-emblem>span{font-size:13px;margin-bottom:3px}.clans-emblem small{font-size:8px;letter-spacing:3px;margin-top:8px;font-weight:900}
+.clans-art-label{position:absolute;font-size:8px;letter-spacing:2px;color:#b8b2d4;padding:7px 10px;border:1px solid rgba(165,146,236,.25);background:rgba(10,13,28,.72);border-radius:5px}
+.art-label-one{top:38px;right:7%}.art-label-two{bottom:42px;left:2%}
+.clans-hero-foot{position:absolute;bottom:17px;left:clamp(25px,4vw,52px);right:clamp(25px,4vw,52px);display:flex;justify-content:space-between;color:#777b9d;font-size:8px;letter-spacing:1.5px;font-weight:800}
+.clans-value-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 54px}
+.clans-value-strip>div{display:flex;align-items:center;gap:13px;padding:17px;border:1px solid rgba(134,130,184,.14);border-radius:13px;background:linear-gradient(110deg,rgba(20,20,38,.9),rgba(15,20,36,.8))}
+.clans-value-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(140deg,rgba(143,96,232,.23),rgba(65,125,220,.18));color:#c0a5ff;font-size:19px}
+.clans-value-strip p{display:grid;gap:4px}.clans-value-strip strong{font-size:11px;color:#eeeafa}.clans-value-strip small{font-size:9px;color:#9294ae}
+.clans-section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:21px}
+.clans-section-heading h2{font-size:clamp(25px,3vw,34px);letter-spacing:-1px;margin:7px 0}
+.clans-section-heading p{font-size:12px;color:#9294ae}
+.clans-live-indicator{display:flex;align-items:center;gap:8px;color:#9e9ab9;font-size:8px;font-weight:850;letter-spacing:1.3px;padding:9px 12px;border:1px solid rgba(157,139,255,.17);border-radius:20px}
+.clans-discovery-tools{display:flex;align-items:center;gap:10px;margin-bottom:17px}
+.clans-search{flex:1;min-width:120px;height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #302d49;border-radius:10px;background:#11111e}
+.clans-search>span{font-size:22px;color:#a58bdf}.clans-search input{width:100%;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:11px}.clans-search input::placeholder{color:#777990}
+.clans-filter{height:48px;min-width:170px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #302d49;border-radius:10px;background:#11111e}
+.clans-filter span{font-size:8px;font-weight:900;letter-spacing:1px;color:#9289b0}.clans-filter select{min-width:0;flex:1;background:transparent;border:0;outline:0;color:#e5e2f1;font-size:10px}
+.clans-filter option{background:#151526;color:#fff}.clans-count{white-space:nowrap;color:#a99acb;font-size:9px;font-weight:850;letter-spacing:1px}
+.clans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#clanGrid .social-card{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;min-height:240px;overflow:hidden;padding:19px;border:1px solid #302d49;border-radius:15px;background:linear-gradient(145deg,#17162a,#111523 75%);transition:transform .22s,border-color .22s,box-shadow .22s}
+#clanGrid .social-card:before{content:"";position:absolute;z-index:-1;top:-75px;right:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(123,88,224,.22),transparent 68%)}
+#clanGrid .social-card:hover{transform:translateY(-4px);border-color:rgba(159,123,255,.58);box-shadow:0 15px 35px rgba(0,0,0,.23)}
+#clanGrid .social-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:17px}
+#clanGrid .social-pill{padding:6px 9px;border:1px solid rgba(161,130,255,.28);border-radius:6px;background:rgba(125,90,205,.12);color:#c5adff;font-size:9px;font-weight:900;letter-spacing:1px}
+#clanGrid .social-tag{font-size:8px;font-weight:900;letter-spacing:1px;color:#78d9b2}
+#clanGrid .social-card h3{font-size:18px;line-height:1.25;color:#f2efff;margin:0 0 7px;letter-spacing:-.3px}
+#clanGrid .social-byline{font-size:9px;color:#9b9bb5;margin:0 0 13px;line-height:1.6}
+#clanGrid .social-description{font-size:10px;line-height:1.7;color:#b1b1c5;margin:0 0 16px;min-height:34px}
+#clanGrid .social-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid rgba(140,132,184,.14);color:#9293ac;font-size:8px}
+#clanGrid .social-action{width:100%;margin-top:13px;min-height:38px;border:1px solid transparent;border-radius:8px;background:linear-gradient(100deg,#8050d6,#356fce);color:#fff;font-size:9px;font-weight:850;letter-spacing:.6px;cursor:pointer}
+#clanGrid .social-action.secondary{background:rgba(135,102,207,.12);border-color:rgba(157,125,228,.35);color:#d0bcff}
+#clanGrid .social-action:disabled{opacity:.55;cursor:wait}
+.clans-empty{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px dashed #37334e;border-radius:14px;color:#a4a1ba}
+.clans-empty[hidden]{display:none}.clans-empty span{font-size:28px;color:#a88aff}.clans-empty strong{font-size:13px;color:#eee}.clans-empty small{font-size:10px}
+.clans-create-layout{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(25px,5vw,75px);align-items:center;margin:65px 0 58px;padding:clamp(22px,4vw,42px);border:1px solid rgba(147,127,218,.18);border-radius:20px;background:radial-gradient(ellipse at 0% 0%,rgba(106,76,181,.14),transparent 45%),#10101d}
+.clans-create-intro h2{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-1.5px;margin:15px 0}
+.clans-create-intro h2 span{color:#aa8aff}.clans-create-intro>p{max-width:330px;font-size:12px;line-height:1.8;color:#a4a4bc}
+.clans-create-note{display:flex;align-items:center;gap:12px;margin-top:28px}.clans-create-note>span{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#28203d;color:#c2a1ff}.clans-create-note p{display:grid;gap:4px}.clans-create-note strong{font-size:10px}.clans-create-note small{font-size:9px;color:#9696ae}
+.clans-create-panel{padding:23px;border:1px solid #34304f;border-radius:15px;background:rgba(9,10,20,.65)}
+.clans-panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:21px}.clans-panel-heading h3{font-size:20px;margin-top:6px}.clans-step{font-size:10px;color:#d0baff;font-weight:900}.clans-step i{font-style:normal;color:#68647c}
+.clans-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.clans-form label{display:grid;gap:8px;color:#aaa4c2;font-size:8px;font-weight:900;letter-spacing:1.1px}
+.clans-form input,.clans-form select,.clans-form textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid #35314e;border-radius:8px;outline:0;background:#151523;color:#f1effb;font:inherit;font-size:11px;letter-spacing:0;transition:border-color .2s,box-shadow .2s}
+.clans-form input::placeholder,.clans-form textarea::placeholder{color:#707188}
+.clans-form input:focus,.clans-form select:focus,.clans-form textarea:focus{border-color:#8d69db;box-shadow:0 0 0 3px rgba(141,105,219,.12)}
+.clans-form select option{background:#151523}.clans-form textarea{resize:vertical;line-height:1.6}
+.clans-form-wide{grid-column:1/-1}.clans-submit{width:100%;margin-top:2px}.clans-form-message{min-height:15px;color:#c4a7ff;font-size:10px;line-height:1.5}
+.clans-requests-panel{padding:27px;border:1px solid #2e2b46;border-radius:16px;background:#10101b}
+.clans-private-pill{padding:8px 10px;border:1px solid #38304f;border-radius:6px;color:#b7a2df;font-size:8px;font-weight:900;letter-spacing:1px}
+.clans-requests-list{display:grid;gap:9px}.clans-requests-list>p{color:#9292aa;font-size:11px}
+.clans-requests-list .social-list-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:13px;border:1px solid #302d49;border-radius:9px;background:#151523;color:#d8d4e8;font-size:10px}
+.clans-requests-list .social-mini{padding:8px 11px;border:1px solid #56418a;border-radius:7px;background:#30234d;color:#e4d7ff;font-size:9px;cursor:pointer}.clans-requests-list .social-mini.danger{border-color:#713d55;background:#3b202e;color:#ffc5d1}
+.clans-footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:38px;padding:18px 0;border-top:1px solid #26243a;color:#77778f;font-size:8px;letter-spacing:1.3px;font-weight:800}.clans-footer>span:first-child{color:#b9a0ef}.clans-footer a{color:#a5a0bd}
+@media(max-width:1100px){.clans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.clans-hero-art{right:1%;opacity:.8}.clans-hero-copy{max-width:58%}}
+@media(max-width:760px){.clans-main{padding:22px 17px}.clans-hero{min-height:320px}.clans-hero-art{right:-8%;opacity:.34}.clans-hero-copy{max-width:85%}.clans-value-strip{margin-bottom:42px}.clans-value-strip>div{padding:13px;gap:9px}.clans-value-strip small{line-height:1.5}.clans-create-layout{grid-template-columns:1fr;margin:48px 0;padding:22px;gap:24px}.clans-create-intro>p{max-width:520px}.clans-create-note{margin-top:16px}}
+@media(max-width:560px){.clans-topbar{align-items:flex-start}.clans-profile-link{padding:9px;font-size:8px}.clans-topbar h1{font-size:30px}.clans-hero{min-height:340px;padding:23px 19px 52px}.clans-hero-copy{max-width:100%}.clans-hero h2{font-size:37px}.clans-hero-copy>p{font-size:11px;max-width:310px}.clans-hero-art{right:-35%;opacity:.2}.clans-hero-foot{left:19px;right:19px;font-size:7px}.clans-value-strip{grid-template-columns:1fr;gap:8px;margin:12px 0 38px}.clans-value-strip>div{padding:12px}.clans-section-heading{align-items:flex-start}.clans-live-indicator{font-size:7px;padding:8px}.clans-discovery-tools{flex-wrap:wrap}.clans-search{flex-basis:100%}.clans-filter{flex:1;min-width:0}.clans-count{margin-left:auto}.clans-grid{grid-template-columns:1fr}.clans-create-layout{padding:17px;margin:40px 0}.clans-create-panel{padding:16px}.clans-form{grid-template-columns:1fr;gap:12px}.clans-form-wide{grid-column:auto}.clans-requests-panel{padding:18px}.clans-footer{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.nexus-clans-page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

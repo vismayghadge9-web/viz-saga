@@ -1,3 +1,4 @@
+-- REVIEW-ONLY: Direct messaging remains intentionally disabled. Do not apply unless DM reactivation is separately approved.
 -- Permit a fresh request after a previous conversation was declined/closed.
 create or replace function public.request_dm(target_user_id uuid)
 returns uuid

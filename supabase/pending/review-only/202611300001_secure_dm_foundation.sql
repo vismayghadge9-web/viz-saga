@@ -1,3 +1,4 @@
+-- REVIEW-ONLY: Direct messaging remains intentionally disabled. Do not apply unless DM reactivation is separately approved.
 -- Secure direct-message foundation for VIZ SAGA.
 -- Message bodies are ciphertext-only. Do not write plaintext into dm_messages.
 -- E2EE is NOT active until a vetted client-side Signal Protocol implementation is integrated.

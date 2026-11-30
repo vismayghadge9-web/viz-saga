@@ -1502,3 +1502,126 @@ img,video{max-width:100%}
 @media(prefers-reduced-motion:reduce){
  .quick-card,.social-card,.catalogue-card,.community-post,.community-side-card,.mobile-quick-link{transition:none}
 }
+
+
+/* NEXUS creator showcase — profile media gallery */
+.profile-showcase{margin:22px 0}
+.profile-showcase-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.profile-showcase-head h2{margin:7px 0 5px}
+.profile-showcase-head .library-subtitle{margin:0}
+.profile-showcase-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.profile-showcase-link{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;text-decoration:none;color:#fff;font-size:11px;font-weight:800;letter-spacing:.4px;background:linear-gradient(110deg,#9147ff,#327cff)}
+.profile-showcase-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.profile-showcase-card{min-width:0;overflow:hidden;border:1px solid #30304e;border-radius:14px;background:linear-gradient(145deg,#15172a,#101a2c)}
+.profile-showcase-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#090b16}
+.profile-showcase-media img,.profile-showcase-media video{display:block;width:100%;height:155px;object-fit:cover;background:#080b14}
+.profile-showcase-media:has(> :only-child){grid-template-columns:1fr}
+.profile-showcase-media:has(> :only-child) img,.profile-showcase-media:has(> :only-child) video{height:205px}
+.profile-showcase-copy{padding:13px}
+.profile-showcase-copy p{margin:7px 0 10px;color:#e1def1;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.profile-showcase-copy small{color:#858da6;font-size:10px}
+.profile-showcase-tag{display:inline-flex;padding:4px 8px;border-radius:20px;background:#39265d;color:#d6c1ff;font-size:10px;font-weight:800}
+@media(max-width:900px){.profile-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.profile-showcase-grid{grid-template-columns:1fr}.profile-showcase-media img,.profile-showcase-media video{height:190px}.profile-showcase-actions{width:100%;justify-content:space-between}.profile-showcase-head{gap:10px}}
+
+
+/* NEXUS avatar crop editor */
+.avatar-cropper[hidden]{display:none!important}
+.avatar-cropper{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px}
+.avatar-cropper-backdrop{position:absolute;inset:0;background:rgba(3,5,15,.82);backdrop-filter:blur(9px)}
+.avatar-cropper-dialog{position:relative;width:min(100%,440px);max-height:calc(100dvh - 36px);overflow:auto;padding:22px;border:1px solid #39345f;border-radius:20px;background:linear-gradient(150deg,#17182d,#101b30);box-shadow:0 24px 90px rgba(0,0,0,.55);color:#f6f3ff}
+.avatar-cropper-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.avatar-cropper-heading h3{margin:5px 0;font-size:21px}
+.avatar-cropper-heading p,.avatar-crop-hint{margin:5px 0 0;color:#a6acc2;font-size:12px;line-height:1.5}
+.avatar-cropper-close{width:34px;height:34px;border:1px solid #343953;border-radius:10px;background:#20243a;color:#fff;font-size:24px;cursor:pointer}
+.avatar-crop-stage{position:relative;width:min(100%,320px);aspect-ratio:1;margin:20px auto 18px;overflow:hidden;border-radius:16px;background:#090b16;box-shadow:0 0 0 1px #45406d,0 0 35px rgba(121,60,255,.16)}
+.avatar-crop-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.avatar-crop-stage canvas.dragging{cursor:grabbing}
+.avatar-crop-guide{position:absolute;inset:0;pointer-events:none;border:1px solid rgba(255,255,255,.35);border-radius:50%;box-shadow:inset 0 0 0 1px rgba(10,12,26,.25)}
+.avatar-zoom-control{display:grid;grid-template-columns:52px minmax(0,1fr) 42px;align-items:center;gap:12px;color:#c5c7db;font-size:10px;font-weight:800;letter-spacing:.8px}
+.avatar-zoom-control input{width:100%;accent-color:#9a62ff}
+.avatar-zoom-control output{color:#d7c5ff;text-align:right;font-variant-numeric:tabular-nums}
+.avatar-crop-hint{margin:13px 0 18px}
+.avatar-crop-actions{display:flex;justify-content:flex-end;gap:10px}
+.avatar-crop-actions button{min-height:42px}
+@media(max-width:480px){.avatar-cropper{padding:10px}.avatar-cropper-dialog{padding:17px;border-radius:16px}.avatar-crop-stage{width:min(100%,300px)}.avatar-crop-actions button{flex:1}}
+
+
+/* NEXUS membership plans */
+.membership-main{padding-bottom:70px}
+.membership-status{border:1px solid #5c4b89;background:#201a37;color:#d7c4ff;border-radius:999px;padding:8px 12px;font-size:10px;font-weight:800;letter-spacing:1px}
+.membership-hero{position:relative;overflow:hidden;margin:24px 0 30px;padding:clamp(28px,6vw,62px);border:1px solid #29294b;border-radius:24px;background:radial-gradient(ellipse at 82% 15%,rgba(103,62,190,.28),transparent 42%),linear-gradient(120deg,#121328,#101c35)}
+.membership-kicker{color:#b69aff;font-size:11px;font-weight:900;letter-spacing:2px}
+.membership-hero h1{margin:15px 0;font-size:clamp(36px,6vw,62px);line-height:1.02;letter-spacing:-2px}
+.membership-hero h1 span{background:linear-gradient(90deg,#b78aff,#65a9ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.membership-hero>p{max-width:680px;color:#b8bbd0;line-height:1.8}
+.membership-promise{display:inline-flex;gap:10px;align-items:center;margin-top:22px;padding:12px 15px;border:1px solid #3b3760;border-radius:12px;background:rgba(12,14,30,.65);color:#d8d4eb;font-size:12px}
+.membership-promise span{color:#b99aff}
+.membership-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+.membership-card{display:flex;flex-direction:column;padding:26px;border:1px solid #2b2a49;border-radius:20px;background:linear-gradient(155deg,#151529,#101321);min-width:0}
+.membership-card-pro{border-color:#59458d;background:radial-gradient(ellipse at 90% 0,rgba(111,70,200,.2),transparent 45%),linear-gradient(155deg,#19172f,#101522)}
+.membership-plan-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.membership-plan-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#282044;color:#c5a7ff;font-size:21px}
+.membership-plan-label{color:#a9a9c2;font-size:9px;font-weight:900;letter-spacing:1.1px;text-align:right}
+.membership-card h2{margin:22px 0 6px;font-size:25px;letter-spacing:1px}
+.membership-card h2 span{color:#ad88ff}
+.membership-plan-desc{min-height:42px;color:#aeb2c8;font-size:13px;line-height:1.6}
+.membership-price{display:flex;align-items:center;gap:12px;margin:24px 0;padding-bottom:22px;border-bottom:1px solid #2c2c46}
+.membership-price strong{font-size:46px;letter-spacing:-2px}
+.membership-price span{color:#9fa3bb;font-size:11px;line-height:1.5}
+.membership-perks{display:grid;gap:15px;list-style:none;margin:0 0 25px;padding:0}
+.membership-perks li{display:flex;gap:11px;color:#d5d6e5;font-size:13px;line-height:1.5}
+.membership-perks li span{color:#85b8ff;font-weight:900}
+.membership-buy{width:100%;min-height:48px;margin-top:auto;border:1px solid #4e4380;border-radius:12px;background:linear-gradient(100deg,#32245b,#203c70);color:#d8d2ee;font-size:12px;font-weight:900;letter-spacing:1.2px;opacity:.82;cursor:not-allowed}
+.membership-footnote{margin-top:12px;color:#858aa4;font-size:10px;line-height:1.5}
+.membership-free-note{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:28px 0;padding:25px;border:1px solid #292b45;border-radius:18px;background:#101522}
+.membership-free-note h2{margin:7px 0;font-size:21px}
+.membership-free-note p{max-width:690px;color:#aeb2c8;font-size:13px;line-height:1.7}
+.membership-free-note .secondary-btn{white-space:nowrap}
+.membership-faq{margin-top:35px}
+.membership-faq h2{margin:8px 0 18px;font-size:24px}
+.membership-faq details{padding:17px 2px;border-bottom:1px solid #292940}
+.membership-faq summary{cursor:pointer;color:#e5e4f2;font-weight:700;font-size:14px}
+.membership-faq details p{max-width:800px;margin-top:10px;color:#aeb2c8;font-size:13px;line-height:1.7}
+@media(max-width:760px){.membership-plans{grid-template-columns:1fr}.membership-free-note{align-items:flex-start;flex-direction:column}.membership-free-note .secondary-btn{white-space:normal}.membership-card{padding:22px}}
+@media(max-width:600px){.membership-status{font-size:8px;padding:7px 9px}.membership-hero{margin-top:14px}.membership-promise{align-items:flex-start;line-height:1.5}}
+
+
+/* NEXUS Phase 1 — creator identity and profile insights */
+.profile-banner{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 82% 10%,rgba(137,83,255,.30),transparent 36%),radial-gradient(ellipse at 8% 100%,rgba(40,130,255,.16),transparent 42%),linear-gradient(120deg,#151329,#101d36)}
+.profile-banner:after{content:"";position:absolute;inset:auto -8% -68% 45%;height:220px;border:1px solid #ffffff12;border-radius:50%;transform:rotate(-12deg);pointer-events:none;z-index:-1}
+.profile-banner-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-left:auto}
+.profile-preview-btn,.profile-share-btn{display:inline-flex;min-height:42px;align-items:center;justify-content:center;padding:11px 13px;border:1px solid #514477;border-radius:10px;background:#171a30;color:#e4dcff;text-decoration:none;font-size:10px;font-weight:850;letter-spacing:.55px;cursor:pointer}
+.profile-share-btn{background:linear-gradient(105deg,#34245c,#1d3e70)}
+.profile-share-btn.is-copied,.public-share.is-copied{border-color:#397e68;background:#17382f;color:#b6f6d7}
+.creator-insights{margin:22px 0;background:radial-gradient(ellipse at 100% 0,rgba(89,65,157,.16),transparent 38%),linear-gradient(145deg,#13162a,#101827)}
+.creator-insights-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.creator-insights-heading h2{margin:7px 0 4px}
+.creator-live-label{padding:7px 10px;border:1px solid #3b4564;border-radius:999px;color:#a9c8ff;font-size:9px;font-weight:900;letter-spacing:1px}
+.creator-insights-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:18px 0}
+.creator-metric{min-width:0;padding:15px;border:1px solid #2c3450;border-radius:12px;background:rgba(8,13,27,.62)}
+.creator-metric span{display:block;color:#929db8;font-size:9px;font-weight:850;letter-spacing:.8px}
+.creator-metric strong{display:block;margin-top:8px;color:#eee8ff;font-size:25px;font-variant-numeric:tabular-nums}
+.profile-completion{padding:15px;border:1px solid #333452;border-radius:12px;background:#0d1323}
+.profile-completion-copy{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:11px}
+.profile-completion-copy div{display:grid;gap:4px}
+.profile-completion-copy strong{font-size:12px;color:#e9e5f6}
+.profile-completion-copy span{font-size:10px;color:#929bb3}
+.profile-completion-copy>strong{font-size:18px;color:#c5a7ff}
+.profile-completion-track{height:8px;overflow:hidden;border-radius:99px;background:#272b43}
+.profile-completion-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9147ff,#368dff);transition:width .35s ease}
+.creator-insights-note{margin:12px 0 0;color:#828da8;font-size:10px;line-height:1.55}
+.creator-achievement{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #2b3047;border-radius:11px;background:#101624}
+.creator-achievement.is-unlocked{border-color:#57477e;background:linear-gradient(110deg,#211b38,#131d31)}
+.creator-achievement-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#20233a;color:#c8adff;font-size:16px}
+.creator-achievement-copy{display:grid;gap:4px;min-width:0;flex:1}
+.creator-achievement-copy strong{font-size:11px;color:#e8e4f4}
+.creator-achievement-copy small{font-size:10px;color:#929ab0;line-height:1.4}
+.creator-achievement-state{font-size:8px;font-weight:900;letter-spacing:.7px;color:#777f96;white-space:nowrap}
+.creator-achievement.is-unlocked .creator-achievement-state{color:#9ce7c4}
+.public-profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.public-profile-actions .public-follow{margin-top:0}
+.public-share{min-height:43px;padding:12px 17px;border:1px solid #4a4771;border-radius:10px;background:#171b30;color:#e0d7ff;font-weight:800;cursor:pointer}
+@media(max-width:760px){.creator-insights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-banner-actions{width:100%;justify-content:flex-start;margin-left:0}}
+@media(max-width:480px){.profile-banner{padding:20px}.profile-banner-actions>*{flex:1}.creator-metric{padding:12px}.creator-metric strong{font-size:22px}.creator-achievement{align-items:flex-start}.creator-achievement-state{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.profile-completion-track span{transition:none}}

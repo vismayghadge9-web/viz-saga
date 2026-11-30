@@ -21,7 +21,7 @@
     <section class="profile-banner">
       <div class="profile-avatar" id="profileAvatar" aria-label="Your gamer avatar">V</div>
       <div class="profile-heading"><span class="profile-tag">VIZ SAGA NEXUS MEMBER</span><h1 id="displayName">VIZ Gamer</h1><p id="displayUsername">@vizgamer</p><p id="displayBio">Building my gaming legacy.</p></div>
-      <button class="edit-profile-btn" id="editProfileBtn" type="button">✎ Edit Profile</button>
+      <div class="profile-banner-actions"><a class="profile-preview-btn" id="viewPublicProfileBtn" href="players.html">VIEW PUBLIC PROFILE ↗</a><button class="profile-share-btn" id="shareProfileBtn" type="button">↗ SHARE PROFILE</button><button class="edit-profile-btn" id="editProfileBtn" type="button">✎ Edit Profile</button></div>
     </section>
 
     <section class="profile-stats">
@@ -30,6 +30,8 @@
       <div class="profile-stat"><span>ACHIEVEMENTS</span><strong id="achievementCount">0</strong></div>
       <div class="profile-stat"><span>FAVOURITE GAME</span><strong id="statGame">Not set</strong></div>
     </section>
+
+    <section class="profile-panel creator-insights" id="creatorInsights" aria-labelledby="creatorInsightsTitle"><div class="creator-insights-heading"><div><span class="muted">YOUR CREATOR DASHBOARD</span><h2 id="creatorInsightsTitle">Your NEXUS presence</h2><p class="library-subtitle">A snapshot of the moments you share and the players you reach.</p></div><span class="creator-live-label">PROFILE INSIGHTS</span></div><div class="creator-insights-grid"><article class="creator-metric"><span>APPROVED POSTS</span><strong id="creatorPostCount">—</strong></article><article class="creator-metric"><span>MEDIA SHARED</span><strong id="creatorMediaCount">—</strong></article><article class="creator-metric"><span>FOLLOWERS</span><strong id="creatorFollowerCount">—</strong></article><article class="creator-metric"><span>FOLLOWING</span><strong id="creatorFollowingCount">—</strong></article></div><div class="profile-completion"><div class="profile-completion-copy"><div><strong>Profile completion</strong><span id="profileCompletionText">Checking your profile…</span></div><strong id="profileCompletionPercent">—</strong></div><div class="profile-completion-track" role="progressbar" aria-label="Profile completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="profileCompletionFill"></span></div></div><p class="creator-insights-note" id="creatorInsightsNote" role="status" aria-live="polite">Insights update from your approved posts and network.</p></section>
 
     <section class="xp-panel">
       <div class="xp-heading"><div><span class="muted">PLAYER PROGRESSION</span><h2>Level <span id="xpLevel">1</span></h2></div><strong id="xpProgressText">0 / 100 XP</strong><span class="xp-rank" id="xpRankTitle">Rookie</span></div>
@@ -58,6 +60,15 @@
       </div>
       <div id="libraryList" class="library-list" aria-live="polite"><p class="library-empty">Your collection will appear here after you add a game.</p></div>
       <p id="libraryMessage" class="library-message" role="status" aria-live="polite"></p>
+    </section>
+
+        <section class="profile-panel profile-showcase" id="profileShowcase" aria-labelledby="profileShowcaseTitle">
+      <div class="profile-showcase-head">
+        <div><span class="muted">YOUR CREATOR SPACE</span><h2 id="profileShowcaseTitle">Gaming Moments</h2><p class="library-subtitle">Your approved screenshots, clips and community posts in one place.</p></div>
+        <div class="profile-showcase-actions"><span id="profileShowcaseCount" class="library-total">0 POSTS</span><a class="profile-showcase-link" href="community.html">＋ SHARE A MOMENT</a></div>
+      </div>
+      <p id="profileShowcaseStatus" class="library-empty" role="status" aria-live="polite">Loading your moments…</p>
+      <div id="profileShowcaseGrid" class="profile-showcase-grid"></div>
     </section>
 
     <div class="profile-columns">
@@ -89,7 +100,18 @@
         </div>
         <label for="avatarUpload">Or upload your own profile picture</label>
         <input id="avatarUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-        <p class="avatar-help">PNG, JPG, WEBP or GIF · Maximum 2 MB. Your picture appears on your public gamer profile.</p>
+        <p class="avatar-help">PNG, JPG, WEBP or GIF · Maximum 2 MB. You can crop and reposition your picture before saving.</p>
+      <div id="avatarCropper" class="avatar-cropper" hidden role="dialog" aria-modal="true" aria-labelledby="avatarCropperTitle">
+        <div class="avatar-cropper-backdrop" data-crop-cancel></div>
+        <section class="avatar-cropper-dialog">
+          <div class="avatar-cropper-heading"><div><span class="muted">PROFILE PHOTO</span><h3 id="avatarCropperTitle">Adjust your picture</h3><p>Drag to reposition. Zoom to frame your avatar.</p></div><button type="button" class="avatar-cropper-close" data-crop-cancel aria-label="Close crop editor">×</button></div>
+          <div class="avatar-crop-stage"><canvas id="avatarCropCanvas" width="320" height="320" aria-label="Square avatar crop preview"></canvas><span class="avatar-crop-guide" aria-hidden="true"></span></div>
+          <label class="avatar-zoom-control" for="avatarCropZoom"><span>ZOOM</span><input id="avatarCropZoom" type="range" min="1" max="3" step="0.05" value="1"><output id="avatarCropZoomValue" for="avatarCropZoom">1.0×</output></label>
+          <p class="avatar-crop-hint">Your image is cropped to a square. You can change it any time.</p>
+          <div class="avatar-crop-actions"><button type="button" class="cancel-profile-btn" data-crop-cancel>Cancel</button><button type="button" class="save-profile-btn" id="applyAvatarCrop">Use this picture</button></div>
+        </section>
+      </div>
+
       </div>
       <form id="profileForm">
         <label for="playerName">Display Name</label><input id="playerName" maxlength="24" autocomplete="nickname" placeholder="Your gamer name" required>
@@ -105,7 +127,7 @@
     <footer class="site-footer"><a href="players.html">Find players</a> · <a href="network.html">My network</a> · <a href="policies.html#privacy">Privacy</a></footer>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="retention-client.js" defer></script>
-  <script src="profile-auth.js" defer></script>
+  <script src="profile-auth.js" defer></script><script src="profile-creator.js" defer></script>
   <script src="navigation.js" defer></script>
 </body>
 </html>

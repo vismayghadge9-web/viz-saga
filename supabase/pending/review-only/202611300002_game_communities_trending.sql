@@ -1,3 +1,4 @@
+-- REVIEW-ONLY: Production already has a newer community schema with ban-aware RLS. Applying this older draft would risk replacing newer security policies.
 create table if not exists public.community_games (
  id uuid primary key default gen_random_uuid(), slug text not null unique, name text not null,
  description text not null default '', category text not null default 'multi-platform',

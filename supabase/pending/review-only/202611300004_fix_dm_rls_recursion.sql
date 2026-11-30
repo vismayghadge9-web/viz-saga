@@ -1,3 +1,4 @@
+-- REVIEW-ONLY: Direct messaging remains intentionally disabled. Do not apply unless DM reactivation is separately approved.
 -- Avoid recursive RLS evaluation between DM conversations and membership rows.
 create or replace function private.is_dm_member(target_conversation_id uuid)
 returns boolean

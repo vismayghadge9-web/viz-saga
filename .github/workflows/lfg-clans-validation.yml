@@ -26,6 +26,6 @@ jobs:
           grep -q 'href="clans.html"' index.html
       - name: Check RLS migration safeguards
         run: |
-          grep -q 'enable row level security' supabase-lfg-clans.sql
-          grep -q 'create policy' supabase-lfg-clans.sql
-          grep -q 'revoke update on public.gaming_clan_members' supabase-lfg-clans.sql
+          grep -q 'enable row level security' supabase/migrations/20261130121656_lfg_clans_foundation.sql
+          grep -q 'create policy' supabase/migrations/20261130121656_lfg_clans_foundation.sql
+          grep -q 'revoke update on public.gaming_clan_members' supabase/migrations/20261130121656_lfg_clans_foundation.sql

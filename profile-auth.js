@@ -263,9 +263,9 @@
       saveButton.disabled = true;
       saveButton.textContent = "SAVING...";
       say("Saving your profile...");
+      let uploadedAvatarPath = "";
       try {
         let avatarUrl = selectedAvatar || profile.avatar_url || "";
-        let uploadedAvatarPath = "";
         const previousAvatarPath = (() => {
           try {
             const previous = new URL(profile.avatar_url || "");
@@ -317,7 +317,7 @@
         editPanel.classList.remove("open");
         say("Profile saved successfully!");
       } catch (error) {
-        if (typeof uploadedAvatarPath !== "undefined" && uploadedAvatarPath) {
+        if (uploadedAvatarPath) {
           await db.storage.from("avatars").remove([uploadedAvatarPath]);
         }
         say(error.message || "Your profile could not be saved. Please try again.");

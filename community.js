@@ -7,7 +7,7 @@
   const MAX_FILES = 5, MAX_IMAGE = 8 * 1024 * 1024, MAX_VIDEO = 30 * 1024 * 1024;
   const MIME_EXT = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm"};
   const REACTIONS = [["like","👍"],["gg","🎮"],["fire","🔥"],["laugh","😂"]];
-  let user = null, selectedFiles = [], gameCommunities = [], activeGameSlug = null, feedSort = "latest", favoriteGame = "", libraryGameInterests = [], followedAuthorIds = new Set(), communityIsBanned = false, activeBanId = null;
+  let user = null, selectedFiles = [], gameCommunities = [], activeGameSlug = null, feedSort = "latest", favoriteGame = "", libraryGameInterests = [], followedAuthorIds = new Set(), communityIsBanned = false, activeBanId = null, discoveryCategoryFilter = "all";
   const discoveryFeedback = { hiddenPostIds: new Set(), boostedGameSlugs: new Map() };
   const el = (tag, cls, value) => { const n=document.createElement(tag); if(cls)n.className=cls; if(value!==undefined)n.textContent=value; return n; };
   const initials = value => String(value||"VS").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
@@ -154,8 +154,21 @@
     if(!hub)return;
     hub.replaceChildren();
     const heading=el("div","community-discovery-hub-heading");
-    heading.append(el("span","muted","NEXUS DISCOVERY"),el("h2","","Explore beyond your usual feed"),el("p","","A mix of active game spaces and newer voices, not just the biggest accounts."));
+    heading.append(el("span","muted","NEXUS DISCOVERY"),el("h2","","Explore beyond your usual feed"),el("p","","Explore by gaming interest, see active spaces and find emerging creators."));
     hub.append(heading);
+    const categories=[...new Set(communities.map(item=>String(item.category||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    if(categories.length){
+      const chips=el("div","community-discovery-category-chips");
+      const options=[{value:"all",label:"All interests"},...categories.map(value=>({value,label:value}))];
+      options.forEach(option=>{
+        const button=el("button","community-discovery-category"+(discoveryCategoryFilter===option.value?" active":""),option.label);
+        button.type="button";
+        button.setAttribute("aria-pressed",String(discoveryCategoryFilter===option.value));
+        button.addEventListener("click",()=>{discoveryCategoryFilter=option.value;renderDiscoveryHub(posts,communities,reactionCounts,commentCounts,profiles);});
+        chips.append(button);
+      });
+      hub.append(chips);
+    }
     const gameStats=new Map();
     posts.forEach(post=>{
       if(!post.game_slug)return;
@@ -169,18 +182,24 @@
       gameStats.set(game.slug,current);
     });
     const gameGrid=el("div","community-discovery-game-grid");
-    const topGames=[...gameStats.values()].sort((a,b)=>b.score-a.score||b.posts-a.posts).slice(0,5);
+    const visibleGames=[...gameStats.values()].filter(item=>discoveryCategoryFilter==="all"||item.game.category===discoveryCategoryFilter);
+    const topGames=visibleGames.sort((a,b)=>b.score-a.score||b.posts-a.posts).slice(0,6);
     if(topGames.length){
       topGames.forEach(item=>{
         const button=el("button","community-discovery-game");
         button.type="button";
-        button.append(el("strong","",item.game.name),el("span","",item.posts+" recent discussions · "+item.activity+" interactions"));
+        button.append(el("strong","",item.game.name),el("span","",item.game.category||"Gaming community"),el("small","",item.posts+" recent discussions · "+item.activity+" interactions"));
         button.addEventListener("click",()=>{feedSort="latest";document.querySelectorAll("[data-feed-sort]").forEach(tab=>tab.classList.toggle("active",tab.dataset.feedSort==="latest"));selectCommunity(item.game.slug);});
         gameGrid.append(button);
       });
-    }else gameGrid.append(el("p","community-empty","Game discovery will appear as approved discussions are shared."));
+    }else gameGrid.append(el("p","community-empty",visibleGames.length?"No active discussions in this interest yet.":"No active game spaces in this category yet. Try another interest."));
     hub.append(el("h3","","Active game spaces"),gameGrid);
     if(user){
+      const matchedCategories=categories.filter(category=>libraryGameInterests.some(interest=>String(interest.term||"").toLowerCase()===category.toLowerCase()));
+      if(matchedCategories.length){
+        const note=el("p","community-discovery-interest-note","Based on genres in your gaming library: "+matchedCategories.join(", "));
+        hub.append(note);
+      }
       const authorStats=new Map();
       posts.forEach(post=>{
         if(!post.author_id||post.author_id===user.id)return;
@@ -190,8 +209,10 @@
         authorStats.set(post.author_id,current);
       });
       const fresh=[...authorStats.entries()].filter(([id])=>!followedAuthorIds.has(id))
-        .sort((a,b)=>(a[1].count<=2?0:1)-(b[1].count<=2?0:1)||b[1].last-a[1].last)
-        .slice(0,4);
+        .sort((a,b)=>{
+          const score=stats=>((stats.count<=2?12:0)+(stats.count<=5?4:0)+Math.min(4,stats.activity*0.2)+Math.max(0,3-(Date.now()-stats.last)/86400000));
+          return score(b[1])-score(a[1])||b[1].last-a[1].last;
+        }).slice(0,4);
       if(fresh.length){
         const creatorGrid=el("div","community-discovery-creator-grid");
         fresh.forEach(([id,stats])=>{
@@ -199,6 +220,7 @@
           addAvatar(card,profile);
           const details=el("div","community-discovery-creator-details");
           details.append(el("strong","",profile.display_name||"NEXUS player"),el("small","","@"+(profile.username||"player")+" · "+stats.count+" recent posts"));
+          if(stats.count<=2)details.append(el("span","community-discovery-new-creator","EMERGING CREATOR"));
           const follow=el("button","","FOLLOW");follow.type="button";
           follow.addEventListener("click",async()=>{
             follow.disabled=true;

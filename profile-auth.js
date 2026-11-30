@@ -346,6 +346,7 @@
       fillForm();
       selectedAvatar = profile.avatar_url || "";
       displayProfile(profile);
+      await loadProfileShowcase();
       say("");
     } catch (error) {
       say("Could not load your profile: " + (error.message || "Please refresh and try again."));

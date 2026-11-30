@@ -1,10 +1,30 @@
 (() => {
 "use strict";
 const page=location.pathname.split("/").pop()||"index.html";
-const activeMap={"index.html":"index.html","games.html":"games.html","game.html":"games.html","studios.html":"studios.html","studio.html":"studios.html","news.html":"news.html","release-calendar.html":"release-calendar.html","players.html":"players.html","player.html":"players.html","network.html":"network.html","messages.html":"messages.html","community.html":"community.html","leaderboard.html":"leaderboard.html","profile.html":"profile.html","login.html":"login.html","reset-password.html":"login.html"};
+const activeMap={
+ "index.html":"index.html","games.html":"games.html","game.html":"games.html",
+ "studios.html":"studios.html","studio.html":"studios.html","news.html":"news.html",
+ "release-calendar.html":"release-calendar.html","players.html":"players.html","player.html":"players.html",
+ "network.html":"network.html","messages.html":"messages.html","community.html":"community.html",
+ "leaderboard.html":"leaderboard.html","profile.html":"profile.html","login.html":"login.html",
+ "reset-password.html":"login.html","lfg.html":"lfg.html","clans.html":"clans.html",
+ "tournaments.html":"tournaments.html","tournament.html":"tournaments.html","tournament-admin.html":"tournaments.html",
+ "crossplay.html":"crossplay.html","gaming-tools.html":"gaming-tools.html","setup-advisor.html":"setup-advisor.html",
+ "membership.html":"membership.html","community-moderation.html":"community-moderation.html",
+ "retention-analytics.html":"retention-analytics.html"
+};
 const active=activeMap[page]||"";
 const staff=page==="community-moderation.html"||page==="retention-analytics.html";
-const items=[["index.html","⌂","Dashboard"],["games.html","🎮","Explore Games"],["studios.html","🏢","Studios"],["news.html","📰","Gaming News"],["release-calendar.html","📅","Release Radar"],["players.html","👥","Player Directory"],["network.html","🔗","My Network"],["messages.html","✉","Messages · Coming Soon"],["crossplay.html","🔀","Crossplay Checker"],["gaming-tools.html","🧰","Gaming Tools"],["setup-advisor.html","🖥","Setup Advisor"],["lfg.html","⚔️","Find Teammates"],["clans.html","🛡","Gaming Clans"],["tournaments.html","🏆","Tournaments"],["community.html","◉","Community Hub"],["leaderboard.html","🏆","Leaderboard"],["membership.html","✦","Memberships"],["membership.html","✦","Memberships"]];
+const items=[
+ ["index.html","⌂","Dashboard"],["games.html","🎮","Explore Games"],["studios.html","🏢","Studios"],
+ ["news.html","📰","Gaming News"],["release-calendar.html","📅","Release Radar"],
+ ["players.html","👥","Player Directory"],["network.html","🔗","My Network"],
+ ["messages.html","✉","Messages · Coming Soon"],["crossplay.html","🔀","Crossplay Checker"],
+ ["gaming-tools.html","🧰","Gaming Tools"],["setup-advisor.html","🖥","Setup Advisor"],
+ ["lfg.html","⚔️","Find Teammates"],["clans.html","🛡","Gaming Clans"],
+ ["tournaments.html","🏆","Tournaments"],["community.html","◉","Community Hub"],
+ ["leaderboard.html","🏅","Leaderboard"],["membership.html","✦","Memberships"]
+];
 const aside=document.querySelector(".sidebar")||document.createElement("aside");
 aside.className="sidebar";aside.id="viz-global-sidebar";aside.setAttribute("aria-label","Main navigation");
 function item(href,icon,label,current){return '<a href="'+href+'"'+(current?' class="active" aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></a>';}
@@ -25,26 +45,14 @@ backdrop.addEventListener("click",close);
 aside.querySelectorAll("a").forEach(a=>a.addEventListener("click",close));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
 window.matchMedia("(min-width: 601px)").addEventListener?.("change",close);
-
-/* Persistent, thumb-friendly mobile shortcuts for the most-used destinations. */
 const mobileDock=document.createElement("nav");
-mobileDock.className="mobile-quick-nav";
-mobileDock.setAttribute("aria-label","Quick navigation");
-const dockItems=[
- ["index.html","⌂","Home"],
- ["games.html","🎮","Games"],
- ["community.html","◉","Community"],
- ["players.html","👥","Players"],
- ["profile.html","👤","Profile"]
-];
+mobileDock.className="mobile-quick-nav";mobileDock.setAttribute("aria-label","Quick navigation");
+const dockItems=[["index.html","⌂","Home"],["games.html","🎮","Games"],["community.html","◉","Community"],["players.html","👥","Players"],["profile.html","👤","Profile"]];
 dockItems.forEach(([href,icon,label])=>{
- const link=document.createElement("a");
- link.href=href;
- link.className="mobile-quick-link"+(active===href?" active":"");
+ const link=document.createElement("a");link.href=href;link.className="mobile-quick-link"+(active===href?" active":"");
  if(active===href)link.setAttribute("aria-current","page");
  const symbol=document.createElement("span");symbol.className="mobile-quick-icon";symbol.setAttribute("aria-hidden","true");symbol.textContent=icon;
- const caption=document.createElement("span");caption.textContent=label;
- link.append(symbol,caption);mobileDock.append(link);
+ const caption=document.createElement("span");caption.textContent=label;link.append(symbol,caption);mobileDock.append(link);
 });
 document.body.append(mobileDock);
 })();

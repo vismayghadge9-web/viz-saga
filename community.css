@@ -61,3 +61,26 @@
 .community-discovery-action{border:1px solid #393451;border-radius:99px;background:#17192a;color:#b8b3cd;padding:7px 10px;font-size:9px;font-weight:800;cursor:pointer}
 .community-discovery-action:hover{border-color:#8665c5;background:#28213d;color:#e4d8ff}
 @media(max-width:650px){.community-discovery-panel{align-items:stretch;flex-direction:column}.community-discovery-panel button{width:100%;min-height:42px}.community-discovery-action{padding:8px 9px}}
+
+
+/* NEXUS Phase 3 — discovery hub */
+.community-discovery-hub{display:grid;gap:12px;margin:22px 0;padding:18px;border:1px solid #343456;border-radius:16px;background:radial-gradient(circle at 95% 0%,#3b347044,transparent 35%),linear-gradient(125deg,#14182b,#111522)}
+.community-discovery-hub-heading .muted{color:#bda5ff;font-size:9px;font-weight:900;letter-spacing:1.3px}
+.community-discovery-hub-heading h2{margin:7px 0;font-size:19px;color:#f2efff}
+.community-discovery-hub-heading p{margin:0;color:#9fa8bf;font-size:11px;line-height:1.6}
+.community-discovery-hub h3{margin:8px 0 0;color:#ddd7f5;font-size:12px}
+.community-discovery-game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.community-discovery-game{display:grid;gap:7px;min-width:0;padding:13px;text-align:left;border:1px solid #343b55;border-radius:11px;background:#0d1424;color:#f0edff;cursor:pointer;transition:border-color .18s,transform .18s}
+.community-discovery-game:hover{border-color:#9270dc;transform:translateY(-2px)}
+.community-discovery-game strong{font-size:12px}
+.community-discovery-game span{color:#929db7;font-size:9px;line-height:1.5}
+.community-discovery-creator-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.community-discovery-creator{display:flex;align-items:center;gap:9px;min-width:0;padding:11px;border:1px solid #30374f;border-radius:11px;background:#0d1424}
+.community-discovery-creator .community-avatar{width:34px;height:34px;flex-basis:34px}
+.community-discovery-creator-details{flex:1;min-width:0}
+.community-discovery-creator-details strong,.community-discovery-creator-details small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.community-discovery-creator-details strong{font-size:10px;color:#f0edff}
+.community-discovery-creator-details small{margin-top:4px;color:#929bb2;font-size:9px}
+.community-discovery-creator button{padding:8px 9px;border:1px solid #594783;border-radius:8px;background:#211b37;color:#d9c9ff;font-size:8px;font-weight:900;cursor:pointer}
+.community-discovery-creator button:disabled{opacity:.55;cursor:default}
+@media(max-width:650px){.community-discovery-hub{padding:14px}.community-discovery-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.community-discovery-creator-grid{grid-template-columns:1fr}.community-discovery-game{padding:11px}}

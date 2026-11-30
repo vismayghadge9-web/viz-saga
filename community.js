@@ -7,20 +7,24 @@
   const MAX_FILES = 5, MAX_IMAGE = 8 * 1024 * 1024, MAX_VIDEO = 30 * 1024 * 1024;
   const MIME_EXT = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm"};
   const REACTIONS = [["like","👍"],["gg","🎮"],["fire","🔥"],["laugh","😂"]];
-  let user = null, selectedFiles = [], gameCommunities = [], activeGameSlug = null, feedSort = "latest", favoriteGame = "", followedAuthorIds = new Set(), communityIsBanned = false, activeBanId = null;
+  let user = null, selectedFiles = [], gameCommunities = [], activeGameSlug = null, feedSort = "latest", favoriteGame = "", libraryGameInterests = [], followedAuthorIds = new Set(), communityIsBanned = false, activeBanId = null;
   const el = (tag, cls, value) => { const n=document.createElement(tag); if(cls)n.className=cls; if(value!==undefined)n.textContent=value; return n; };
   const initials = value => String(value||"VS").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
   const safeUrl = value => { try { const u=new URL(value); return u.protocol==="https:"?u.href:""; } catch { return ""; } };
   const dateLabel = value => new Date(value).toLocaleString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
   const status = message => { $("communityPostStatus").textContent=message; };
 
+  let previewObjectUrls=[];
   function renderSelectedFiles() {
-    const box=$("communityMediaPreview");box.replaceChildren();
+    const box=$("communityMediaPreview");
+    previewObjectUrls.forEach(url=>URL.revokeObjectURL(url));
+    previewObjectUrls=[];
+    box.replaceChildren();
     selectedFiles.forEach((file,index)=>{
       const item=el("div","community-preview-item");
       let media;
-      if(file.type.startsWith("image/")){media=el("img");media.alt=file.name;media.src=URL.createObjectURL(file);}
-      else {media=el("video");media.src=URL.createObjectURL(file);media.muted=true;media.playsInline=true;}
+      if(file.type.startsWith("image/")){media=el("img");media.alt=file.name;media.src=URL.createObjectURL(file);previewObjectUrls.push(media.src);}
+      else {media=el("video");media.src=URL.createObjectURL(file);previewObjectUrls.push(media.src);media.muted=true;media.playsInline=true;}
       const remove=el("button","","×");remove.type="button";remove.setAttribute("aria-label","Remove "+file.name);
       remove.addEventListener("click",()=>{selectedFiles.splice(index,1);renderSelectedFiles();});
       item.append(media,remove);box.append(item);
@@ -43,12 +47,19 @@
     const {data:{session}}=await db.auth.getSession();user=session?.user||null;
     const form=$("communityPostForm");
     if(!user){const note=el("p","community-status","Log in with your VIZ ID to publish a discussion, comment or share media.");form.querySelector("textarea").disabled=true;form.querySelectorAll("input,button,label").forEach(n=>{n.disabled=true;});form.append(note);return;}
-    const [profileResult, followsResult] = await Promise.all([
+    const [profileResult, followsResult, libraryResult] = await Promise.all([
       db.from("profiles").select("favorite_game").eq("id",user.id).maybeSingle(),
-      db.from("user_follows").select("following_id").eq("follower_id",user.id)
+      db.from("user_follows").select("following_id").eq("follower_id",user.id),
+      db.from("user_game_library").select("status,games(title,genres)").eq("user_id",user.id).in("status",["playing","wishlist","completed"]).limit(100)
     ]);
     favoriteGame = String(profileResult.data?.favorite_game || "").trim().toLowerCase();
     followedAuthorIds = new Set((followsResult.data || []).map(row => row.following_id).filter(Boolean));
+    libraryGameInterests = (libraryResult.data || []).flatMap(row => {
+      const game = Array.isArray(row.games) ? row.games[0] : row.games;
+      if (!game?.title) return [];
+      const weight = row.status === "playing" ? 5 : row.status === "wishlist" ? 3.5 : 1.5;
+      return [{ term: game.title, weight }, ...(game.genres || []).map(genre => ({ term: genre, weight: Math.min(2, weight * 0.35) }))];
+    });
     const {data:banRows,error:banError}=await db.rpc("get_my_community_ban");
     const activeBan=!banError?(Array.isArray(banRows)?banRows[0]:banRows):null;
     if(activeBan){
@@ -151,32 +162,53 @@
       const cutoff=Date.now()-7*24*60*60*1000;
       displayPosts=displayPosts.filter(p=>new Date(p.created_at).getTime()>=cutoff);
       displayPosts.sort((a,b)=>{
-        const score=p=>(reactionCounts.get(p.id)||0)+(commentCounts.get(p.id)||0)*2;
+        const score=p=>{
+          const ageHours=Math.max(0,(nowForTrending-new Date(p.created_at).getTime())/3600000);
+          const engagement=(reactionCounts.get(p.id)||0)+(commentCounts.get(p.id)||0)*2;
+          return (engagement+1)/Math.pow(ageHours+2,0.62);
+        };
+        const nowForTrending=Date.now();
         return score(b)-score(a)||new Date(b.created_at)-new Date(a.created_at);
       });
     } else if(feedSort==="for-you" && user){
       const now=Date.now();
       const normalize=value=>String(value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"");
       const preferred=normalize(favoriteGame);
+      const aliases={
+        gta:["gta","gtav","grandtheftauto"],
+        "one-piece":["onepiece","opbr","onepiecebountyrush"],
+        "call-of-duty":["callofduty","cod","warzone"],
+        bgmi:["bgmi","battlegroundsmobileindia","pubgmobile"],
+        "free-fire":["freefire","freefiremax"]
+      };
       const score=post=>{
         const ageHours=Math.max(0,(now-new Date(post.created_at).getTime())/3600000);
-        const recency=Math.max(0,48-ageHours)/12;
+        const recency=5*Math.exp(-ageHours/72);
         const game=gameCommunities.find(item=>item.slug===post.game_slug);
-        const tag=normalize(game?.name||post.game_tag||post.game_slug);
-        const aliases={
-          gta:["gta","gtav","grandtheftauto"],
-          "one-piece":["onepiece","opbr","onepiecebountyrush"],
-          "call-of-duty":["callofduty","cod","warzone"],
-          bgmi:["bgmi","battlegroundsmobileindia","pubgmobile"],
-          "free-fire":["freefire","freefiremax"]
-        };
-        const matchTerms=[tag,normalize(post.game_slug),...(aliases[post.game_slug]||[])];
-        const gameAffinity=preferred && matchTerms.some(term=>term&&(term.includes(preferred)||preferred.includes(term))) ? 12 : 0;
-        const creatorAffinity=followedAuthorIds.has(post.author_id) ? 9 : 0;
-        const engagement=Math.min(8,(reactionCounts.get(post.id)||0)*0.5+(commentCounts.get(post.id)||0));
-        return gameAffinity+creatorAffinity+recency+engagement;
+        const terms=[normalize(game?.name),normalize(post.game_tag),normalize(post.game_slug),...(aliases[post.game_slug]||[])].filter(Boolean);
+        const favouriteMatch=preferred && terms.some(term=>term.includes(preferred)||preferred.includes(term));
+        const favouriteAffinity=favouriteMatch?18:0;
+        const libraryAffinity=libraryGameInterests.reduce((best,interest)=>{
+          const term=normalize(interest.term);
+          if(!term)return best;
+          const match=terms.some(candidate=>candidate.includes(term)||term.includes(candidate));
+          return match?Math.max(best,interest.weight*3):best;
+        },0);
+        const creatorAffinity=followedAuthorIds.has(post.author_id)?10:0;
+        const engagement=Math.min(7,(reactionCounts.get(post.id)||0)*0.45+(commentCounts.get(post.id)||0)*0.9);
+        const explorationBonus=libraryGameInterests.length && !favouriteMatch && !libraryAffinity ? 1.5 : 0;
+        return favouriteAffinity+libraryAffinity+creatorAffinity+recency+engagement+explorationBonus;
       };
       displayPosts.sort((a,b)=>score(b)-score(a)||new Date(b.created_at)-new Date(a.created_at));
+      // Keep the first screen varied instead of letting one game dominate every slot.
+      const ranked=[...displayPosts], diversified=[], deferred=[], gameCounts=new Map();
+      ranked.forEach(post=>{
+        const key=post.game_slug||post.game_tag||"general";
+        const count=gameCounts.get(key)||0;
+        if(count<3||diversified.length>=12){diversified.push(post);gameCounts.set(key,count+1);}
+        else deferred.push(post);
+      });
+      displayPosts=diversified.concat(deferred);
     } else displayPosts.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
 
     const counts=new Map((reactionsResult.data||[]).map(r=>[r.post_id+":"+r.reaction,Number(r.total)]));

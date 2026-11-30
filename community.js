@@ -7,7 +7,7 @@
   const MAX_FILES = 5, MAX_IMAGE = 8 * 1024 * 1024, MAX_VIDEO = 30 * 1024 * 1024;
   const MIME_EXT = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm"};
   const REACTIONS = [["like","👍"],["gg","🎮"],["fire","🔥"],["laugh","😂"]];
-  let user = null, selectedFiles = [], gameCommunities = [], activeGameSlug = null, feedSort = "latest", favoriteGame = "", followedAuthorIds = new Set();
+  let user = null, selectedFiles = [], gameCommunities = [], activeGameSlug = null, feedSort = "latest", favoriteGame = "", followedAuthorIds = new Set(), communityIsBanned = false, activeBanId = null;
   const el = (tag, cls, value) => { const n=document.createElement(tag); if(cls)n.className=cls; if(value!==undefined)n.textContent=value; return n; };
   const initials = value => String(value||"VS").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
   const safeUrl = value => { try { const u=new URL(value); return u.protocol==="https:"?u.href:""; } catch { return ""; } };
@@ -49,6 +49,21 @@
     ]);
     favoriteGame = String(profileResult.data?.favorite_game || "").trim().toLowerCase();
     followedAuthorIds = new Set((followsResult.data || []).map(row => row.following_id).filter(Boolean));
+    const {data:banRows,error:banError}=await db.rpc("get_my_community_ban");
+    const activeBan=!banError?(Array.isArray(banRows)?banRows[0]:banRows):null;
+    if(activeBan){
+      communityIsBanned=true;activeBanId=activeBan.ban_id;
+      const panel=$("communityBanPanel");panel.hidden=false;
+      const expiry=activeBan.expires_at?" until "+dateLabel(activeBan.expires_at):" (no expiry is currently set)";
+      $("communityBanDetails").textContent="Reason: "+activeBan.reason+". This restriction applies to creating posts, comments, reactions and media uploads"+expiry+". You can still browse public posts and submit an appeal.";
+      $("communityPostForm").querySelectorAll("textarea,input,button").forEach(control=>control.disabled=true);
+      $("communityPostForm").querySelector(".community-upload-button")?.setAttribute("aria-disabled","true");
+      const {data:appeals}=await db.from("community_ban_appeals").select("id,status").eq("ban_id",activeBanId).eq("appellant_id",user.id).order("created_at",{ascending:false}).limit(1);
+      if(appeals?.[0]?.status==="pending"){
+        $("communityAppealForm").hidden=true;
+        $("communityAppealStatus").textContent="Your appeal is awaiting moderator review.";
+      }
+    }
   }
   async function getProfiles(ids){
     const unique=[...new Set(ids.filter(Boolean))];if(!unique.length)return new Map();
@@ -180,19 +195,19 @@
         else {const img=el("img");img.src=m.url;img.alt="Image shared in VIZ SAGA community";img.loading="lazy";grid.append(img);}
       });card.append(grid);}
       const actions=el("div","community-post-actions");
-      REACTIONS.forEach(([key,emoji])=>{const b=el("button","community-reaction",emoji+" "+(counts.get(post.id+":"+key)||0));b.type="button";b.classList.toggle("active",own.has(post.id+":"+key));b.disabled=!user;b.title=user?"React to this post":"Log in to react";b.addEventListener("click",()=>toggleReaction(post.id,key,b));actions.append(b);});
+      REACTIONS.forEach(([key,emoji])=>{const b=el("button","community-reaction",emoji+" "+(counts.get(post.id+":"+key)||0));b.type="button";b.classList.toggle("active",own.has(post.id+":"+key));b.disabled=!user||communityIsBanned;b.title=!user?"Log in to react":communityIsBanned?"Reactions are unavailable while your community account is restricted":"React to this post";b.addEventListener("click",()=>toggleReaction(post.id,key,b));actions.append(b);});
       const report=el("button","community-report","Report");report.type="button";report.disabled=!user;report.addEventListener("click",()=>reportPost(post.id));actions.append(report);card.append(actions);
       const commentBox=el("div","community-comments");
       const postComments=comments.filter(c=>c.post_id===post.id);
       postComments.slice(-5).forEach(c=>{const p=commentProfiles.get(c.author_id)||{};const row=el("div","community-comment");row.append(el("strong","",p.display_name||"Player"),document.createTextNode(c.body),el("small","",dateLabel(c.created_at)));if(user){const flag=el("button","community-report","Report comment");flag.type="button";flag.addEventListener("click",()=>reportComment(c.id));row.append(flag);}commentBox.append(row);});
-      if(user){const form=el("form","community-comment-form"),input=el("input");input.maxLength=1200;input.placeholder="Add a comment...";input.required=true;const button=el("button","","POST");button.type="submit";form.append(input,button);form.addEventListener("submit",async e=>{e.preventDefault();button.disabled=true;const {error}=await db.from("community_comments").insert({post_id:post.id,author_id:user.id,body:input.value.trim(),status:"pending"});button.disabled=false;if(error){alert(error.message);return;}input.value="";alert("Comment submitted for moderation. It will appear after approval.");});commentBox.append(form);}
-      else commentBox.append(el("small","","Log in to join the discussion."));
+      if(user&&!communityIsBanned){const form=el("form","community-comment-form"),input=el("input");input.maxLength=1200;input.placeholder="Add a comment...";input.required=true;const button=el("button","","POST");button.type="submit";form.append(input,button);form.addEventListener("submit",async e=>{e.preventDefault();button.disabled=true;const {error}=await db.from("community_comments").insert({post_id:post.id,author_id:user.id,body:input.value.trim(),status:"pending"});button.disabled=false;if(error){alert(error.message);return;}input.value="";alert("Comment submitted for moderation. It will appear after approval.");});commentBox.append(form);}
+      else commentBox.append(el("small","",communityIsBanned?"Commenting is unavailable while your community account is restricted.":"Log in to join the discussion."));
       card.append(commentBox);feed.append(card);
     }
     filterRenderedFeed();
   }
   async function toggleReaction(postId,reaction,button){
-    if(!user)return;
+    if(!user||communityIsBanned)return;
     button.disabled=true;
     const {data:existing,error:readError}=await db.from("community_reactions").select("id").eq("post_id",postId).eq("user_id",user.id).eq("reaction",reaction).maybeSingle();
     if(readError){button.disabled=false;status(readError.message);return;}
@@ -221,7 +236,7 @@ async function reportComment(commentId){
     alert(error?"Report could not be submitted: "+error.message:"Thank you. Your report has been sent to the moderation team.");
   }
   $("communityPostForm").addEventListener("submit",async event=>{
-    event.preventDefault();if(!user){status("Please log in with your VIZ ID first.");return;}
+    event.preventDefault();if(!user){status("Please log in with your VIZ ID first.");return;}if(communityIsBanned){status("Your account is currently restricted from creating community posts.");return;}
     const body=$("communityPostBody").value.trim(),gameTag=$("communityGameTag").value.trim();
     if(!body&&!selectedFiles.length){status("Add some text or attach at least one image or video.");return;}
     const button=$("communityPostButton");button.disabled=true;button.textContent="SUBMITTING...";
@@ -256,6 +271,18 @@ async function reportComment(commentId){
     }else if(empty){empty.remove();}
   }
   feedSearch?.addEventListener("input",filterRenderedFeed);
+  $("communityAppealForm")?.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!user||!activeBanId)return;
+    const button=$("communityAppealButton"),message=$("communityAppealMessage").value.trim();
+    if(message.length<20){$("communityAppealStatus").textContent="Please provide at least 20 characters so moderators can review your appeal.";return;}
+    button.disabled=true;button.textContent="SUBMITTING…";
+    const {error}=await db.rpc("submit_community_ban_appeal",{p_ban_id:activeBanId,p_message:message});
+    button.disabled=false;button.textContent="SUBMIT APPEAL";
+    if(error){$("communityAppealStatus").textContent="Appeal could not be submitted: "+error.message;return;}
+    $("communityAppealForm").hidden=true;
+    $("communityAppealStatus").textContent="Your appeal has been submitted. The moderation team will review it.";
+  });
   const forYouTab=document.querySelector('[data-feed-sort="for-you"]');
   if(forYouTab && !user){forYouTab.title="Sign in to personalise your feed";}
   const followingTab=document.querySelector('[data-feed-sort="following"]');

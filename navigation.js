@@ -61,6 +61,7 @@ document.body.append(mobileDock);
 (() => {
   "use strict";
   if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+  if (!document.querySelector('link[rel="manifest"]')) { const manifestLink = document.createElement("link"); manifestLink.rel = "manifest"; manifestLink.href = "/site.webmanifest"; document.head.appendChild(manifestLink); }
   navigator.serviceWorker.register("/sw.js").catch(() => {});
   const standalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   if (standalone()) return;
@@ -127,7 +128,7 @@ document.body.append(mobileDock);
         return;
       }
       action.textContent = "GOT IT";
-      action.onclick = close;
+      action.addEventListener("click", close, { once: true });
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
       help.textContent = isIOS
         ? "On iPhone or iPad: tap Share in Safari, then choose “Add to Home Screen”."

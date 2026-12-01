@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#090b16">
 <meta name="description" content="Discover gaming headlines and updates from gaming publishers, with links to original stories.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<title>VIZ SAGA | Gaming News</title>
+<title>VIZ SAGA NEXUS | Gaming News</title>
 <link rel="stylesheet" href="style.css">
 <style>
 .news-filters {
@@ -72,19 +72,7 @@
 </style>
 </head>
 <body>
-<aside class="sidebar">
-  <h2 class="logo">VIZ<span>SAGA</span></h2>
-  <p class="menu-label">MENU</p>
-  <a href="index.html">⌂ Dashboard</a>
-  <a href="games.html">🎮 Explore Games</a>
-  <a class="active" href="news.html">📰 Gaming News</a>
-  <a href="community.html">◉ Community</a>
-  <a href="leaderboard.html">🏆 Leaderboards</a>
-  <a href="players.html">👥 Player Directory</a>
-  <a href="network.html">🔗 My Network</a>
-  <a href="profile.html">👤 My Profile</a>
-  <a href="login.html">🔐 Login / Sign Up</a>
-</aside>
+<aside class="sidebar" aria-label="Main navigation"></aside>
 
 <main class="main">
   <header class="topbar">
@@ -96,16 +84,12 @@
   </header>
 
   <section class="news-hero">
-    <span class="tag">VIZ SAGA NEWSROOM</span>
+    <span class="tag">VIZ SAGA NEXUS NEWSROOM</span>
     <h1>THE WORLD OF<br><span>GAMING NEVER STOPS.</span></h1>
     <p>Gaming updates, announcements, releases and stories, automatically collected from gaming publishers.</p>
   </section>
 
-  <div class="viz-ad-space">
-    <span>AD SPACE RESERVED</span>
-    <p>Future gaming news sponsorships and advertisements.</p>
-    <small>NOT ACTIVE • NO ADS LOADED</small>
-  </div>
+  <div class="viz-ad-space" data-viz-ad-slot="news-in-content" aria-label="Advertisement"><span>ADVERTISEMENT</span><p>Reserved space for gaming-related ads and sponsorships.</p><small>Ads are not active yet.</small></div>
 
   <section class="news-section">
     <span class="muted">EXPLORE THE LATEST</span>
@@ -146,12 +130,12 @@
   </section>
 
   <footer class="news-footer">
-    <p>VIZ SAGA © 2026 — DISCOVER. PLAY. CONQUER.</p>
+    <p>VIZ SAGA NEXUS © 2026 — DISCOVER. PLAY. CONQUER.</p>
     <small>News headlines are displayed for discovery. All article content belongs to its respective publisher. Follow the source link to read the original story.</small>
   </footer>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="retention-client.js" defer></script>
 <script>
 (() => {
   const db = window.supabase.createClient(
@@ -249,7 +233,7 @@
       status.textContent = "Could not load news. Please refresh.";
       document.getElementById("emptyTitle").textContent = "Unable to load stories";
       document.getElementById("emptyText").textContent = "Please try again in a moment. If the issue continues, contact the site operator.";
-      console.error("VIZ SAGA news load failed:", error);
+      console.error("VIZ SAGA NEXUS news load failed:", error);
       empty.hidden = false;
     } finally {
       button.disabled = false;
@@ -272,6 +256,8 @@
   setInterval(loadNews,600000);
 })();
 </script>
-<footer style="text-align:center;color:#9292aa;font-size:12px;padding:24px">© 2026 VIZ SAGA · News belongs to its respective publishers. · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="policies.html#copyright">Copyright & removal requests</a></footer>
+<footer style="text-align:center;color:#9292aa;font-size:12px;padding:24px">© 2026 VIZ SAGA NEXUS · News belongs to its respective publishers. · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="policies.html#copyright">Copyright & removal requests</a></footer>
+<script src="ads-config.js"></script><script src="ads.js" defer></script>
+  <script src="navigation.js" defer></script>
 </body>
 </html>

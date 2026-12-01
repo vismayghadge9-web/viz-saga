@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b16">
-  <meta name="description" content="VIZ SAGA is your gaming universe. Discover games, follow gaming news, build your player identity and connect with gamers.">
+  <meta name="description" content="VIZ SAGA NEXUS is your gaming universe. Discover games, follow gaming news, build your player identity and connect with gamers.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="VIZ SAGA — Enter the Gameverse">
+  <meta property="og:title" content="VIZ SAGA NEXUS — Enter the Gameverse">
   <meta property="og:description" content="Discover games, meet gamers and build your legacy.">
   <meta property="og:url" content="https://viz-saga.vercel.app/">
   <link rel="canonical" href="https://viz-saga.vercel.app/">
@@ -14,28 +14,11 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <title>VIZ SAGA | Your Gaming Universe</title>
+  <title>VIZ SAGA NEXUS | Your Gaming Universe</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <aside class="sidebar" aria-label="Main navigation">
-    <a class="logo" href="index.html" aria-label="VIZ SAGA home">VIZ<span>SAGA</span></a>
-    <p class="menu-label">YOUR GAMEVERSE</p>
-    <a class="active" href="index.html" aria-current="page">⌂ <span>Dashboard</span></a>
-    <a href="games.html">🎮 <span>Explore Games</span></a>
-    <a href="studios.html">🏢 <span>Studios</span></a>
-    <a href="news.html">📰 <span>Gaming News</span></a>
-    <a href="players.html">👥 <span>Player Directory</span></a>
-    <a href="network.html">🔗 <span>My Network</span></a>
-    <a href="community.html">◉ <span>Community Hub</span></a>
-    <a href="leaderboard.html">🏆 <span>Leaderboard</span></a>
-    <div class="sidebar-bottom">
-      <a href="profile.html">👤 My Profile</a>
-      <a href="login.html">🔐 Login / Sign up</a>
-      <p>DISCOVER. PLAY. CONQUER.</p>
-      <span>VIZ SAGA © 2026</span>
-    </div>
-  </aside>
+<body data-page="home">
+  <aside class="sidebar" aria-label="Main navigation"></aside>
 
   <main class="main">
     <header class="topbar">
@@ -45,7 +28,9 @@
       </div>
       <nav class="topbar-actions" aria-label="Quick links">
         <a href="players.html">Find gamers</a>
-        <a href="login.html" class="primary-btn">JOIN VIZ SAGA</a>
+        <a href="https://discord.gg/6FpXfx3cS" class="social-nav-link" target="_blank" rel="noopener noreferrer">Discord ↗</a>
+        <a href="https://www.youtube.com/@VizSagaoffical" class="social-nav-link" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+        <a href="login.html" class="primary-btn">JOIN VIZ SAGA NEXUS</a>
         <a href="profile.html" class="avatar" aria-label="Open your profile">👤</a>
       </nav>
     </header>
@@ -64,32 +49,72 @@
       <div class="hero-glow" aria-hidden="true"></div>
     </section>
 
-    <section class="quick-grid" aria-label="Explore VIZ SAGA">
+    <div class="viz-ad-space" data-viz-ad-slot="home-top" aria-label="Advertisement">
+      <span>ADVERTISEMENT</span><p>Reserved space for relevant gaming ads and sponsorships.</p><small>Ads are not active yet.</small>
+    </div>
+
+    <section class="quick-grid" aria-label="Explore VIZ SAGA NEXUS">
       <a class="quick-card" href="games.html"><span>🎮</span><div><strong>Game Discovery</strong><small>Find your next adventure</small></div><b>→</b></a>
       <a class="quick-card" href="news.html"><span>📰</span><div><strong>Gaming News</strong><small>Keep up with the gameverse</small></div><b>→</b></a>
+      <a class="quick-card" href="release-calendar.html"><span>📅</span><div><strong>Release Radar</strong><small>Track upcoming game launches</small></div><b>→</b></a>
       <a class="quick-card" href="players.html"><span>👥</span><div><strong>Player Directory</strong><small>Find your next teammate</small></div><b>→</b></a>
+      <a class="quick-card" href="community.html"><span>◉</span><div><strong>Community Discussions</strong><small>Share screenshots, clips and ideas</small></div><b>→</b></a>
       <a class="quick-card" href="studios.html"><span>🏢</span><div><strong>Game Studios</strong><small>Meet the makers behind games</small></div><b>→</b></a>
     </section>
 
-    <section class="section">
+        <section class="section" id="homeRecommendations" aria-labelledby="homeRecommendationsTitle">
+      <div class="section-heading">
+        <div><span class="muted">DISCOVER YOUR NEXT ADVENTURE</span><h2 id="homeRecommendationsTitle">Picked for you</h2></div>
+        <a href="games.html">Explore catalogue →</a>
+      </div>
+      <p class="hub-muted-copy" id="homeRecommendationsNote" aria-live="polite">Finding games you might enjoy…</p>
+      <div class="game-grid" id="homeRecommendationGames" aria-live="polite"></div>
+    </section>
+
+<section class="section">
       <div class="section-heading">
         <div><span class="muted">START EXPLORING</span><h2>Featured Games</h2></div>
         <a href="games.html">View all games →</a>
       </div>
-      <div class="game-grid">
-        <a class="game-card" href="games.html"><div class="game-art art-one">GTA</div><h3>Grand Theft Auto</h3><p>Action · Open World</p></a>
-        <a class="game-card" href="games.html"><div class="game-art art-two">OPBR</div><h3>One Piece Bounty Rush</h3><p>Anime · Multiplayer</p></a>
-        <a class="game-card" href="games.html"><div class="game-art art-three">PUBG</div><h3>PUBG Battlegrounds</h3><p>Battle Royale · Action</p></a>
-      </div>
+      <div class="game-grid" id="homeFeaturedGames" aria-live="polite"><p class="hub-loading">Loading featured games…</p></div>
     </section>
 
     <section class="section community-banner">
-      <div><span class="muted">YOUR NEXT SQUAD STARTS HERE</span><h2>Find your people. Build your legacy.</h2><p>Set up your gamer profile, follow players and discover the VIZ SAGA community.</p></div>
+      <div><span class="muted">YOUR NEXT SQUAD STARTS HERE</span><h2>Find your people. Build your legacy.</h2><p>Set up your gamer profile, follow players and discover the VIZ SAGA NEXUS community.</p></div>
       <a href="login.html" class="primary-btn">CREATE YOUR VIZ ID →</a>
     </section>
 
-    <footer class="site-footer">© 2026 VIZ SAGA · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="policies.html#copyright">Copyright</a></footer>
+    <section class="section social-community" aria-labelledby="social-community-title">
+      <div class="section-heading">
+        <div><span class="muted">STAY CONNECTED</span><h2 id="social-community-title">Join the VIZ SAGA NEXUS community</h2></div>
+      </div>
+      <div class="social-community-grid">
+        <article class="social-card discord-card">
+          <div class="social-card-icon" aria-hidden="true">◈</div>
+          <div class="social-card-copy">
+            <span class="social-kicker">PLAY TOGETHER</span>
+            <h3>Find your squad on Discord</h3>
+            <p>Meet fellow gamers, discuss your favourite titles, share recommendations and take part in the VIZ SAGA NEXUS community.</p>
+            <a class="social-cta" href="https://discord.gg/6FpXfx3cS" target="_blank" rel="noopener noreferrer">JOIN OUR DISCORD <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <article class="social-card youtube-card">
+          <div class="social-card-icon" aria-hidden="true">▶</div>
+          <div class="social-card-copy">
+            <span class="social-kicker">WATCH & SUBSCRIBE</span>
+            <h3>Explore VIZ SAGA NEXUS on YouTube</h3>
+            <p>Follow our channel for gaming videos, updates and more content from the VIZ SAGA NEXUS universe.</p>
+            <a class="social-cta" href="https://www.youtube.com/@VizSagaoffical" target="_blank" rel="noopener noreferrer">VISIT OUR CHANNEL <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="site-footer">© 2026 VIZ SAGA NEXUS · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="policies.html#copyright">Copyright</a></footer>
   </main>
+  <script src="ads-config.js"></script><script src="ads.js" defer></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="retention-client.js" defer></script>
+  <script src="game-hub.js" defer></script>
   <script src="script.js" defer></script>
+  <script src="navigation.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="Practical gaming calculators and tools from VIZ SAGA NEXUS: gaming budget planner, subscription value tracker and performance checklist.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Gaming Tools & Utilities | VIZ SAGA NEXUS</title>
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="gaming-tools.css">
+</head>
+<body>
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="logo" href="index.html">VIZ<span>SAGA</span><small class="logo-nexus">NEXUS</small></a><p class="menu-label">YOUR GAMEVERSE</p>
+    <a href="index.html">⌂ <span>Dashboard</span></a><a href="games.html">🎮 <span>Explore Games</span></a>
+    <a class="active" href="gaming-tools.html" aria-current="page">🧰 <span>Gaming Tools</span></a>
+    <a href="setup-advisor.html">🛠️ <span>Setup Advisor</span></a><a href="studios.html">🏢 <span>Studios</span></a>
+    <a href="news.html">📰 <span>Gaming News</span></a><a href="players.html">👥 <span>Player Directory</span></a>
+    <a href="network.html">🔗 <span>My Network</span></a><a href="community.html">◉ <span>Community Hub</span></a>
+    <a href="leaderboard.html">🏆 <span>Leaderboard</span></a>
+    <div class="sidebar-bottom"><a href="profile.html">👤 My Profile</a><a href="login.html">🔐 Account</a><p>DISCOVER. PLAY. CONQUER.</p><span>VIZ SAGA NEXUS © 2026</span></div>
+  </aside>
+  <main class="main tools-main">
+    <header class="topbar"><div><span class="muted">PLAY SMARTER · SPEND WISER</span><h2>Gaming Tools & Utilities</h2></div><a class="primary-btn" href="setup-advisor.html">SETUP ADVISOR →</a></header>
+    <section class="tools-hero"><span class="tag">YOUR GAMING CONTROL CENTRE</span><h1>MAKE EVERY<br><span>GAMING MOVE COUNT.</span></h1><p>Plan your next upgrade, understand what your subscriptions really cost and keep your gaming device in good shape — with practical tools that work right here in your browser.</p><div class="tools-hero-meta"><span>✓ Free to use</span><span>✓ No account required</span><span>✓ Calculations stay on this device</span></div></section>
+    <section class="tool-directory" aria-label="Available tools">
+      <a href="#budget-tool"><span>01</span><strong>Gaming Budget Planner</strong><small>Plan purchases and savings</small></a>
+      <a href="#subscription-tool"><span>02</span><strong>Subscription Value Tracker</strong><small>Calculate your cost per play hour</small></a>
+      <a href="#performance-tool"><span>03</span><strong>Performance Checklist</strong><small>Work through common optimisation checks</small></a>
+      <a href="setup-advisor.html"><span>04</span><strong>Gamer Setup Advisor</strong><small>Build a platform-aware setup plan</small></a>
+    </section>
+    <section class="tool-section" id="budget-tool">
+      <div class="tool-heading"><div><span class="tool-number">TOOL 01 · MONEY PLANNER</span><h2>Gaming Budget Planner</h2><p>Set a target and see how much you can spend without draining your savings.</p></div><span class="tool-icon">₹</span></div>
+      <div class="tool-layout">
+        <form class="tool-panel" id="budgetForm">
+          <div class="tool-field"><label for="targetCost">Purchase target (₹)</label><input id="targetCost" type="number" min="1" max="10000000" step="500" value="30000" required></div>
+          <div class="tool-field"><label for="savedAmount">Already saved for gaming (₹)</label><input id="savedAmount" type="number" min="0" max="10000000" step="500" value="5000" required></div>
+          <div class="tool-field"><label for="monthlySave">Amount you can save each month (₹)</label><input id="monthlySave" type="number" min="0" max="1000000" step="100" value="2000" required></div>
+          <div class="tool-field"><label for="reservePercent">Keep aside as a safety reserve</label><div class="tool-range"><input id="reservePercent" type="range" min="0" max="40" step="5" value="10"><output id="reserveValue">10%</output></div></div>
+          <button class="primary-btn tool-submit" type="submit">CALCULATE MY PLAN →</button>
+        </form>
+        <div class="tool-result" id="budgetResult" aria-live="polite"><span class="result-kicker">YOUR SAVINGS ROADMAP</span><h3 id="budgetHeadline">Your plan is ready</h3><p id="budgetSummary">Adjust the numbers and calculate to see your target timeline.</p><div class="metric-grid"><div><small>Amount still needed</small><strong id="remainingValue">₹25,000</strong></div><div><small>Estimated time</small><strong id="monthsValue">14 months</strong></div><div><small>Reserve amount</small><strong id="reserveAmount">₹3,000</strong></div><div><small>Target after reserve</small><strong id="usableTarget">₹27,000</strong></div></div><p class="tool-footnote" id="budgetNote">This is a planning estimate, not financial advice. Keep essential expenses and emergency savings separate.</p><button class="quiet-btn" type="button" id="copyBudget">COPY PLAN</button></div>
+      </div>
+    </section>
+    <section class="tool-section" id="subscription-tool">
+      <div class="tool-heading"><div><span class="tool-number">TOOL 02 · VALUE CHECK</span><h2>Subscription Value Tracker</h2><p>Find out what your gaming subscription costs per hour of actual play.</p></div><span class="tool-icon">⌁</span></div>
+      <div class="tool-layout">
+        <form class="tool-panel" id="subscriptionForm">
+          <div class="tool-field"><label for="subscriptionName">Subscription name</label><input id="subscriptionName" type="text" maxlength="50" value="My gaming subscription" placeholder="e.g. Console online membership"></div>
+          <div class="tool-field"><label for="subscriptionCost">What you pay (₹)</label><input id="subscriptionCost" type="number" min="1" max="1000000" value="849" required></div>
+          <div class="tool-field"><label for="billingCycle">Billing period</label><select id="billingCycle"><option value="1">Monthly</option><option value="3">Every 3 months</option><option value="12" selected>Yearly</option></select></div>
+          <div class="tool-field"><label for="hoursPerWeek">How many hours do you play per week?</label><input id="hoursPerWeek" type="number" min="0" max="168" step="0.5" value="5" required></div>
+          <button class="primary-btn tool-submit" type="submit">CHECK MY SUBSCRIPTION VALUE →</button>
+        </form>
+        <div class="tool-result" id="subscriptionResult" aria-live="polite"><span class="result-kicker">YOUR COST-PER-PLAY REPORT</span><h3 id="subscriptionHeadline">Know your real cost</h3><p id="subscriptionSummary">Enter your actual price and playtime. We won't assume current subscription prices.</p><div class="metric-grid"><div><small>Cost per play hour</small><strong id="hourCost">—</strong></div><div><small>Annual cost</small><strong id="annualCost">—</strong></div><div><small>Estimated yearly playtime</small><strong id="annualHours">—</strong></div><div><small>Cost per month</small><strong id="monthlyCost">—</strong></div></div><p class="tool-footnote" id="subscriptionNote">Uses your entered billing price and a 52-week year. Actual playtime may vary.</p><button class="quiet-btn" type="button" id="copySubscription">COPY REPORT</button></div>
+      </div>
+    </section>
+    <section class="tool-section" id="performance-tool">
+      <div class="tool-heading"><div><span class="tool-number">TOOL 03 · DEVICE CARE</span><h2>Gaming Performance Checklist</h2><p>A practical checklist for common performance issues. It does not scan or benchmark your device.</p></div><span class="tool-icon">⚡</span></div>
+      <div class="performance-layout">
+        <div class="tool-panel">
+          <div class="tool-field"><label for="deviceType">Choose your device</label><select id="deviceType"><option value="pc">Windows gaming PC / laptop</option><option value="console">PlayStation / Xbox console</option><option value="mobile">Android / iPhone</option></select></div>
+          <div class="check-progress"><div><strong id="checkProgressText">0 of 6 checks completed</strong><span id="checkProgressPercent">0%</span></div><div class="progress-track"><span id="checkProgressBar"></span></div></div>
+          <div id="checklistItems" class="checklist-items"></div>
+          <button class="quiet-btn" type="button" id="resetChecklist">RESET CHECKLIST</button>
+        </div>
+        <aside class="tool-result performance-tip"><span class="result-kicker">A QUICK REMINDER</span><h3 id="performanceTipTitle">Consistency beats peak numbers</h3><p id="performanceTip">Stable frame rates, sensible temperatures and a reliable connection often matter more than chasing the highest possible FPS.</p><p class="tool-footnote">Only change settings you understand. Avoid unofficial driver tools, unsafe overclocking and unknown “FPS booster” downloads.</p></aside>
+      </div>
+    </section>
+    <section class="tools-next"><div><span class="muted">KEEP BUILDING YOUR GAMEVERSE</span><h2>Need help planning your full setup?</h2><p>Use the Setup Advisor for PC, console and mobile recommendations based on your budget and priorities.</p></div><a class="primary-btn" href="setup-advisor.html">OPEN SETUP ADVISOR →</a></section>
+    <footer class="site-footer">© 2026 VIZ SAGA NEXUS · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="index.html">Home</a></footer>
+  </main>
+  <script src="gaming-tools.js" defer></script><script src="script.js" defer></script>
+<script src="navigation.js" defer></script>
+</body></html>

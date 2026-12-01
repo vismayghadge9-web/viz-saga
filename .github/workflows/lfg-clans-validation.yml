@@ -1,0 +1,31 @@
+name: LFG and clan validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/lfg-squads-clans]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check lfg.js
+          node --check clans.js
+      - name: Check page and navigation wiring
+        run: |
+          grep -q 'lfg.js' lfg.html
+          grep -q 'clans.js' clans.html
+          grep -q '"lfg.html"' navigation.js
+          grep -q '"clans.html"' navigation.js
+      - name: Check RLS migration safeguards
+        run: |
+          grep -q 'enable row level security' supabase/migrations/20261130121656_lfg_clans_foundation.sql
+          grep -q 'create policy' supabase/migrations/20261130121656_lfg_clans_foundation.sql
+          grep -q 'revoke update on public.gaming_clan_members' supabase/migrations/20261130121656_lfg_clans_foundation.sql

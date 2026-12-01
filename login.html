@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b16">
-  <meta name="description" content="Create your VIZ SAGA player account or log in to your gaming profile.">
+  <meta name="description" content="Create your VIZ SAGA NEXUS player account or log in to your gaming profile.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <title>Player Account | VIZ SAGA</title>
+  <title>Player Account | VIZ SAGA NEXUS</title>
   <link rel="stylesheet" href="style.css">
   <style>
     .auth-wrap{max-width:900px;margin:42px auto;display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -24,18 +24,12 @@
   </style>
 </head>
 <body>
-  <aside class="sidebar" aria-label="Main navigation">
-    <a class="logo" href="index.html">VIZ<span>SAGA</span></a><p class="menu-label">YOUR GAMEVERSE</p>
-    <a href="index.html">⌂ <span>Dashboard</span></a><a href="games.html">🎮 <span>Explore Games</span></a>
-    <a href="news.html">📰 <span>Gaming News</span></a><a href="players.html">👥 <span>Player Directory</span></a>
-    <a href="network.html">🔗 <span>My Network</span></a><a href="community.html">◉ <span>Community Hub</span></a>
-    <a href="leaderboard.html">🏆 <span>Leaderboard</span></a><div class="sidebar-bottom"><a class="active" href="login.html">🔐 Account</a><p>VIZ SAGA © 2026</p></div>
-  </aside>
+  <aside class="sidebar" aria-label="Main navigation"></aside>
   <main class="main">
     <header class="topbar"><div><span class="muted">JOIN THE GAMEVERSE</span><h2>Your VIZ ID</h2></div><a href="index.html" class="secondary-btn">← Back to home</a></header>
     <div class="auth-wrap">
       <section class="auth-card">
-        <span class="muted">NEW PLAYER</span><h2>Create Account</h2><p class="auth-subtitle">Build your identity in VIZ SAGA. Your gamer profile is created automatically.</p>
+        <span class="muted">NEW PLAYER</span><h2>Create Account</h2><p class="auth-subtitle">Build your identity in VIZ SAGA NEXUS. Your gamer profile is created automatically.</p>
         <form id="signupForm">
           <label for="signupName">Display Name</label><input id="signupName" maxlength="24" autocomplete="name" required placeholder="Your gamer name">
           <label for="signupUsername">Username</label><input id="signupUsername" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" required placeholder="e.g. vizgamer">
@@ -50,14 +44,15 @@
         <form id="loginForm">
           <label for="loginEmail">Email Address</label><input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com">
           <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password">
-          <button type="submit" id="loginButton">LOGIN TO VIZ SAGA</button>
+          <button type="submit" id="loginButton">LOGIN TO VIZ SAGA NEXUS</button>
           <a href="#" id="forgotPassword" class="forgot-link">Forgot password?</a>
           <p class="auth-message" id="loginMessage" aria-live="polite" role="status"></p>
         </form>
       </section>
     </div>
-    <footer class="site-footer">© 2026 VIZ SAGA · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="policies.html#copyright">Copyright</a></footer>
+    <footer class="site-footer">© 2026 VIZ SAGA NEXUS · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · <a href="policies.html#copyright">Copyright</a></footer>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth.js" defer></script>
+  <script src="navigation.js" defer></script>
 </body>
 </html>

@@ -38,12 +38,27 @@ let backdrop=document.querySelector(".nav-backdrop");
 if(!backdrop){backdrop=document.createElement("button");backdrop.type="button";backdrop.className="nav-backdrop";backdrop.setAttribute("aria-label","Close navigation");document.body.append(backdrop);}
 let toggle=document.querySelector(".mobile-nav-toggle");
 if(!toggle){toggle=document.createElement("button");toggle.type="button";toggle.className="mobile-nav-toggle";toggle.setAttribute("aria-label","Open navigation");toggle.setAttribute("aria-controls","viz-global-sidebar");toggle.setAttribute("aria-expanded","false");toggle.innerHTML="<span></span><span></span><span></span>";document.body.append(toggle);}
-function close(){document.body.classList.remove("nav-open");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open navigation");}
-function open(){document.body.classList.add("nav-open");toggle.setAttribute("aria-expanded","true");toggle.setAttribute("aria-label","Close navigation");}
-toggle.addEventListener("click",()=>document.body.classList.contains("nav-open")?close():open());
-backdrop.addEventListener("click",close);
-aside.querySelectorAll("a").forEach(a=>a.addEventListener("click",close));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+function close(restoreFocus=false){
+ document.body.classList.remove("nav-open");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open navigation");
+ if(restoreFocus&&window.matchMedia("(max-width: 600px)").matches)toggle.focus();
+}
+function open(){
+ document.body.classList.add("nav-open");toggle.setAttribute("aria-expanded","true");toggle.setAttribute("aria-label","Close navigation");
+ const firstLink=aside.querySelector("a[href]");if(firstLink)firstLink.focus();
+}
+toggle.addEventListener("click",()=>document.body.classList.contains("nav-open")?close(true):open());
+backdrop.addEventListener("click",()=>close(true));
+aside.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>close(false)));
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&document.body.classList.contains("nav-open")){close(true);return;}
+ if(e.key==="Tab"&&document.body.classList.contains("nav-open")){
+  const focusable=[...aside.querySelectorAll('a[href],button:not([disabled]),[tabindex="0"]')];
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+ }
+});
 window.matchMedia("(min-width: 601px)").addEventListener?.("change",close);
 const mobileDock=document.createElement("nav");
 mobileDock.className="mobile-quick-nav";mobileDock.setAttribute("aria-label","Quick navigation");

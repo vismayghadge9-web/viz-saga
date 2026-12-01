@@ -1,6 +1,6 @@
 "use strict";
 const CACHE_NAME = "viz-nexus-shell-v1";
-const SHELL = ["/", "/index.html", "/style.css", "/navigation.js", "/install-prompt.css", "/favicon.svg", "/site.webmanifest"];
+const SHELL = ["/", "/index.html", "/style.css", "/navigation.js", "/install-prompt.css", "/favicon.svg", "/icons/nexus-192.svg", "/icons/nexus-512.svg", "/site.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
 });

@@ -31,7 +31,7 @@ function item(href,icon,label,current){return '<a href="'+href+'"'+(current?' cl
 let html='<a class="logo" href="index.html" aria-label="VIZ SAGA home">VIZ<span>SAGA</span><small class="logo-nexus">NEXUS</small></a><p class="menu-label">YOUR GAMEVERSE</p>';
 items.forEach(x=>{html+=item(x[0],x[1],x[2],active===x[0]);});
 if(staff){html+='<p class="menu-label nav-staff-label">STAFF TOOLS</p>'+item("community-moderation.html","🛡","Community Moderation",page==="community-moderation.html")+item("retention-analytics.html","📊","Retention Analytics",page==="retention-analytics.html");}
-html+='<div class="sidebar-bottom">'+item("profile.html","👤","My Profile",active==="profile.html")+item("login.html","🔐","Login / Sign up",active==="login.html")+'<p>DISCOVER. PLAY. CONQUER.</p><span>VIZ SAGA NEXUS © 2026</span></div>';
+html+='<div class="sidebar-bottom">'+item("profile.html","👤","My Profile",active==="profile.html")+item("login.html","🔐","Login / Sign up",active==="login.html")+'<a href="mailto:vizsagamnexus@gmail.com">✉ Contact Support</a>'+'<p>DISCOVER. PLAY. CONQUER.</p><span>VIZ SAGA NEXUS © 2026</span></div>';
 aside.innerHTML=html;
 if(!aside.isConnected)document.body.insertBefore(aside,document.body.firstChild);
 let backdrop=document.querySelector(".nav-backdrop");

@@ -2,9 +2,18 @@
   "name": "VIZ SAGA NEXUS",
   "short_name": "NEXUS",
   "description": "VIZ SAGA NEXUS — discover games, meet gamers and build your legacy.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#090b16",
   "theme_color": "#090b16",
-  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

@@ -1625,3 +1625,76 @@ img,video{max-width:100%}
 @media(max-width:760px){.creator-insights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-banner-actions{width:100%;justify-content:flex-start;margin-left:0}}
 @media(max-width:480px){.profile-banner{padding:20px}.profile-banner-actions>*{flex:1}.creator-metric{padding:12px}.creator-metric strong{font-size:22px}.creator-achievement{align-items:flex-start}.creator-achievement-state{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.profile-completion-track span{transition:none}}
+
+
+/* NEXUS cross-device layout layer — desktop remains spacious; touch layouts scale cleanly. */
+:root{color-scheme:dark;--nexus-surface:#111827;--nexus-line:#303651;--nexus-glow:#a982ff}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{min-width:320px}
+button,a,input,select,textarea{ -webkit-tap-highlight-color:transparent }
+button,select{touch-action:manipulation}
+input,select,textarea{max-width:100%}
+.main{min-width:0}
+.main>*{min-width:0}
+@media(max-width:1100px) and (min-width:851px){
+ .main{padding:28px 24px}
+ .game-grid,.catalogue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:850px) and (min-width:601px){
+ .main{padding:24px 20px}
+ .sidebar{width:205px;padding:24px 14px}
+ .main{width:calc(100% - 205px);margin-left:205px}
+ .sidebar>a,.sidebar .sidebar-bottom a{font-size:12px;padding:11px 10px}
+ .sidebar .logo{font-size:22px}
+ .hero{padding:30px;min-height:300px}
+ .hero-orb{width:115px;height:115px;font-size:38px}
+ .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .catalogue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ html{scroll-padding-top:78px}
+ body{min-width:320px}
+ .main{padding-left:14px!important;padding-right:14px!important;padding-top:74px!important}
+ .topbar{gap:10px}
+ .topbar-actions{width:100%;display:flex;flex-wrap:wrap;gap:8px}
+ .topbar-actions a{min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+ .topbar-actions .primary-btn{flex:1 1 100%}
+ .hero{width:100%;padding:24px 18px;min-height:0}
+ .hero h1{font-size:clamp(34px,10vw,48px)}
+ .hero p{line-height:1.65}
+ .hero-actions a,.primary-btn,.secondary-btn{min-height:44px}
+ .quick-grid,.game-grid,.catalogue-grid,.news-categories{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .catalogue-grid{gap:10px}
+ .catalogue-art{height:118px}
+ .catalogue-info{padding:12px}
+ .section-heading{gap:10px;flex-wrap:wrap}
+ .section-heading h2{font-size:19px}
+ .community-banner,.social-card{padding:18px}
+ .profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .profile-columns{grid-template-columns:1fr}
+ .profile-banner{gap:14px}
+ .profile-avatar{width:82px;height:82px}
+ .profile-heading{min-width:0}
+ .profile-heading h1{font-size:22px;overflow-wrap:anywhere}
+ .profile-form-actions>*{min-height:44px}
+ .profile-panel,.profile-stat,.xp-panel{padding:15px}
+ .info-row{align-items:flex-start;gap:10px}
+ .info-row strong{max-width:62%}
+ input,select,textarea{font-size:16px!important}
+ button,.details-btn,.filter-btn{min-height:42px}
+ table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap}
+ .site-footer{line-height:1.9;padding-bottom:16px}
+ .mobile-quick-nav{left:8px;right:8px;bottom:calc(7px + env(safe-area-inset-bottom));}
+ .main{padding-bottom:calc(108px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:380px){
+ .quick-grid,.game-grid,.catalogue-grid{grid-template-columns:1fr}
+ .mobile-quick-link{font-size:8px}
+ .mobile-quick-nav{left:5px;right:5px}
+ .profile-stats{gap:8px}
+}
+@media(hover:none) and (pointer:coarse){
+ .quick-card,.social-card,.catalogue-card,.gamer-card{transition:none}
+ .quick-card:active,.catalogue-card:active,.gamer-card:active{transform:scale(.99)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

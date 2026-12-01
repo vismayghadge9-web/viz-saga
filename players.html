@@ -1,3 +1,78 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b16"><meta name="description" content="Find gamers, explore public profiles and discover your next teammate on VIZ SAGA NEXUS."><link rel="icon" href="favicon.svg" type="image/svg+xml"><title>Player Directory | VIZ SAGA NEXUS</title><link rel="stylesheet" href="style.css"><style>.directory{max-width:1100px;margin:25px auto}.directory-header{margin:25px 0}.directory-header h1{font-size:clamp(28px,5vw,44px)}.directory-search{width:100%;padding:15px;border-radius:12px;margin:15px 0 25px;background:#101522;color:white;border:1px solid #343b55}.directory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.gamer-card{background:#111522;border:1px solid #293149;border-radius:16px;padding:20px;min-width:0}.gamer-card h3{margin:5px 0}.gamer-card p{margin:8px 0;color:#b6bbcd;overflow-wrap:anywhere}.gamer-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.gamer-actions a,.gamer-actions button{padding:10px 14px;border-radius:9px;text-decoration:none;cursor:pointer}.view-player{background:#6738d5;color:white}.follow-player{background:#168cff;color:white;border:0}.follow-player:disabled{opacity:.6}</style></head><body><aside class="sidebar" aria-label="Main navigation"></aside><main class="main"><section class="directory"><header class="topbar"><div><span class="muted">MEET THE GAMEVERSE</span><h2>Player Directory</h2></div><a href="network.html" class="secondary-btn">My network</a></header><header class="directory-header"><h1>FIND YOUR <span style="color:#a982ff">NEXT TEAMMATE.</span></h1><p class="auth-subtitle">Discover players, check out their gaming profiles and connect.</p></header><input id="playerSearch" class="directory-search" type="search" autocomplete="off" placeholder="Search gamers by name, username or favourite game..." aria-label="Search players"><p id="playersMessage" class="muted" aria-live="polite">Loading players...</p><section id="playersGrid" class="directory-grid" aria-label="Players"></section></section><footer class="site-footer"><a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a></footer></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="retention-client.js" defer></script><script src="players.js" defer></script><script src="script.js" defer></script>  <script src="navigation.js" defer></script>
-</body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="Discover gamers, explore public VIZ ID profiles and find your next teammate in VIZ SAGA NEXUS.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Player Directory | VIZ SAGA NEXUS</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="players.css">
+</head>
+<body data-page="players">
+  <aside class="sidebar" aria-label="Main navigation"></aside>
+  <main class="main player-directory-main">
+    <section class="player-directory">
+      <header class="directory-topbar">
+        <div><span class="muted">THE NEXUS NETWORK</span><h2>Player Directory</h2></div>
+        <a href="network.html" class="directory-network-link">My network <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <section class="directory-hero" aria-labelledby="directory-title">
+        <div class="directory-hero-copy">
+          <span class="directory-eyebrow"><span class="directory-eyebrow-dot"></span> CONNECT WITH THE GAMEVERSE</span>
+          <h1 id="directory-title">YOUR NEXT<br><span>SQUAD STARTS HERE.</span></h1>
+          <p>Discover players, explore their VIZ IDs and find people who play your way. Your next great team-up could be one search away.</p>
+          <a class="directory-hero-cta" href="lfg.html">Find teammates <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="directory-hero-art" aria-hidden="true">
+          <div class="directory-orbit directory-orbit-one"></div>
+          <div class="directory-orbit directory-orbit-two"></div>
+          <div class="directory-hero-emblem">VS<span>✦</span></div>
+          <div class="directory-float directory-float-top">PLAYER<br>NETWORK</div>
+          <div class="directory-float directory-float-bottom">DISCOVER · CONNECT · PLAY</div>
+        </div>
+      </section>
+
+      <section class="directory-discovery" aria-label="Find players">
+        <div class="directory-section-heading">
+          <div><span class="muted">EXPLORE THE COMMUNITY</span><h2>Find your people</h2></div>
+          <span class="directory-live-label"><i></i> COMMUNITY DIRECTORY</span>
+        </div>
+        <div class="directory-controls">
+          <label class="directory-search-wrap" for="playerSearch">
+            <span aria-hidden="true">⌕</span>
+            <input id="playerSearch" type="search" autocomplete="off" placeholder="Search by player, username or favourite game...">
+            <kbd>/</kbd>
+          </label>
+          <label class="directory-select-wrap"><span class="sr-only">Filter by platform</span>
+            <select id="playerPlatform"><option value="all">All platforms</option></select>
+          </label>
+          <label class="directory-select-wrap"><span class="sr-only">Sort players</span>
+            <select id="playerSort"><option value="newest">Recently joined</option><option value="xp">Highest VIZ XP</option><option value="name">Name A–Z</option></select>
+          </label>
+        </div>
+        <div class="directory-results-bar">
+          <p id="playersMessage" aria-live="polite">Loading players...</p>
+          <span>PUBLIC VIZ IDs</span>
+        </div>
+        <section id="playersGrid" class="directory-grid" aria-label="Players"></section>
+        <div class="directory-empty" id="playersEmpty" hidden>
+          <span aria-hidden="true">⌕</span><h3>No players found</h3><p>Try another name, game or platform.</p>
+        </div>
+      </section>
+      <section class="directory-bottom-banner">
+        <div><span class="muted">YOUR GAMEVERSE IS BETTER TOGETHER</span><h2>Make your VIZ ID stand out.</h2><p>Update your profile with your favourite games, platform and gaming style so the right players can find you.</p></div>
+        <a href="profile.html">View my profile <span aria-hidden="true">→</span></a>
+      </section>
+    </section>
+    <footer class="site-footer"><a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a> · VIZ SAGA NEXUS © 2026</footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="retention-client.js" defer></script>
+  <script src="players.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="navigation.js" defer></script>
+</body>
+</html>

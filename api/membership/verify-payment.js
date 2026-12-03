@@ -1,7 +1,7 @@
 "use strict";
 
 const crypto = require("node:crypto");
-const { send, readBody, requirePost, config, authenticatedUser, supabaseRequest, razorpayAuth } = require("../_razorpay");
+const { send, readBody, requirePost, config, authenticatedUser, supabaseRequest, razorpayAuth } = require("../../lib/razorpay");
 
 function safeEqualHex(a, b) {
   if (typeof a !== "string" || typeof b !== "string" || !/^[a-f0-9]{64}$/i.test(a) || !/^[a-f0-9]{64}$/i.test(b)) return false;

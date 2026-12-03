@@ -1,6 +1,6 @@
 "use strict";
 
-const { send, readBody, requirePost, config, authenticatedUser, supabaseRequest, razorpayAuth } = require("../_razorpay");
+const { send, readBody, requirePost, config, authenticatedUser, supabaseRequest, razorpayAuth } = require("../../lib/razorpay");
 
 const PRICES = {
   plus: { 1: 9900, 3: 26900, 6: 49900, 12: 89900 },

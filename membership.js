@@ -82,6 +82,7 @@
       const session = sessionData?.session;
       if (!session?.access_token) {
         showMessage("Please sign in to your VIZ SAGA account first, then return to Memberships.", true);
+        setBusy(false, button);
         return;
       }
 

@@ -36,8 +36,16 @@ module.exports = async function handler(req, res) {
 
     const order = await orderResponse.json();
     if (!orderResponse.ok || !order.id) {
-      console.error("Razorpay order creation failed:", order.error?.code || orderResponse.status);
-      return send(res, 502, { error: "Could not create a test order. Please try again." });
+      console.error("Razorpay order creation rejected:", JSON.stringify({
+        status: orderResponse.status,
+        code: order.error?.code || null,
+        description: order.error?.description || null,
+        field: order.error?.field || null,
+        source: order.error?.source || null,
+        step: order.error?.step || null,
+        reason: order.error?.reason || null
+      }));
+      return send(res, 502, { error: "Razorpay rejected the test order. Please retry after the configuration is checked." });
     }
 
     await supabaseRequest(cfg, "razorpay_membership_orders", {

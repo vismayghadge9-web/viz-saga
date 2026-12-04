@@ -2,7 +2,7 @@
 "use strict";
 const page=location.pathname.split("/").pop()||"index.html";
 const activeMap={
- "index.html":"index.html","games.html":"games.html","game.html":"games.html",
+ "index.html":"index.html","games.html":"games.html","game.html":"games.html","arcade.html":"arcade.html",
  "studios.html":"studios.html","studio.html":"studios.html","news.html":"news.html",
  "release-calendar.html":"release-calendar.html","players.html":"players.html","player.html":"players.html",
  "network.html":"network.html","messages.html":"messages.html","community.html":"community.html",
@@ -16,7 +16,7 @@ const activeMap={
 const active=activeMap[page]||"";
 const staff=page==="community-moderation.html"||page==="retention-analytics.html";
 const items=[
- ["index.html","⌂","Dashboard"],["games.html","🎮","Explore Games"],["studios.html","🏢","Studios"],
+ ["index.html","⌂","Dashboard"],["games.html","🎮","Explore Games"],["arcade.html","🕹","VIZ Arcade"],["studios.html","🏢","Studios"],
  ["news.html","📰","Gaming News"],["release-calendar.html","📅","Release Radar"],
  ["players.html","👥","Player Directory"],["network.html","🔗","My Network"],
  ["messages.html","✉","Messages · Coming Soon"],["crossplay.html","🔀","Crossplay Checker"],
@@ -47,7 +47,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
 window.matchMedia("(min-width: 601px)").addEventListener?.("change",close);
 const mobileDock=document.createElement("nav");
 mobileDock.className="mobile-quick-nav";mobileDock.setAttribute("aria-label","Quick navigation");
-const dockItems=[["index.html","⌂","Home"],["games.html","🎮","Games"],["community.html","◉","Community"],["players.html","👥","Players"],["profile.html","👤","Profile"]];
+const dockItems=[["index.html","⌂","Home"],["games.html","🎮","Games"],["arcade.html","🕹","Arcade"],["community.html","◉","Community"],["profile.html","👤","Profile"]];
 dockItems.forEach(([href,icon,label])=>{
  const link=document.createElement("a");link.href=href;link.className="mobile-quick-link"+(active===href?" active":"");
  if(active===href)link.setAttribute("aria-current","page");

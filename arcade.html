@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b16"><meta name="description" content="Play original VIZ SAGA mini-games right in your browser.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="arcade.css">
+<title>VIZ SAGA Arcade</title>
+</head>
+<body data-page="arcade">
+<aside class="sidebar" aria-label="Main navigation"></aside>
+<main class="main arcade-main">
+<header class="topbar"><div><span class="muted">ORIGINAL MINI-GAMES</span><h2>VIZ SAGA ARCADE</h2></div><a href="profile.html" class="avatar">V</a></header>
+<section class="arcade-hero"><div><span class="arcade-kicker">INSERT COIN? NAH. JUST PLAY.</span><h1>YOUR GAME.<br><span>YOUR HIGH SCORE.</span></h1><p>Quick original games made for the VIZ SAGA community. Play on desktop or your phone.</p><a class="arcade-back-link" href="games.html">← Back to game catalogue</a></div><div class="arcade-orbit" aria-hidden="true">VS</div></section>
+<section id="arcadeLibrary" class="arcade-library"><div class="arcade-section-title"><div><span class="muted">CHOOSE YOUR CHALLENGE</span><h2>Pick a game</h2></div><span class="arcade-live">● PLAYABLE NOW</span></div>
+<div class="arcade-cards">
+<article class="arcade-card space-card"><div class="arcade-card-art"><span class="arcade-art-icon">✦</span><span class="arcade-card-label">ARCADE SHOOTER</span></div><div class="arcade-card-body"><span class="arcade-tag">ACTION · ENDLESS</span><h3>VIZ Space Strike</h3><p>Pilot your ship, blast incoming drones and survive as long as you can.</p><div class="arcade-card-bottom"><span>◉ Touch + keyboard</span><button class="arcade-play-btn" data-launch="space">PLAY NOW ↗</button></div></div></article>
+<article class="arcade-card rush-card"><div class="arcade-card-art"><span class="arcade-art-icon">➤</span><span class="arcade-card-label">ENDLESS RUNNER</span></div><div class="arcade-card-body"><span class="arcade-tag">REFLEX · SURVIVAL</span><h3>Cyber Rush</h3><p>Dash through a neon city, jump barriers and collect energy orbs.</p><div class="arcade-card-bottom"><span>◉ Touch + keyboard</span><button class="arcade-play-btn" data-launch="rush">PLAY NOW ↗</button></div></div></article>
+<article class="arcade-card dungeon-card"><div class="arcade-card-art"><span class="arcade-art-icon">⌘</span><span class="arcade-card-label">TOP-DOWN SURVIVAL</span></div><div class="arcade-card-body"><span class="arcade-tag">DUNGEON · WAVES</span><h3>Dungeon Clash</h3><p>Move through the arena, avoid shadow beasts and collect crystals.</p><div class="arcade-card-bottom"><span>◉ Touch + keyboard</span><button class="arcade-play-btn" data-launch="dungeon">PLAY NOW ↗</button></div></div></article>
+</div></section>
+<section class="arcade-player" id="arcadePlayer" hidden>
+<div class="arcade-player-head"><button id="arcadeBack" class="arcade-back-btn">← ALL GAMES</button><div><span class="muted">NOW PLAYING</span><h2 id="activeGameTitle">VIZ Space Strike</h2></div><div class="arcade-score">SCORE <strong id="scoreValue">0</strong><small>BEST <b id="bestValue">0</b></small></div></div>
+<div class="arcade-stage-wrap"><canvas id="gameCanvas" width="900" height="520" aria-label="Game play area"></canvas><div class="arcade-overlay" id="gameOverlay"><div class="arcade-overlay-panel"><span class="arcade-kicker">VIZ SAGA ORIGINAL</span><h2 id="overlayTitle">Ready, pilot?</h2><p id="overlayText">Survive the drone attack and set a new high score.</p><button id="startGame" class="arcade-start-btn">START GAME</button></div></div></div>
+<div class="arcade-controls" id="arcadeControls"><div class="control-cluster"><button data-control="left" aria-label="Move left">◀</button><button data-control="right" aria-label="Move right">▶</button></div><div class="control-cluster"><button data-control="up" aria-label="Move up">▲</button><button data-control="down" aria-label="Move down">▼</button><button data-control="jump" aria-label="Jump">JUMP</button><button data-control="fire" aria-label="Fire">FIRE</button></div></div>
+<p class="arcade-hint" id="controlHint">Use arrow keys or A / D to move. Press Space to fire.</p>
+</section>
+<footer class="site-footer">© 2026 VIZ SAGA NEXUS · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a></footer>
+</main>
+<script src="navigation.js" defer></script><script src="arcade.js" defer></script>
+</body></html>

@@ -11,7 +11,7 @@
 <body>
   <aside class="sidebar" aria-label="Main navigation"></aside>
   <main class="main membership-main">
-    <header class="topbar"><div><span class="muted">OPTIONAL MEMBERSHIP</span><h2>Choose your NEXUS experience</h2></div><span class="membership-status">PLANNED · NOT ON SALE</span></header>
+    <header class="topbar"><div><span class="muted">OPTIONAL MEMBERSHIP</span><h2>Choose your NEXUS experience</h2></div><span class="membership-status">TEST MODE · NO REAL CHARGES</span></header>
     <section class="membership-hero">
       <span class="membership-kicker">LEVEL UP YOUR GAMEVERSE</span><h1>MORE WAYS TO<br><span>MAKE IT YOURS.</span></h1>
       <p>Support the community and unlock extra ways to customise your gamer identity and creator presence. NEXUS will keep its core community experience accessible to everyone.</p>
@@ -25,7 +25,7 @@
         <label class="membership-term-label" for="plusTerm">CHOOSE YOUR PLAN DURATION</label>
         <select class="membership-term-select" id="plusTerm" data-plan="plus"><option value="1">1 month · ₹99</option><option value="3">3 months · ₹269 (save ₹28)</option><option value="6">6 months · ₹499 (save ₹95)</option><option value="12">12 months · ₹899 (save ₹289)</option></select>
         <ul class="membership-perks"><li><span>✓</span> Exclusive Plus member profile badge</li><li><span>✓</span> Extra profile themes and accent styles</li><li><span>✓</span> More avatar frames and identity cosmetics</li><li><span>✓</span> Supporter highlight on your profile</li><li><span>✓</span> Early access to selected cosmetic features</li></ul>
-        <button class="membership-buy" type="button" disabled aria-disabled="true">COMING SOON</button><p class="membership-footnote">Planned benefits; final details may change before launch.</p>
+        <button class="membership-buy" type="button" data-buy-plan="plus">TRY TEST CHECKOUT</button><p class="membership-footnote">Test mode only. No real money is collected and no membership benefits are activated.</p>
       </article>
       <article class="membership-card membership-card-pro">
         <div class="membership-plan-top"><span class="membership-plan-icon">✧</span><span class="membership-plan-label">FOR CREATORS & POWER USERS</span></div>
@@ -34,16 +34,17 @@
         <label class="membership-term-label" for="proTerm">CHOOSE YOUR PLAN DURATION</label>
         <select class="membership-term-select" id="proTerm" data-plan="pro"><option value="1">1 month · ₹199</option><option value="3">3 months · ₹549 (save ₹48)</option><option value="6">6 months · ₹999 (save ₹195)</option><option value="12">12 months · ₹1,799 (save ₹589)</option></select>
         <ul class="membership-perks"><li><span>✓</span> Everything included in Plus</li><li><span>✓</span> Premium creator profile layouts</li><li><span>✓</span> Expanded showcase customisation</li><li><span>✓</span> Creator insights and audience trends, when available</li><li><span>✓</span> Pro profile badge and exclusive cosmetics</li><li><span>✓</span> Early access to selected creator tools</li></ul>
-        <button class="membership-buy" type="button" disabled aria-disabled="true">COMING SOON</button><p class="membership-footnote">Planned benefits; analytics depend on future privacy-conscious measurement.</p>
+        <button class="membership-buy" type="button" data-buy-plan="pro">TRY TEST CHECKOUT</button><p class="membership-footnote">Test mode only. No real money is collected and no membership benefits are activated.</p>
       </article>
     </section>
+    <p id="membershipPaymentMessage" class="membership-footnote" role="status" aria-live="polite">Test checkout is available for integration testing only. Sign in first. No paid benefits are enabled.</p>
     <section class="membership-free-note"><div><span class="muted">STILL PART OF THE GAMEVERSE</span><h2>Free membership stays meaningful.</h2><p>Discover games, build your library, create a profile, join discussions, find teammates and take part in community activities without paying. Memberships are optional extras, not a competitive advantage.</p></div><a href="community.html" class="secondary-btn">EXPLORE THE COMMUNITY →</a></section>
     <section class="membership-faq"><span class="muted">BEFORE YOU JOIN</span><h2>Membership questions</h2>
-      <details><summary>Can I purchase a plan right now?</summary><p>No. Memberships are being planned. Both purchase buttons are disabled and marked Coming Soon. No payment will be collected from this page.</p></details>
+      <details><summary>Can I purchase a plan right now?</summary><p>You can open Razorpay test checkout for technical testing only. Test transactions do not collect real money and do not activate membership benefits. Live sales are not enabled.</p></details>
       <details><summary>Are these prices final?</summary><p>All displayed prices are proposed India launch prices, shown as one-time plan totals for the selected duration. Final pricing, taxes, billing terms and benefits will be confirmed before sales begin.</p></details>
       <details><summary>Will paid members get an advantage in tournaments?</summary><p>No. We do not plan to sell gameplay advantages, privileged moderation decisions or guaranteed tournament outcomes.</p></details>
       <details><summary>Will subscriptions renew automatically?</summary><p>No payment or auto-renewal is active on this page. Duration options are proposed prepaid terms; billing, renewal and cancellation terms will be published before any purchase option is enabled.</p></details>
     </section>
     <footer class="site-footer">© 2026 VIZ SAGA NEXUS · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#terms">Terms</a></footer>
-  </main><script src="navigation.js" defer></script><script src="membership.js" defer></script>
+  </main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="navigation.js" defer></script><script src="membership.js" defer></script>
 </body></html>

@@ -25,7 +25,7 @@ function spawn(){if(game==="space"){entities.push({x:35+Math.random()*830,y:-25,
 else if(game==="rush"){entities.push({lane:Math.floor(Math.random()*3),y:-35,type:Math.random()<.72?"barrier":"orb",s:210+Math.random()*55});}
 else{let x,y;do{x=Math.random()*850+25;y=Math.random()*470+25;}while(Math.hypot(x-playerObj.x,y-playerObj.y)<220);entities.push({x,y,r:12,s:55+Math.random()*35});}}
 function burst(x,y,color){for(let i=0;i<9;i++)particles.push({x,y,vx:(Math.random()-.5)*180,vy:(Math.random()-.5)*180,life:.45,color});}
-function update(dt){elapsed+=dt;frame++;cooldown-=dt;laneCooldown=Math.max(0,laneCooldown-dt);if(frame%Math.max(18,Math.floor(58-elapsed*1.2))===0)spawn();
+function update(dt){elapsed+=dt;frame++;cooldown-=dt;laneCooldown=Math.max(0,laneCooldown-dt);invuln=Math.max(0,invuln-dt);if(frame%Math.max(18,Math.floor(58-elapsed*1.2))===0)spawn();
 if(game==="space"){
  if(keys.left||keys.a)playerObj.x-=330*dt;if(keys.right||keys.d)playerObj.x+=330*dt;playerObj.x=Math.max(25,Math.min(875,playerObj.x));
  if((keys.fire||keys.space)&&cooldown<=0){entities.push({x:playerObj.x,y:playerObj.y-22,r:4,s:520,shot:true});cooldown=.2;}
@@ -47,9 +47,9 @@ if(game==="space"){
  particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;});particles=particles.filter(p=>p.life>0);
 }
 function render(){drawBackground();
-if(game==="space"){entities.forEach(e=>{if(e.shot){ctx.fillStyle="#67e8f9";ctx.fillRect(e.x-2,e.y-9,4,14);}else{circle(e.x,e.y,e.r,"#fb7185");circle(e.x-4,e.y-4,3,"#ffd0dc");}});if(invuln<=0||Math.floor(elapsed*12)%2===0)ship(playerObj.x,playerObj.y);text("DRONES DESTROYED  "+Math.floor(score/10),22,34,13);}
+if(game==="space"){entities.forEach(e=>{if(e.shot){ctx.fillStyle="#67e8f9";ctx.fillRect(e.x-2,e.y-9,4,14);}else{circle(e.x,e.y,e.r,"#fb7185");circle(e.x-4,e.y-4,3,"#ffd0dc");}});if(invuln<=0||Math.floor(elapsed*12)%2===0)if(invuln<=0||Math.floor(elapsed*12)%2===0)ship(playerObj.x,playerObj.y);text("DRONES DESTROYED  "+Math.floor(score/10),22,34,13);}
 else if(game==="rush"){for(let i=0;i<3;i++){let x=270+i*180;ctx.fillStyle="#1b2450";ctx.fillRect(x-3,0,6,520);}entities.forEach(e=>{let x=360+e.lane*90;if(e.type==="orb")circle(x,e.y,11,"#67e8f9");else{ctx.fillStyle="#fb7185";ctx.fillRect(x-25,e.y-12,50,25);}});let x=360+playerObj.lane*90;circle(x,420-(playerObj.jump>0?85:0),17,"#a78bfa");text("DISTANCE  "+Math.floor(elapsed*8)+" m",22,34,13);}
-else{entities.forEach(e=>circle(e.x,e.y,e.r,e.crystal?"#5eead4":"#fb7185"));if(invuln<=0||Math.floor(elapsed*12)%2===0)circle(playerObj.x,playerObj.y,playerObj.r,"#a78bfa");text("CRYSTALS  "+Math.floor(score/25),22,34,13);text("STAY CLEAR OF THE SHADOWS",22,55,10,"#a5a3bd");}
+else{entities.forEach(e=>circle(e.x,e.y,e.r,e.crystal?"#5eead4":"#fb7185"));if(invuln<=0||Math.floor(elapsed*12)%2===0)if(invuln<=0||Math.floor(elapsed*12)%2===0)circle(playerObj.x,playerObj.y,playerObj.r,"#a78bfa");text("CRYSTALS  "+Math.floor(score/25),22,34,13);text("STAY CLEAR OF THE SHADOWS",22,55,10,"#a5a3bd");}
 particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life*2);circle(p.x,p.y,3,p.color);ctx.globalAlpha=1;});
 }
 function loop(t){if(!running)return;const dt=Math.min(.035,(t-last||16)/1000);last=t;update(dt);if(running){render();raf=requestAnimationFrame(loop);}}

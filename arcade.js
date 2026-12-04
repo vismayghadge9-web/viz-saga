@@ -8,14 +8,14 @@ const games={
  rush:{title:"Cyber Rush",hint:"Use ← → to change lanes and ↑ / Space / JUMP to leap.",intro:"Switch lanes, jump barriers and collect glowing energy orbs."},
  dungeon:{title:"Dungeon Clash",hint:"Move with arrow keys or WASD. Avoid the shadow beasts and collect crystals.",intro:"Explore the arena, dodge shadow beasts and gather crystals to score."}
 };
-let game="space",running=false,raf=0,last=0,score=0,elapsed=0,entities=[],particles=[],keys={},pointer={},playerObj={},cooldown=0,frame=0;
+let game="space",running=false,raf=0,last=0,score=0,elapsed=0,entities=[],particles=[],keys={},pointer={},playerObj={},cooldown=0,laneCooldown=0,frame=0;
 const bestKey=id=>"vizArcadeBest_"+id;
 const best=id=>Number(localStorage.getItem(bestKey(id))||0);
 function setScore(v){score=Math.max(0,Math.floor(v));scoreNode.textContent=score;const b=best(game);if(score>b){localStorage.setItem(bestKey(game),String(score));bestNode.textContent=score;}else bestNode.textContent=b;}
 function launch(id){game=id;library.hidden=true;player.hidden=false;$("#activeGameTitle").textContent=games[id].title;$("#controlHint").textContent=games[id].hint;bestNode.textContent=best(id);setScore(0);$("#overlayTitle").textContent="Ready to play?";$("#overlayText").textContent=games[id].intro;overlay.classList.remove("is-hidden");player.classList.remove("is-playing");player.scrollIntoView({behavior:"smooth",block:"start"});drawIdle();}
 function back(){stop();player.hidden=true;library.hidden=false;library.scrollIntoView({behavior:"smooth",block:"start"});}
 function stop(){running=false;cancelAnimationFrame(raf);keys={};document.querySelectorAll(".arcade-controls button").forEach(b=>b.classList.remove("pressed"));}
-function start(){stop();score=0;setScore(0);elapsed=0;last=0;frame=0;entities=[];particles=[];cooldown=0;keys={};pointer={};playerObj=game==="space"?{x:450,y:445,w:34,h:34}:game==="rush"?{lane:1,jump:0}: {x:450,y:260,r:13,hp:3};overlay.classList.add("is-hidden");player.classList.add("is-playing");running=true;raf=requestAnimationFrame(loop);}
+function start(){stop();score=0;setScore(0);elapsed=0;last=0;frame=0;entities=[];particles=[];cooldown=0;laneCooldown=0;keys={};pointer={};playerObj=game==="space"?{x:450,y:445,w:34,h:34}:game==="rush"?{lane:1,jump:0}: {x:450,y:260,r:13,hp:3};overlay.classList.add("is-hidden");player.classList.add("is-playing");running=true;raf=requestAnimationFrame(loop);}
 function drawBackground(){ctx.fillStyle="#080b1b";ctx.fillRect(0,0,900,520);ctx.save();ctx.strokeStyle="#1b2142";ctx.lineWidth=1;for(let x=0;x<900;x+=45){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,520);ctx.stroke()}for(let y=0;y<520;y+=45){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(900,y);ctx.stroke()}ctx.restore();}
 function text(t,x,y,size=16,color="#e9ddff"){ctx.fillStyle=color;ctx.font="bold "+size+"px Inter,Arial";ctx.fillText(t,x,y);}
 function ship(x,y){ctx.save();ctx.translate(x,y);ctx.fillStyle="#a78bfa";ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(18,18);ctx.lineTo(0,10);ctx.lineTo(-18,18);ctx.closePath();ctx.fill();ctx.fillStyle="#60a5fa";ctx.fillRect(-4,-2,8,13);ctx.restore();}
@@ -25,7 +25,7 @@ function spawn(){if(game==="space"){entities.push({x:35+Math.random()*830,y:-25,
 else if(game==="rush"){entities.push({lane:Math.floor(Math.random()*3),y:-35,type:Math.random()<.72?"barrier":"orb",s:210+Math.random()*55});}
 else{entities.push({x:Math.random()*850+25,y:Math.random()*470+25,r:12,s:55+Math.random()*35});}}
 function burst(x,y,color){for(let i=0;i<9;i++)particles.push({x,y,vx:(Math.random()-.5)*180,vy:(Math.random()-.5)*180,life:.45,color});}
-function update(dt){elapsed+=dt;frame++;cooldown-=dt;if(frame%Math.max(18,Math.floor(58-elapsed*1.2))===0)spawn();
+function update(dt){elapsed+=dt;frame++;cooldown-=dt;laneCooldown=Math.max(0,laneCooldown-dt);if(frame%Math.max(18,Math.floor(58-elapsed*1.2))===0)spawn();
 if(game==="space"){
  if(keys.left||keys.a)playerObj.x-=330*dt;if(keys.right||keys.d)playerObj.x+=330*dt;playerObj.x=Math.max(25,Math.min(875,playerObj.x));
  if((keys.fire||keys.space)&&cooldown<=0){entities.push({x:playerObj.x,y:playerObj.y-22,r:4,s:520,shot:true});cooldown=.2;}
@@ -33,10 +33,10 @@ if(game==="space"){
  for(let i=entities.length-1;i>=0;i--){let e=entities[i];if(e.shot){for(let j=entities.length-1;j>=0;j--){let enemy=entities[j];if(!enemy.shot&&Math.hypot(e.x-enemy.x,e.y-enemy.y)<enemy.r+6){burst(enemy.x,enemy.y,"#a78bfa");entities.splice(j,1);if(j<i)i--;entities.splice(i,1);setScore(score+10);break;}}}else if(Math.hypot(e.x-playerObj.x,e.y-playerObj.y)<e.r+17){endGame("Ship damaged!", "Your run ended. Try again and beat your best score.");return;}}
  entities=entities.filter(e=>e.y>-40&&e.y<560);
  }else if(game==="rush"){
- if(keys.left||keys.a)playerObj.lane=Math.max(0,playerObj.lane-1);if(keys.right||keys.d)playerObj.lane=Math.min(2,playerObj.lane+1);if((keys.jump||keys.up||keys.space)&&playerObj.jump<=0)playerObj.jump=.65;
+ if(laneCooldown<=0){if(keys.left||keys.a){playerObj.lane=Math.max(0,playerObj.lane-1);laneCooldown=.2;}else if(keys.right||keys.d){playerObj.lane=Math.min(2,playerObj.lane+1);laneCooldown=.2;}}if((keys.jump||keys.up||keys.space)&&playerObj.jump<=0)playerObj.jump=.65;
  playerObj.jump=Math.max(0,playerObj.jump-dt);entities.forEach(e=>e.y+=e.s*dt);
  entities=entities.filter(e=>{if(e.y>420&&e.y<465&&e.lane===playerObj.lane){if(e.type==="orb"){setScore(score+15);burst(450+(e.lane-1)*180,e.y,"#60e5ff");return false;}if(playerObj.jump<=0){endGame("Run over!", "A barrier caught you. Switch lanes or jump to keep going.");return false;}}if(e.y>540)return false;return true;});
- setScore(score+Math.floor(dt*8));
+ setScore(Math.floor(elapsed*8));
  }else{
  let dx=(keys.right||keys.d?1:0)-(keys.left||keys.a?1:0),dy=(keys.down||keys.s?1:0)-(keys.up||keys.w?1:0),len=Math.hypot(dx,dy)||1;
  playerObj.x=Math.max(18,Math.min(882,playerObj.x+dx/len*210*dt));playerObj.y=Math.max(18,Math.min(502,playerObj.y+dy/len*210*dt));

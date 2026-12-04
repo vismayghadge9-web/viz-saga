@@ -156,6 +156,17 @@
     }
   }
 
-  buttons.forEach(button => button.addEventListener("click", () => startTestCheckout(button)));
+  // Capture clicks at document level so other page scripts cannot swallow checkout taps.
+  document.addEventListener("click", event => {
+    const button = event.target?.closest?.("[data-buy-plan]");
+    if (!button || !document.contains(button)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    startTestCheckout(button);
+  }, true);
+
+  // Make script readiness visible; if this message never appears, the browser is
+  // not loading this asset (usually a stale page/cache or deployment URL issue).
+  showMessage("Checkout is ready in TEST MODE. Sign in before starting a test order.");
   updatePrices();
 })();

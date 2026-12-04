@@ -50,7 +50,7 @@ if(game==="space"){
 function render(){drawBackground();
 if(game==="space"){entities.forEach(e=>{if(e.shot){ctx.fillStyle="#67e8f9";ctx.fillRect(e.x-2,e.y-9,4,14);}else{circle(e.x,e.y,e.r,"#fb7185");circle(e.x-4,e.y-4,3,"#ffd0dc");}});if(invuln<=0||Math.floor(elapsed*12)%2===0)ship(playerObj.x,playerObj.y);text("DRONES DESTROYED  "+Math.floor(score/10),22,34,13);}
 else if(game==="rush"){for(let i=0;i<3;i++){let x=270+i*180;ctx.fillStyle="#1b2450";ctx.fillRect(x-3,0,6,520);}entities.forEach(e=>{let x=360+e.lane*90;if(e.type==="orb")circle(x,e.y,11,"#67e8f9");else{ctx.fillStyle="#fb7185";ctx.fillRect(x-25,e.y-12,50,25);}});let x=360+playerObj.lane*90;circle(x,420-(playerObj.jump>0?85:0),17,"#a78bfa");text("DISTANCE  "+Math.floor(elapsed*8)+" m",22,34,13);}
-else{entities.forEach(e=>circle(e.x,e.y,e.r,e.crystal?"#5eead4":"#fb7185"));if(invuln<=0||Math.floor(elapsed*12)%2===0)if(invuln<=0||Math.floor(elapsed*12)%2===0)circle(playerObj.x,playerObj.y,playerObj.r,"#a78bfa");text("CRYSTALS  "+Math.floor(score/25),22,34,13);text("STAY CLEAR OF THE SHADOWS",22,55,10,"#a5a3bd");}
+else{entities.forEach(e=>circle(e.x,e.y,e.r,e.crystal?"#5eead4":"#fb7185"));if(invuln<=0||Math.floor(elapsed*12)%2===0)circle(playerObj.x,playerObj.y,playerObj.r,"#a78bfa");text("CRYSTALS  "+Math.floor(score/25),22,34,13);text("STAY CLEAR OF THE SHADOWS",22,55,10,"#a5a3bd");}
 particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life*2);circle(p.x,p.y,3,p.color);ctx.globalAlpha=1;});
 }
 function loop(t){if(!running)return;const dt=Math.min(.035,(t-last||16)/1000);last=t;update(dt);if(running){render();raf=requestAnimationFrame(loop);}}

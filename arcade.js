@@ -11,7 +11,8 @@ const games={
 let game="space",running=false,raf=0,last=0,score=0,elapsed=0,entities=[],particles=[],keys={},pointer={},playerObj={},cooldown=0,laneCooldown=0,frame=0,lives=3,invuln=0;
 const bestKey=id=>"vizArcadeBest_"+id;
 const best=id=>Number(localStorage.getItem(bestKey(id))||0);
-function setScore(v){score=Math.max(0,Math.floor(v));scoreNode.textContent=score;const b=best(game);if(score>b){localStorage.setItem(bestKey(game),String(score));bestNode.textContent=score;}else bestNode.textContent=b;}\nfunction setLives(v){lives=Math.max(0,v);$("#livesValue").textContent="♥ ".repeat(lives).trim()||"—";}
+function setScore(v){score=Math.max(0,Math.floor(v));scoreNode.textContent=score;const b=best(game);if(score>b){localStorage.setItem(bestKey(game),String(score));bestNode.textContent=score;}else bestNode.textContent=b;}
+function setLives(v){lives=Math.max(0,v);$("#livesValue").textContent="♥ ".repeat(lives).trim()||"—";}
 function launch(id){game=id;library.hidden=true;player.hidden=false;$("#activeGameTitle").textContent=games[id].title;$("#controlHint").textContent=games[id].hint;bestNode.textContent=best(id);setScore(0);$("#overlayTitle").textContent="Ready to play?";$("#overlayText").textContent=games[id].intro;overlay.classList.remove("is-hidden");player.classList.remove("is-playing");player.scrollIntoView({behavior:"smooth",block:"start"});drawIdle();}
 function back(){stop();player.hidden=true;library.hidden=false;library.scrollIntoView({behavior:"smooth",block:"start"});}
 function stop(){running=false;cancelAnimationFrame(raf);keys={};document.querySelectorAll(".arcade-controls button").forEach(b=>b.classList.remove("pressed"));}
@@ -47,7 +48,7 @@ if(game==="space"){
  particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;});particles=particles.filter(p=>p.life>0);
 }
 function render(){drawBackground();
-if(game==="space"){entities.forEach(e=>{if(e.shot){ctx.fillStyle="#67e8f9";ctx.fillRect(e.x-2,e.y-9,4,14);}else{circle(e.x,e.y,e.r,"#fb7185");circle(e.x-4,e.y-4,3,"#ffd0dc");}});if(invuln<=0||Math.floor(elapsed*12)%2===0)if(invuln<=0||Math.floor(elapsed*12)%2===0)ship(playerObj.x,playerObj.y);text("DRONES DESTROYED  "+Math.floor(score/10),22,34,13);}
+if(game==="space"){entities.forEach(e=>{if(e.shot){ctx.fillStyle="#67e8f9";ctx.fillRect(e.x-2,e.y-9,4,14);}else{circle(e.x,e.y,e.r,"#fb7185");circle(e.x-4,e.y-4,3,"#ffd0dc");}});if(invuln<=0||Math.floor(elapsed*12)%2===0)ship(playerObj.x,playerObj.y);text("DRONES DESTROYED  "+Math.floor(score/10),22,34,13);}
 else if(game==="rush"){for(let i=0;i<3;i++){let x=270+i*180;ctx.fillStyle="#1b2450";ctx.fillRect(x-3,0,6,520);}entities.forEach(e=>{let x=360+e.lane*90;if(e.type==="orb")circle(x,e.y,11,"#67e8f9");else{ctx.fillStyle="#fb7185";ctx.fillRect(x-25,e.y-12,50,25);}});let x=360+playerObj.lane*90;circle(x,420-(playerObj.jump>0?85:0),17,"#a78bfa");text("DISTANCE  "+Math.floor(elapsed*8)+" m",22,34,13);}
 else{entities.forEach(e=>circle(e.x,e.y,e.r,e.crystal?"#5eead4":"#fb7185"));if(invuln<=0||Math.floor(elapsed*12)%2===0)if(invuln<=0||Math.floor(elapsed*12)%2===0)circle(playerObj.x,playerObj.y,playerObj.r,"#a78bfa");text("CRYSTALS  "+Math.floor(score/25),22,34,13);text("STAY CLEAR OF THE SHADOWS",22,55,10,"#a5a3bd");}
 particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life*2);circle(p.x,p.y,3,p.color);ctx.globalAlpha=1;});

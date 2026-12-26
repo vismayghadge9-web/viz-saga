@@ -19,10 +19,14 @@
   const initials = value => String(value || "VS").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
 
   async function loadGames() {
-    const {data,error}=await db.from("games").select("*,game_studios(name,slug)").order("featured",{ascending:false}).order("title");
+    const {data,error}=await db.from("games").select("*").order("featured",{ascending:false}).order("title");
     if(error)throw error;
-    const {data:ratings}=await db.from("game_rating_summary").select("*");
-    const map=new Map((ratings||[]).map(item=>[item.game_id,item]));
+    let ratings=[];
+    try{
+      const result=await db.from("game_rating_summary").select("*");
+      if(!result.error)ratings=result.data||[];
+    }catch(_error){}
+    const map=new Map(ratings.map(item=>[item.game_id,item]));
     return (data||[]).map(game=>({...game,rating:map.get(game.id)}));
   }
   let allGames=[],activeFilter="all";
@@ -30,7 +34,14 @@
     const grid=$("#gameGrid");if(!grid)return;grid.replaceChildren();
     games.forEach(game=>{
       const card=el("article","hub-game-card");
-      const art=el("div","hub-game-art",initials(game.title));
+      const art=el("div","hub-game-art");
+      const cover=safeUrl(game.cover_image_url);
+      if(cover){
+        const img=el("img","hub-game-cover");img.src=cover;img.alt=game.title+" cover artwork";img.loading="lazy";img.decoding="async";
+        img.addEventListener("error",()=>img.remove(),{once:true});art.append(img);
+      }else{
+        art.append(el("span","hub-game-placeholder",initials(game.title)));
+      }
       art.append(el("span","hub-game-tag",(game.genres||[]).slice(0,2).join(" · ")||"Game"));
       const body=el("div","hub-game-body");
       body.append(el("h3","",game.title),el("p","hub-game-desc",game.short_description));
@@ -161,12 +172,57 @@
     const note=el("section","hub-panel");note.append(el("span","muted","EDITORIAL NOTE"),el("p","hub-source-note","Studio histories are concise editorial summaries. Individual credits and leadership roles can change over time; source links are provided so readers can verify details."));side.append(note);
     layout.append(main,side);target.append(layout);
   }
+  async function loadHomeGames() {
+    const {data,error}=await db.from("games")
+      .select("slug,title,short_description,genres,platforms,cover_image_url,featured")
+      .eq("featured",true).order("title").limit(6);
+    if(error)throw error;
+    return data||[];
+  }
+  function renderHomeGames(games) {
+    const grid=$("#homeFeaturedGames");
+    if(!grid)return;
+    grid.replaceChildren();
+    if(!games.length){grid.append(el("p","home-empty","Featured games are being refreshed. Explore the full catalogue in the meantime."));return;}
+    games.forEach(game=>{
+      const card=el("article","home-game-card");
+      const art=el("div","home-game-art");
+      const cover=safeUrl(game.cover_image_url);
+      if(cover){
+        const img=el("img");img.src=cover;img.alt=game.title+" cover artwork";img.loading="lazy";img.decoding="async";
+        img.addEventListener("error",()=>img.remove(),{once:true});art.append(img);
+      }else{
+        art.append(el("span","home-game-placeholder",initials(game.title)));
+      }
+      const genre=(game.genres||[]).slice(0,2).join(" · ")||"GAME";
+      art.append(el("span","home-game-tag",genre.toUpperCase()));
+      const body=el("div","home-game-info");
+      body.append(el("h3","",game.title),el("p","",game.short_description||"Explore this title in the VIZ SAGA catalogue."));
+      const foot=el("div","home-game-foot");
+      foot.append(el("span","home-game-platform",(game.platforms||[]).slice(0,2).join(" · ")||"Platforms to be confirmed"));
+      const link=el("a","home-game-link","VIEW GAME →");link.href="game.html?slug="+encodeURIComponent(game.slug);foot.append(link);
+      body.append(foot);card.append(art,body);grid.append(card);
+    });
+    const spotlight=games.find(game=>safeUrl(game.cover_image_url))||games[0];
+    const image=$("#homeSpotlightImage"),title=$("#homeSpotlightTitle"),description=$("#homeSpotlightDescription");
+    if(spotlight){
+      if(image&&safeUrl(spotlight.cover_image_url)){image.src=safeUrl(spotlight.cover_image_url);image.alt=spotlight.title+" featured artwork";image.hidden=false;}
+      if(title)title.textContent=spotlight.title;
+      if(description)description.textContent=spotlight.short_description||"Discover this game in the VIZ SAGA catalogue.";
+    }
+  }
   document.addEventListener("DOMContentLoaded",async()=>{
     try{
       const page=document.body.dataset.page;
-      if(page==="games"){
-        allGames=await loadGames();renderGames(allGames);
+      if(page==="home"){
+        const featured=await loadHomeGames();
+        renderHomeGames(featured);
+      }else if(page==="games"){
+        allGames=await loadGames();
+        const initialSearch=new URLSearchParams(location.search).get("search");
+        if(initialSearch&&$("#gameSearch"))$("#gameSearch").value=initialSearch;
         $("#gameSearch")?.addEventListener("input",applyGameFilters);
+        applyGameFilters();
         document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
           activeFilter=button.dataset.filter;document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b===button));applyGameFilters();
         }));
@@ -174,7 +230,7 @@
       else if(page==="studios")await renderStudios();
       else if(page==="studio")await renderStudioDetail();
     }catch(error){
-      const target=$("#gameGrid")||$("#gameDetail")||$("#studioGrid")||$("#studioDetail");
+      const target=$("#homeFeaturedGames")||$("#gameGrid")||$("#gameDetail")||$("#studioGrid")||$("#studioDetail");
       if(target)target.textContent="The Game Hub is temporarily unavailable. Please refresh in a moment.";
       console.error("VIZ SAGA Game Hub:",error);
     }

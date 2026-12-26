@@ -1,0 +1,38 @@
+name: Build VIZ SAGA NEXUS APK
+on:
+  workflow_dispatch:
+    inputs:
+      web_app_url:
+        description: "Public VIZ SAGA NEXUS URL to package"
+        required: true
+        default: "https://playvizsaga.in/"
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build installable debug APK
+        working-directory: android
+        env:
+          WEB_APP_URL: ${{ inputs.web_app_url }}
+        run: gradle --no-daemon assembleDebug -PwebAppUrl="$WEB_APP_URL"
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: viz-saga-nexus-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

@@ -56,3 +56,90 @@ dockItems.forEach(([href,icon,label])=>{
 });
 document.body.append(mobileDock);
 })();
+
+/* Daily NEXUS PWA install invitation */
+(() => {
+  "use strict";
+  if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+  if (!document.querySelector('link[rel="manifest"]')) { const manifestLink = document.createElement("link"); manifestLink.rel = "manifest"; manifestLink.href = "/site.webmanifest"; document.head.appendChild(manifestLink); }
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+  const standalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (standalone()) return;
+
+  let deferredPrompt = null;
+  let installed = false;
+  const dayKey = "vizNexusInstallPromptDay";
+  const today = () => {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  };
+  const css = document.createElement("link");
+  css.rel = "stylesheet";
+  css.href = "/install-prompt.css";
+  document.head.appendChild(css);
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredPrompt = event;
+  });
+  window.addEventListener("appinstalled", () => {
+    installed = true;
+    const modal = document.getElementById("vizInstallOverlay");
+    if (modal) modal.remove();
+  });
+
+  function showPrompt() {
+    if (installed || standalone() || localStorage.getItem(dayKey) === today()) return;
+    if (document.getElementById("vizInstallOverlay")) return;
+    localStorage.setItem(dayKey, today());
+
+    const overlay = document.createElement("div");
+    overlay.id = "vizInstallOverlay";
+    overlay.className = "viz-install-overlay";
+    overlay.innerHTML = `
+      <section class="viz-install-dialog" role="dialog" aria-modal="true" aria-labelledby="vizInstallTitle" aria-describedby="vizInstallDescription">
+        <button class="viz-install-close" type="button" aria-label="Close install invitation">×</button>
+        <div class="viz-install-mark" aria-hidden="true">VS</div>
+        <span class="viz-install-kicker">YOUR GAMEVERSE. EVERYWHERE.</span>
+        <h2 id="vizInstallTitle">Take NEXUS with you.</h2>
+        <p id="vizInstallDescription">Install VIZ SAGA NEXUS on your device for a faster, app-like experience right from your home screen.</p>
+        <button class="viz-install-action" type="button">INSTALL NEXUS <span aria-hidden="true">→</span></button>
+        <p class="viz-install-help" aria-live="polite">Free to install · No app-store download needed</p>
+        <button class="viz-install-later" type="button">Maybe later</button>
+      </section>`;
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.querySelector(".viz-install-close").addEventListener("click", close);
+    overlay.querySelector(".viz-install-later").addEventListener("click", close);
+    overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+    const action = overlay.querySelector(".viz-install-action");
+    const help = overlay.querySelector(".viz-install-help");
+    action.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice.catch(() => ({outcome:"dismissed"}));
+        deferredPrompt = null;
+        if (choice.outcome === "accepted") {
+          installed = true;
+          close();
+        } else {
+          help.textContent = "You can install later from your browser menu: choose “Install app” or “Add to Home screen”.";
+        }
+        return;
+      }
+      action.textContent = "GOT IT";
+      action.addEventListener("click", close, { once: true });
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      help.textContent = isIOS
+        ? "On iPhone or iPad: tap Share in Safari, then choose “Add to Home Screen”."
+        : "Open your browser menu (⋮ or Share) and choose “Install app” or “Add to Home screen”.";
+    });
+    overlay.querySelector(".viz-install-close").focus();
+  }
+
+  window.addEventListener("load", () => {
+    window.setTimeout(() => {
+      try { showPrompt(); } catch (_) {}
+    }, 2600);
+  }, { once: true });
+})();

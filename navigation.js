@@ -2,7 +2,7 @@
 "use strict";
 const page=location.pathname.split("/").pop()||"index.html";
 const activeMap={
- "index.html":"index.html","games.html":"games.html","game.html":"games.html",
+ "index.html":"index.html","games.html":"games.html","game.html":"games.html","arcade.html":"arcade.html",
  "studios.html":"studios.html","studio.html":"studios.html","news.html":"news.html",
  "release-calendar.html":"release-calendar.html","players.html":"players.html","player.html":"players.html",
  "network.html":"network.html","messages.html":"messages.html","community.html":"community.html",
@@ -16,7 +16,7 @@ const activeMap={
 const active=activeMap[page]||"";
 const staff=page==="community-moderation.html"||page==="retention-analytics.html";
 const items=[
- ["index.html","⌂","Dashboard"],["games.html","🎮","Explore Games"],["studios.html","🏢","Studios"],
+ ["index.html","⌂","Dashboard"],["games.html","🎮","Explore Games"],["arcade.html","🕹","Arcade"],["studios.html","🏢","Studios"],
  ["news.html","📰","Gaming News"],["release-calendar.html","📅","Release Radar"],
  ["players.html","👥","Player Directory"],["network.html","🔗","My Network"],
  ["messages.html","✉","Messages · Coming Soon"],["crossplay.html","🔀","Crossplay Checker"],
@@ -55,4 +55,93 @@ dockItems.forEach(([href,icon,label])=>{
  const caption=document.createElement("span");caption.textContent=label;link.append(symbol,caption);mobileDock.append(link);
 });
 document.body.append(mobileDock);
+})();
+
+
+/* NEXUS install support — shown at most once every 14 days. */
+(() => {
+  "use strict";
+  if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const manifest = document.createElement("link");
+    manifest.rel = "manifest";
+    manifest.href = "/site.webmanifest";
+    document.head.appendChild(manifest);
+  }
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+  const standalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (standalone()) return;
+
+  let deferredPrompt = null;
+  let installed = false;
+  const storageKey = "vizNexusInstallPromptLastShown";
+  const interval = 14 * 24 * 60 * 60 * 1000;
+  const css = document.createElement("link");
+  css.rel = "stylesheet";
+  css.href = "/install-prompt.css";
+  document.head.appendChild(css);
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredPrompt = event;
+  });
+  window.addEventListener("appinstalled", () => {
+    installed = true;
+    document.getElementById("vizInstallOverlay")?.remove();
+  });
+
+  function showPrompt() {
+    if (installed || standalone()) return;
+    const lastShown = Number(localStorage.getItem(storageKey) || 0);
+    if (lastShown && Date.now() - lastShown < interval) return;
+    if (document.getElementById("vizInstallOverlay")) return;
+    localStorage.setItem(storageKey, String(Date.now()));
+
+    const overlay = document.createElement("div");
+    overlay.id = "vizInstallOverlay";
+    overlay.className = "viz-install-overlay";
+    overlay.innerHTML = `
+      <section class="viz-install-dialog" role="dialog" aria-modal="true" aria-labelledby="vizInstallTitle" aria-describedby="vizInstallDescription">
+        <button class="viz-install-close" type="button" aria-label="Close install invitation">×</button>
+        <div class="viz-install-mark" aria-hidden="true">VS</div>
+        <span class="viz-install-kicker">YOUR GAMEVERSE. EVERYWHERE.</span>
+        <h2 id="vizInstallTitle">Take NEXUS with you.</h2>
+        <p id="vizInstallDescription">Install VIZ SAGA NEXUS for a faster, app-like experience right from your home screen.</p>
+        <button class="viz-install-action" type="button">INSTALL NEXUS <span aria-hidden="true">→</span></button>
+        <p class="viz-install-help" aria-live="polite">Free to install · No app-store download needed</p>
+        <button class="viz-install-later" type="button">Maybe later</button>
+      </section>`;
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.querySelector(".viz-install-close").addEventListener("click", close);
+    overlay.querySelector(".viz-install-later").addEventListener("click", close);
+    overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape" && overlay.isConnected) close(); }, { once: true });
+    const action = overlay.querySelector(".viz-install-action");
+    const help = overlay.querySelector(".viz-install-help");
+    action.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice.catch(() => ({ outcome: "dismissed" }));
+        deferredPrompt = null;
+        if (choice.outcome === "accepted") {
+          installed = true;
+          close();
+        } else {
+          help.textContent = "You can install later from your browser menu: choose “Install app” or “Add to Home screen”.";
+        }
+        return;
+      }
+      action.textContent = "GOT IT";
+      action.addEventListener("click", close, { once: true });
+      help.textContent = /iphone|ipad|ipod/i.test(navigator.userAgent)
+        ? "On iPhone or iPad: tap Share in Safari, then choose “Add to Home Screen”."
+        : "Open your browser menu (⋮ or Share) and choose “Install app” or “Add to Home screen”.";
+    });
+    overlay.querySelector(".viz-install-close").focus();
+  }
+
+  window.addEventListener("load", () => {
+    window.setTimeout(() => { try { showPrompt(); } catch (_) {} }, 3200);
+  }, { once: true });
 })();

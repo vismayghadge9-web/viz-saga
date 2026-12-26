@@ -230,7 +230,7 @@
       else if(page==="studios")await renderStudios();
       else if(page==="studio")await renderStudioDetail();
     }catch(error){
-      const target=$("#gameGrid")||$("#gameDetail")||$("#studioGrid")||$("#studioDetail");
+      const target=$("#homeFeaturedGames")||$("#gameGrid")||$("#gameDetail")||$("#studioGrid")||$("#studioDetail");
       if(target)target.textContent="The Game Hub is temporarily unavailable. Please refresh in a moment.";
       console.error("VIZ SAGA Game Hub:",error);
     }

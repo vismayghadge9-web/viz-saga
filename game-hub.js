@@ -203,8 +203,14 @@
   document.addEventListener("DOMContentLoaded",async()=>{
     try{
       const page=document.body.dataset.page;
-      if(page==="games"){
-        allGames=await loadGames();renderGames(allGames);
+      if(page==="home"){
+        const featured=await loadHomeGames();
+        renderHomeGames(featured);
+      }else if(page==="games"){
+        allGames=await loadGames();
+        const initialSearch=new URLSearchParams(location.search).get("search");
+        if(initialSearch&&$("#gameSearch"))$("#gameSearch").value=initialSearch;
+        renderGames(allGames);
         $("#gameSearch")?.addEventListener("input",applyGameFilters);
         document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
           activeFilter=button.dataset.filter;document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b===button));applyGameFilters();

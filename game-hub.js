@@ -19,10 +19,14 @@
   const initials = value => String(value || "VS").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
 
   async function loadGames() {
-    const {data,error}=await db.from("games").select("*,game_studios(name,slug)").order("featured",{ascending:false}).order("title");
+    const {data,error}=await db.from("games").select("*").order("featured",{ascending:false}).order("title");
     if(error)throw error;
-    const {data:ratings}=await db.from("game_rating_summary").select("*");
-    const map=new Map((ratings||[]).map(item=>[item.game_id,item]));
+    let ratings=[];
+    try{
+      const result=await db.from("game_rating_summary").select("*");
+      if(!result.error)ratings=result.data||[];
+    }catch(_error){}
+    const map=new Map(ratings.map(item=>[item.game_id,item]));
     return (data||[]).map(game=>({...game,rating:map.get(game.id)}));
   }
   let allGames=[],activeFilter="all";
@@ -30,7 +34,14 @@
     const grid=$("#gameGrid");if(!grid)return;grid.replaceChildren();
     games.forEach(game=>{
       const card=el("article","hub-game-card");
-      const art=el("div","hub-game-art",initials(game.title));
+      const art=el("div","hub-game-art");
+      const cover=safeUrl(game.cover_image_url);
+      if(cover){
+        const img=el("img","hub-game-cover");img.src=cover;img.alt=game.title+" cover artwork";img.loading="lazy";img.decoding="async";
+        img.addEventListener("error",()=>img.remove(),{once:true});art.append(img);
+      }else{
+        art.append(el("span","hub-game-placeholder",initials(game.title)));
+      }
       art.append(el("span","hub-game-tag",(game.genres||[]).slice(0,2).join(" · ")||"Game"));
       const body=el("div","hub-game-body");
       body.append(el("h3","",game.title),el("p","hub-game-desc",game.short_description));
@@ -210,8 +221,8 @@
         allGames=await loadGames();
         const initialSearch=new URLSearchParams(location.search).get("search");
         if(initialSearch&&$("#gameSearch"))$("#gameSearch").value=initialSearch;
-        renderGames(allGames);
         $("#gameSearch")?.addEventListener("input",applyGameFilters);
+        applyGameFilters();
         document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
           activeFilter=button.dataset.filter;document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b===button));applyGameFilters();
         }));

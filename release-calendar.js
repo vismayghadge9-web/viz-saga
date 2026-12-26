@@ -6,7 +6,7 @@
   const $ = selector => document.querySelector(selector);
   const el = (tag, className, value) => { const node=document.createElement(tag); if(className)node.className=className; if(value!==undefined && value!==null)node.textContent=String(value); return node; };
   const today = () => { const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); };
-  const parseDate = value => { if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value||""))return null; const [y,m,d]=value.split("-").map(Number); const date=new Date(y,m-1,d); return date.getFullYear()===y&&date.getMonth()===m-1&&date.getDate()===d?date:null; };
+  const parseDate = value => { if(!/^\d{4}-\d{2}-\d{2}$/.test(value||""))return null; const [y,m,d]=value.split("-").map(Number); const date=new Date(y,m-1,d); return date.getFullYear()===y&&date.getMonth()===m-1&&date.getDate()===d?date:null; };
   const safeUrl = value => { try { const url=new URL(value); return url.protocol==="https:"?url.href:""; } catch { return ""; } };
   const monthKey = date => date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
   const monthLabel = date => date.toLocaleDateString(undefined,{month:"long",year:"numeric"});
